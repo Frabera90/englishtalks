@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { PublicSession } from "@/data/sessions";
-import { AREA_LABEL } from "@/lib/types";
+import type { Bookable } from "@/data/sessions";
 
 const LEVELS = ["B1", "B2", "C1", "A2", "Non so"] as const;
 
 /** "Book your seat": until payments are live, this collects a seat request we confirm by email. */
-export function BookButton({ session, className = "", label = "Book your seat" }: { session: PublicSession; className?: string; label?: string }) {
+export function BookButton({ session, className = "", label = "Book your seat" }: { session: Bookable; className?: string; label?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +53,7 @@ export function BookButton({ session, className = "", label = "Book your seat" }
         <div className="p-7">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <p className="eyebrow mb-2">{AREA_LABEL[session.format]}</p>
+              <p className="eyebrow mb-2">{session.eyebrow}</p>
               <h3 id={`dlg-${session.id}`} className="display text-[28px]">{session.title}</h3>
             </div>
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Chiudi" className="rounded-full px-2 text-[20px] text-muted hover:text-ink">×</button>

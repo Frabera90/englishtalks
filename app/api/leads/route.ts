@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addLead } from "@/lib/store";
-import { SESSIONS } from "@/data/sessions";
+import { BOOKABLES } from "@/data/sessions";
 import { errorResponse } from "@/lib/api";
 
 const Body = z.discriminatedUnion("kind", [
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     if (data.website) return NextResponse.json({ ok: true }); // bot
     const id = `l-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     if (data.kind === "session") {
-      const session = SESSIONS.find((s) => s.id === data.sessionId);
+      const session = BOOKABLES.find((s) => s.id === data.sessionId);
       if (!session) return NextResponse.json({ error: "Sessione non trovata" }, { status: 400 });
       await addLead({ id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: data.level, note: data.note || undefined, createdAt: new Date().toISOString() });
     } else {

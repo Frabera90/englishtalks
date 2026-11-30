@@ -1,21 +1,24 @@
 import Image from "next/image";
-import { SESSIONS, type PublicSession } from "@/data/sessions";
-import type { Area } from "@/lib/types";
-import { AREA_LABEL } from "@/lib/types";
+import {
+  MODULES, CULTURE_TOPICS, BOOKABLES, MODULE_SESSIONS, MODULE_PRICE_EUR, SESSION_PRICE_EUR,
+  type WorkModule, type Tint,
+} from "@/data/sessions";
 import { BookButton, NewsletterForm } from "@/components/site/forms";
+import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
-  title: "English Talks — Good ideas deserve good conversations",
+  title: "English Talks — Parla inglese al lavoro, senza bloccarti",
   description:
-    "Conversazioni online in inglese di 60 minuti, in piccoli gruppi di massimo 5 persone con un tutor, su temi di lavoro, colloqui e cultura.",
+    "Moduli di 4 sessioni online per allenarti a parlare inglese nelle situazioni di lavoro che contano: colloqui, riunioni, feedback, presentazioni, networking. Gruppi di massimo 5 persone con un tutor, livello B1–B2.",
 };
 
-// Card tints and comma per format (brand board: tinted card, big comma in the corner).
-const FORMAT: Record<Area, { card: string; tag: string; comma: string; tile: string }> = {
-  work: { card: "bg-[#efecff]", tag: "bg-lilac-deep", comma: "/brand/comma-lilac.png", tile: "bg-lilac" },
-  interview: { card: "bg-[#eefadd]", tag: "bg-lime", comma: "/brand/comma-lime.png", tile: "bg-lime" },
-  culture: { card: "bg-[#ffe9e4]", tag: "bg-coral", comma: "/brand/comma-coral.png", tile: "bg-coral" },
+const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
+  lime: { card: "bg-[#eefadd]", tag: "bg-lime", comma: "/brand/comma-lime.png" },
+  lilac: { card: "bg-[#efecff]", tag: "bg-lilac-deep", comma: "/brand/comma-lilac.png" },
+  coral: { card: "bg-[#ffe9e4]", tag: "bg-coral", comma: "/brand/comma-coral.png" },
 };
+
+const bookable = (id: string) => BOOKABLES.find((b) => b.id === id)!;
 
 function Underlined({ children }: { children: React.ReactNode }) {
   return (
@@ -78,66 +81,79 @@ const Icon = {
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-30 border-b border-transparent bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
+    <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-3 md:px-8">
         <a href="#top" aria-label="English Talks, torna su">
           <Image src="/brand/logo.png" alt="English Talks" width={824} height={430} priority className="h-11 w-auto md:h-12" />
         </a>
-        <nav aria-label="Principale" className="hidden gap-8 text-[14px] font-semibold md:flex">
+        <nav aria-label="Principale" className="hidden gap-7 text-[14px] font-semibold lg:flex">
+          <a href="#per-chi" className="hover:link-lime">Per chi è</a>
           <a href="#come-funziona" className="hover:link-lime">Come funziona</a>
-          <a href="#conversazioni" className="hover:link-lime">Conversazioni</a>
-          <a href="#format" className="hover:link-lime">Format</a>
-          <a href="#faq" className="hover:link-lime">FAQ</a>
+          <a href="#moduli" className="hover:link-lime">Moduli</a>
+          <a href="#culture-talks" className="hover:link-lime">Culture Talks</a>
+          <a href="#faq" className="hover:link-lime">Domande</a>
         </nav>
-        <a href="#conversazioni" className="btn btn-primary">Prenota</a>
+        <a href="#moduli" className="btn btn-primary">Scegli il modulo</a>
       </div>
     </header>
   );
 }
 
-function SessionCard({ s }: { s: PublicSession }) {
-  const f = FORMAT[s.format];
+function Dot({ className = "bg-lime ring-1 ring-ink/20" }: { className?: string }) {
+  return <span aria-hidden className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${className}`} />;
+}
+
+function ModuleCard({ m }: { m: WorkModule }) {
+  const t = TINT[m.tint];
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-[22px] p-6 ${f.card}`}>
-      <Image src={f.comma} alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-4 h-auto w-24 opacity-90" />
-      <span className={`relative mb-4 self-start rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink ${f.tag}`}>
-        {AREA_LABEL[s.format]}
-      </span>
-      <h3 className="display relative mb-3 max-w-[85%] text-[30px] leading-[1.02]">{s.title}</h3>
-      <p className="relative mb-6 text-[14px] leading-relaxed text-ink-2">{s.description}</p>
-      <dl className="relative mt-auto grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] font-semibold">
-        <div className="flex items-center gap-2"><dt className="h-4 w-4">{Icon.calendar}<span className="sr-only">Data</span></dt><dd className="whitespace-nowrap">{s.when ?? "Da confermare"}</dd></div>
-        <div className="flex items-center gap-2"><dt className="h-4 w-4">{Icon.bars}<span className="sr-only">Livello</span></dt><dd>{s.level}</dd></div>
-        <div className="flex items-center gap-2"><dt className="h-4 w-4">{Icon.clock}<span className="sr-only">Durata</span></dt><dd>{s.minutes} min</dd></div>
-        <div className="flex items-center gap-2"><dt className="h-4 w-4">{Icon.people}<span className="sr-only">Posti</span></dt><dd>Max {s.maxSeats} persone</dd></div>
-      </dl>
-      <div className="relative mt-6 flex items-center justify-between gap-3">
-        <p><span className="display text-[26px]">€{s.priceEur}</span> <span className="text-[12px] text-muted">indicativi</span></p>
-        <BookButton session={s} />
+    <article id={m.slug} className={`flex scroll-mt-24 flex-col overflow-hidden rounded-[26px] ${t.card}`}>
+      <Photo slug={m.slug} alt={m.photoAlt} tint={m.tint} className="aspect-[4/3] w-full" />
+      <div className="flex flex-1 flex-col p-6">
+        <span className={`mb-3 self-start rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink ${t.tag}`}>
+          {MODULE_SESSIONS} sessioni · 4 settimane
+        </span>
+        <h3 className="display text-[30px] leading-[1.02]">{m.title}</h3>
+        <p className="mb-3 text-[14px] font-bold text-ink-2">{m.it}</p>
+        <p className="mb-4 text-[14px] leading-relaxed text-ink-2">{m.forWho}</p>
+        <ol className="mb-5 space-y-1.5 text-[13.5px]">
+          {m.sessions.map((s, i) => (
+            <li key={s} className="flex gap-3">
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-extrabold">{i + 1}</span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mb-6 rounded-2xl bg-white/70 px-4 py-3 text-[13.5px]"><strong>Alla fine:</strong> {m.outcome}</p>
+        <div className="mt-auto flex items-center justify-between gap-3">
+          <p><span className="display text-[26px]">€{MODULE_PRICE_EUR}</span> <span className="text-[12px] text-muted">indicativi</span></p>
+          <BookButton session={bookable(m.id)} label="Riserva un posto" />
+        </div>
       </div>
     </article>
   );
 }
 
-const STEPS = [
-  { icon: Icon.calendar, tile: "bg-lime", title: "Scegli un tema", body: "Ogni conversazione ha un argomento chiaro e attuale." },
-  { icon: Icon.doc, tile: "bg-lilac", title: "Ricevi il prep pack", body: "Un breve materiale con spunti, vocabolario e domande." },
-  { icon: Icon.people, tile: "bg-lime", title: "Parla per 60 minuti", body: "Una conversazione dal vivo in un gruppo di massimo 5 persone, con un tutor." },
-  { icon: Icon.spark, tile: "bg-lilac", title: "Ricevi il recap", body: "Un riepilogo personale con feedback, espressioni chiave e spunti per migliorare." },
+const AUDIENCE: { tint: Tint; icon: keyof typeof Icon; title: string; body: string; href: string; cta: string }[] = [
+  { tint: "lime", icon: "mic", title: "Hai un colloquio in inglese", body: "Ti serve arrivarci preparato, con risposte già provate ad alta voce e non solo scritte.", href: "#colloqui", cta: "Modulo Job Interviews" },
+  { tint: "lilac", icon: "briefcase", title: "Lavori in inglese, ma parli poco", body: "Capisci tutto in call e nelle email, ma quando devi intervenire, presentare o dire di no, ti blocchi.", href: "#moduli", cta: "Moduli English for Work" },
+  { tint: "coral", icon: "globe", title: "Vuoi tenere vivo il tuo inglese", body: "Non hai una scadenza: vuoi solo parlarlo più spesso, su temi che ti piacciono, senza impegno.", href: "#culture-talks", cta: "Culture Talks" },
 ];
 
-const FORMATS: { key: Area; icon: React.ReactNode; body: string; chips: [string, string] }[] = [
-  { key: "work", icon: Icon.briefcase, body: "Riunioni, feedback, leadership, AI e lavoro: le conversazioni che fai già, in inglese.", chips: ["Feedback e riunioni", "AI e lavoro"] },
-  { key: "interview", icon: Icon.mic, body: "Preparati ai colloqui in inglese con domande vere e simulazioni dal vivo.", chips: ["Tell me about yourself", "Domande difficili"] },
-  { key: "culture", icon: Icon.globe, body: "Cinema, libri, arte e tendenze: parlare di ciò che ami è il modo migliore per sbloccarsi.", chips: ["Film e serie", "Storytelling"] },
+const JOURNEY = [
+  { icon: Icon.briefcase, tile: "bg-lime", title: "Scegli la situazione", body: "Il modulo che ti serve adesso: colloqui, riunioni, feedback, presentazioni o networking." },
+  { icon: Icon.people, tile: "bg-lilac", title: "Entri nel tuo gruppo", body: "Massimo 5 persone del tuo livello, sempre le stesse, con lo stesso tutor per tutto il modulo." },
+  { icon: Icon.calendar, tile: "bg-lime", title: "Una sessione a settimana", body: "4 incontri online da 60 minuti. Ognuno con materiale prima e recap personale dopo." },
+  { icon: Icon.spark, tile: "bg-lilac", title: "La prova finale", body: "L'ultima sessione è una simulazione reale, con feedback su cosa fai bene e cosa allenare." },
 ];
 
 const FAQ = [
-  { q: "Qual è il numero minimo di partecipanti?", a: "Da confermare: puntiamo a gruppi di 4–5 persone. Se una sessione non si riempie, ti proponiamo un'altra data o non paghi nulla." },
-  { q: "Posso cancellare una prenotazione?", a: "La politica di cancellazione sarà indicata nella mail di conferma, prima di qualsiasi pagamento." },
-  { q: "Che livello è richiesto?", a: "B1–B2: capisci l'inglese ma vuoi sbloccarti quando lo parli. Quando prenoti ci indichi il tuo livello." },
-  { q: "Cosa mi serve per partecipare?", a: "Un computer con webcam e microfono funzionanti e una connessione stabile." },
-  { q: "Quanto costa?", a: "Il prezzo indicativo è 10 € a sessione. Il prezzo definitivo e gli eventuali pacchetti saranno confermati prima del pagamento." },
+  { q: "Devo fare tutti i moduli?", a: "No. Ogni modulo funziona da solo: scegli quello che ti serve adesso. Se poi vuoi continuare, i moduli in sequenza formano il percorso completo English for Work." },
+  { q: "C'è un ordine da seguire?", a: "No. Ti consigliamo di partire dalla situazione che ti preoccupa di più o che hai più vicina, ad esempio un colloquio." },
+  { q: "Come vengono formati i gruppi?", a: "Per livello e per disponibilità oraria. Massimo 5 persone, che restano le stesse per tutte le 4 sessioni del modulo." },
+  { q: "Che livello serve?", a: "B1–B2: capisci l'inglese ma ti blocchi quando lo parli. Non è adatto a chi parte da zero, perché si parla dal primo minuto. Quando prenoti ci indichi il tuo livello." },
+  { q: "E se salto una sessione?", a: "Ricevi comunque il materiale e le frasi chiave della sessione. Se c'è posto, puoi recuperarla con un altro gruppo dello stesso modulo." },
+  { q: "Cosa mi serve per partecipare?", a: "Un computer con webcam e microfono e una connessione stabile. Le sessioni sono online." },
+  { q: "Quando pago?", a: "Ora riservi solo il posto, senza pagare. Ti scriviamo con data, orario e prezzo definitivo: paghi solo dopo la conferma." },
 ];
 
 export default function Landing() {
@@ -146,18 +162,23 @@ export default function Landing() {
       <Nav />
       <main>
         {/* Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-6 px-5 pb-10 pt-8 md:grid-cols-[1.05fr_1fr] md:px-8 md:pb-16 md:pt-10">
+        <section className="mx-auto grid max-w-6xl items-center gap-6 px-5 pb-10 pt-8 md:grid-cols-[1.05fr_1fr] md:px-8 md:pb-14 md:pt-10">
           <div className="relative z-10">
-            <h1 className="display text-[48px] leading-[0.98] md:text-[74px]">
+            <h1 className="display text-[46px] leading-[0.98] md:text-[70px]">
               Good ideas deserve good <Underlined><em>conversations.</em></Underlined>
             </h1>
-            <p className="mt-6 max-w-md text-[18px] leading-snug text-ink-2">
-              Conversazioni online di 60 minuti, in piccoli gruppi di massimo 5 persone con un tutor.
+            <p className="mt-7 max-w-lg text-[18px] leading-snug text-ink-2">
+              Ti alleni a parlare inglese nelle situazioni di lavoro che contano, come <strong>colloqui, riunioni e presentazioni</strong>, in piccoli gruppi online con un tutor.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="#conversazioni" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Prenota la tua prima conversazione <span aria-hidden>→</span></a>
-              <a href="#format" className="text-[14px] font-bold link-lime">Scopri i format</a>
+              <a href="#moduli" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Scegli il tuo modulo <span aria-hidden>→</span></a>
+              <a href="#culture-talks" className="text-[14px] font-bold link-lime">Oppure prova una conversazione da €{SESSION_PRICE_EUR}</a>
             </div>
+            <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
+              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Massimo 5 persone</li>
+              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.clock}</span>60 minuti online</li>
+              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.bars}</span>Livello B1–B2</li>
+            </ul>
           </div>
           <div className="relative mx-auto aspect-[1300/909] w-full max-w-[640px]">
             <Image src="/brand/hero-shapes.webp" alt="" fill aria-hidden className="object-contain" sizes="(min-width: 768px) 50vw, 100vw" />
@@ -170,11 +191,13 @@ export default function Landing() {
           <div>
             <h2 className="display text-[36px] md:text-[52px]">I know what to say.<br />Just not in English.</h2>
             <p className="mt-5 max-w-md text-[16px] leading-relaxed text-ink-2">
-              Capisci bene l&apos;inglese, ma quando devi parlare ti blocchi, cerchi le parole giuste e perdi fluidità. Succede anche nelle riunioni,
-              dove segui la discussione ma fatichi a intervenire con sicurezza.
+              Capisci l&apos;inglese, leggi le email, segui le call. Ma quando tocca a te parlare, cerchi le parole, semplifichi quello che pensi e alla fine dici meno di quello che sai.
             </p>
-            <p className="mt-4 max-w-md text-[14px] text-muted">
-              Non sei il solo: secondo l&apos;EF English Proficiency Index 2025, il parlato è la competenza più debole degli italiani.
+            <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-2">
+              Non è un problema di grammatica: è mancanza di pratica nelle situazioni vere. Ed è proprio quella che alleniamo qui.
+            </p>
+            <p className="mt-4 max-w-md text-[13px] text-muted">
+              Secondo l&apos;EF English Proficiency Index 2025, il parlato è la competenza più debole degli italiani.
             </p>
           </div>
           <div className="relative">
@@ -185,101 +208,175 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* How it works */}
+        {/* Who it's for */}
+        <section id="per-chi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+          <h2 className="display mb-3 text-[40px] md:text-[52px]">È per te se…</h2>
+          <p className="mb-8 max-w-xl text-[16px] text-ink-2">Professionisti tra i 25 e i 45 anni, con un inglese intermedio (B1–B2) e poca pratica nel parlarlo.</p>
+          <div className="grid gap-5 md:grid-cols-3">
+            {AUDIENCE.map((a) => (
+              <a key={a.title} href={a.href} className={`group relative flex flex-col overflow-hidden rounded-[22px] p-6 transition-transform hover:-translate-y-0.5 ${TINT[a.tint].card}`}>
+                <Image src={TINT[a.tint].comma} alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-4 h-auto w-20 opacity-90" />
+                <span className={`mb-5 grid h-12 w-12 place-items-center rounded-2xl text-ink ${TINT[a.tint].tag} [&_svg]:h-6 [&_svg]:w-6`}>{Icon[a.icon]}</span>
+                <h3 className="display mb-2 max-w-[85%] text-[25px] leading-[1.05]">{a.title}</h3>
+                <p className="mb-6 text-[14px] leading-relaxed text-ink-2">{a.body}</p>
+                <span className="mt-auto text-[13.5px] font-extrabold">{a.cta} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+              </a>
+            ))}
+          </div>
+          <p className="mt-5 text-[13.5px] text-muted">Non è adatto a chi parte da zero (A1–A2): nelle sessioni si parla dal primo minuto.</p>
+        </section>
+
+        {/* How a module works */}
         <section id="come-funziona" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
-          <h2 className="display mb-10 text-[40px] md:text-[52px]">From curious to <Underlined>confident.</Underlined></h2>
+          <h2 className="display mb-3 text-[40px] md:text-[52px]">From curious to <Underlined>confident.</Underlined></h2>
+          <p className="mb-10 mt-6 max-w-xl text-[16px] text-ink-2">Come funziona un modulo, dall&apos;iscrizione alla prova finale.</p>
           <ol className="grid gap-8 md:grid-cols-4 md:gap-6">
-            {STEPS.map((s, i) => (
+            {JOURNEY.map((s, i) => (
               <li key={s.title} className="relative flex gap-4 md:block">
                 <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-ink ${s.tile} [&_svg]:h-7 [&_svg]:w-7 md:mb-4`}>{s.icon}</span>
                 <div>
                   <p className="mb-1 text-[16px] font-extrabold">{s.title}</p>
                   <p className="text-[14px] leading-relaxed text-ink-2">{s.body}</p>
                 </div>
-                {i < STEPS.length - 1 && <span aria-hidden className="absolute -right-5 top-6 hidden text-[20px] text-muted md:block">→</span>}
+                {i < JOURNEY.length - 1 && <span aria-hidden className="absolute -right-5 top-6 hidden text-[20px] text-muted md:block">→</span>}
               </li>
             ))}
           </ol>
         </section>
 
-        {/* Upcoming sessions */}
-        <section id="conversazioni" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="display text-[40px] md:text-[52px]">Upcoming conversations</h2>
-            <span className="rounded-full bg-lime-soft px-4 py-1.5 text-[12px] font-bold">Sessioni esempio · date da confermare</span>
+        {/* Modules */}
+        <section id="moduli" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+          <div className="mb-8 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
+            <div>
+              <span className="mb-3 inline-block rounded-full bg-lime-soft px-4 py-1.5 text-[12px] font-bold">Date del primo ciclo in arrivo</span>
+              <h2 className="display text-[40px] md:text-[56px]">English for Work.</h2>
+            </div>
+            <p className="max-w-md text-[16px] text-ink-2">
+              Cinque moduli, uno per ogni situazione. Fai solo quello che ti serve, oppure tutti in sequenza: è il percorso completo.
+            </p>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {SESSIONS.map((s) => <SessionCard key={s.id} s={s} />)}
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {MODULES.map((m) => <ModuleCard key={m.id} m={m} />)}
+            <article className="relative flex flex-col overflow-hidden rounded-[26px] bg-ink p-7 text-paper">
+              <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-4 -top-6 h-auto w-24" />
+              <span className="mb-4 self-start rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Percorso completo</span>
+              <h3 className="display mb-3 max-w-[85%] text-[32px] leading-[1.02] text-paper">All five, one after the other.</h3>
+              <p className="mb-5 text-[14px] leading-relaxed text-paper/80">
+                Tutti i moduli in sequenza, con lo stesso gruppo: 20 sessioni in circa 5 mesi. Per chi vuole usare l&apos;inglese al lavoro con naturalezza, non solo superare un momento.
+              </p>
+              <ul className="mb-6 space-y-1.5 text-[13.5px] text-paper/90">
+                {["Un gruppo stabile per tutto il percorso", "Un bilancio dei progressi a ogni modulo", "Prezzo dedicato rispetto ai moduli singoli"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+              </ul>
+              <div className="mt-auto">
+                <BookButton session={bookable("m-full")} label="Mi interessa" className="btn btn-lime" />
+              </div>
+            </article>
           </div>
         </section>
 
-        {/* Formats */}
-        <section id="format" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+        {/* Before, during, after */}
+        <section className="mx-auto max-w-6xl px-5 py-14 md:px-8">
           <div className="mb-8 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
-            <h2 className="display text-[40px] md:text-[52px]">Three ways to get talking.</h2>
-            <p className="max-w-md text-[16px] text-ink-2">Scegli il format che ti serve oggi. I temi cambiano ogni settimana, la sicurezza resta.</p>
+            <h2 className="display text-[40px] md:text-[52px]">Before, during <Underlined>and after.</Underlined></h2>
+            <p className="max-w-md text-[16px] text-ink-2">Ogni sessione è un&apos;ora dal vivo, ma il lavoro comincia prima e continua dopo.</p>
           </div>
           <div className="grid gap-5 md:grid-cols-3">
-            {FORMATS.map((f) => (
-              <div key={f.key} className={`rounded-[22px] p-6 ${FORMAT[f.key].card}`}>
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="h-8 w-8 text-ink [&_svg]:h-8 [&_svg]:w-8">{f.icon}</span>
-                  <h3 className="display text-[26px]">{AREA_LABEL[f.key]}</h3>
+            {[
+              { slug: "prima", tint: "lilac" as Tint, tag: "Prima · 48 ore prima", title: "Arrivi preparato", alt: "Una persona sul divano ascolta un audio con le cuffiette e prende appunti",
+                items: ["Le 8–10 frasi chiave della situazione", "Un breve dialogo audio al tuo livello", "Le domande che ti faremo in sessione"] },
+              { slug: "", tint: "lime" as Tint, tag: "Durante · 60 minuti", title: "Parli, tanto", alt: "",
+                items: ["Riscaldamento sul tema", "Role play a coppie che ruotano", "Discussione di gruppo guidata dal tutor", "10 minuti di correzioni"] },
+              { slug: "dopo", tint: "coral" as Tint, tag: "Dopo · entro 24 ore", title: "Sai cosa migliorare", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
+                items: ["Un recap personale: cosa hai detto bene", "Le tue 3 correzioni principali", "Un piccolo esercizio per la settimana, come un vocale di 60 secondi"] },
+            ].map((c) => (
+              <article key={c.tag} className="flex flex-col overflow-hidden rounded-[26px] border border-line bg-card">
+                {c.slug ? (
+                  <Photo slug={c.slug} alt={c.alt} tint={c.tint} className="aspect-[4/3] w-full" />
+                ) : (
+                  <div className="relative aspect-[4/3] w-full overflow-hidden">
+                    <Image src="/brand/videocall.webp" alt="Una sessione in videochiamata con tre partecipanti" fill className="object-cover" sizes="(min-width: 768px) 33vw, 100vw" />
+                  </div>
+                )}
+                <div className="p-6">
+                  <span className={`mb-3 inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] ${TINT[c.tint].tag}`}>{c.tag}</span>
+                  <h3 className="display mb-3 text-[26px]">{c.title}</h3>
+                  <ul className="space-y-1.5 text-[14px] text-ink-2">
+                    {c.items.map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  </ul>
                 </div>
-                <p className="mb-5 text-[14px] leading-relaxed text-ink-2">{f.body}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {f.chips.map((c) => <li key={c} className="rounded-full bg-white px-3 py-1 text-[12px] font-bold">{c}</li>)}
-                </ul>
-              </div>
+              </article>
             ))}
           </div>
+
+          {/* Example from Job Interviews */}
+          <p className="mb-4 mt-12 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">Un esempio dal modulo Job Interviews, sessione 1</p>
+          <div className="grid gap-5 md:grid-cols-2">
+            <article className="rounded-[22px] border border-line bg-card p-6">
+              <p className="mb-2"><span className="rounded-full bg-lilac px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em]">Materiale di preparazione</span></p>
+              <h3 className="display mb-4 text-[24px]">“Tell me about yourself”</h3>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <p className="mb-2 text-[13px] font-extrabold">Frasi chiave</p>
+                  <ul className="space-y-1 text-[13px] text-ink-2">
+                    {["I'm currently working as…", "Over the past few years, I've…", "What I enjoy most is…", "That's why I'm interested in this role."].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <p className="mb-2 text-[13px] font-extrabold">Ti chiederemo</p>
+                  <ul className="space-y-1 text-[13px] text-ink-2">
+                    {["Tell me about yourself in 90 seconds.", "Why did you choose your field?", "What are you looking for in your next role?"].map((v) => <li key={v} className="flex gap-2"><Dot className="bg-lilac-deep" />{v}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </article>
+            <article className="rounded-[22px] border border-line bg-card p-6">
+              <p className="mb-2"><span className="rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em]">Recap personale</span></p>
+              <h3 className="display mb-4 text-[24px]">Your feedback, Giulia</h3>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <p className="mb-2 text-[13px] font-extrabold">Cosa hai fatto bene</p>
+                  <ul className="space-y-1 text-[13px] text-ink-2">
+                    {["Risposta chiara e ben strutturata.", "Ottimo esempio concreto sul progetto.", "Ritmo sicuro, poche pause."].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <p className="mb-2 text-[13px] font-extrabold">Da correggere</p>
+                  <ul className="space-y-1 text-[13px] text-ink-2">
+                    {["“I work here since 2021” → I've worked here since 2021", "“I'm responsible of” → responsible for", "Chiudi con il perché del ruolo"].map((v) => <li key={v} className="flex gap-2"><Dot className="bg-coral" />{v}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          </div>
         </section>
 
-        {/* Before and after */}
-        <section className="mx-auto grid max-w-6xl gap-6 px-5 py-14 md:grid-cols-[0.8fr_1.2fr_1.2fr] md:px-8">
-          <div>
-            <h2 className="display text-[40px] md:text-[48px]">Before and after.</h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
-              Entra in conversazione preparato e continua a migliorare dopo la sessione, con materiali pratici e feedback mirato.
-            </p>
-            <Image src="/brand/underline.png" alt="" width={1000} height={162} aria-hidden className="mt-6 h-auto w-40" />
+        {/* Culture Talks */}
+        <section id="culture-talks" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+          <div className="grid overflow-hidden rounded-[30px] bg-[#ffe9e4] md:grid-cols-[1fr_1.15fr]">
+            <Photo slug="culture" alt="Due amici parlano con entusiasmo di un libro in un caffè" tint="coral" className="min-h-[300px] w-full md:min-h-full" sizes="(min-width: 768px) 45vw, 100vw" />
+            <div className="p-7 md:p-10">
+              <span className="mb-4 inline-block rounded-full bg-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Sessione singola · €{SESSION_PRICE_EUR}</span>
+              <h2 className="display mb-3 text-[40px] md:text-[52px]">Culture Talks.</h2>
+              <p className="mb-2 text-[16px] leading-relaxed text-ink-2">
+                Conversazioni aperte su film, libri, tendenze e attualità. Nessun modulo, nessun impegno: ti iscrivi alla singola sessione.
+              </p>
+              <p className="mb-6 text-[14px] text-ink-2">
+                È il modo più semplice per <strong>provare il metodo</strong> prima di un modulo, o per <strong>continuare a parlare</strong> quando l&apos;hai finito.
+              </p>
+              <ul className="divide-y divide-ink/10 rounded-[20px] bg-white/80">
+                {CULTURE_TOPICS.map((t) => (
+                  <li key={t.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="display text-[20px] leading-tight">{t.title}</p>
+                      <p className="text-[13px] text-ink-2">{t.it}</p>
+                    </div>
+                    <BookButton session={bookable(t.id)} label="Prenota" className="btn btn-primary shrink-0 self-start sm:self-auto" />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[12px] text-muted">Temi di esempio, date da confermare.</p>
+            </div>
           </div>
-          <article className="rounded-[22px] border border-line bg-card p-6">
-            <p className="mb-2"><span className="rounded-full bg-lilac px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em]">Prep pack — esempio</span></p>
-            <h3 className="display mb-4 text-[24px]">Feedback conversation</h3>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <p className="mb-2 text-[13px] font-extrabold">Vocabulary &amp; phrases</p>
-                <ul className="space-y-1 text-[13px] text-ink-2">
-                  {["constructive feedback", "to highlight a strength", "an area for improvement", "to be open to feedback"].map((v) => <li key={v} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime ring-1 ring-ink/20" />{v}</li>)}
-                </ul>
-              </div>
-              <div>
-                <p className="mb-2 text-[13px] font-extrabold">Discussion questions</p>
-                <ul className="space-y-1 text-[13px] text-ink-2">
-                  {["What makes feedback useful?", "How do you usually give feedback?", "What's a challenging feedback situation you've experienced?"].map((v) => <li key={v} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lilac-deep" />{v}</li>)}
-                </ul>
-              </div>
-            </div>
-          </article>
-          <article className="rounded-[22px] border border-line bg-card p-6">
-            <p className="mb-2"><span className="rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em]">Personal recap — esempio</span></p>
-            <h3 className="display mb-4 text-[24px]">Your feedback</h3>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <p className="mb-2 text-[13px] font-extrabold">Key takeaways</p>
-                <ul className="space-y-1 text-[13px] text-ink-2">
-                  {["Great clarity and relevant ideas.", "Use more linking phrases (“in addition”, “however”).", "Keep building confidence in longer turns."].map((v) => <li key={v} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime ring-1 ring-ink/20" />{v}</li>)}
-                </ul>
-              </div>
-              <div>
-                <p className="mb-2 text-[13px] font-extrabold">Vocabulary to keep</p>
-                <ul className="space-y-1 text-[13px] text-ink-2">
-                  {["constructive", "to address", "balanced", "follow-up"].map((v) => <li key={v} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lilac-deep" />{v}</li>)}
-                </ul>
-              </div>
-            </div>
-          </article>
         </section>
 
         {/* Tutors */}
@@ -288,37 +385,47 @@ export default function Landing() {
             <span className="grid h-11 w-11 place-items-center rounded-full bg-lime text-ink [&_svg]:h-6 [&_svg]:w-6">{Icon.people}</span>
             <h2 className="display text-[26px]">Meet your tutors.</h2>
             <span aria-hidden className="hidden h-6 w-px bg-line-2 sm:block" />
-            <p className="text-[14px] text-ink-2">I tutor saranno presentati prima delle sessioni.</p>
+            <p className="text-[14px] text-ink-2">Tutor madrelingua o bilingui, abituati a lavorare con professionisti. Li presenteremo prima dell&apos;avvio del primo ciclo.</p>
           </div>
         </section>
 
-        {/* Price + FAQ */}
-        <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 items-start gap-8 px-5 py-14 md:grid-cols-[1fr_0.8fr_1.4fr] md:px-8">
-          <h2 className="display text-[40px] md:text-[48px]">Make time for a good <Underlined>conversation.</Underlined></h2>
-          <div className="relative overflow-hidden rounded-[22px] bg-[#eefadd] p-6">
-            <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -bottom-10 -right-5 h-auto w-16" />
-            <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Prezzo</span>
-            <p className="relative mt-4"><span className="display text-[64px] leading-none">€10</span> <span className="text-[16px] font-bold">/sessione</span></p>
-            <p className="relative mt-2 max-w-[80%] text-[13px] text-muted">Prezzo indicativo, confermato prima del pagamento.</p>
-          </div>
-          <div className="rounded-[22px] border border-line bg-card p-2">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group border-b border-line px-4 py-3 last:border-0">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-bold">
-                  {f.q}
-                  <span aria-hidden className="text-[18px] transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-2 text-[14px] text-ink-2">{f.a}</p>
-              </details>
-            ))}
+        {/* Prices + FAQ */}
+        <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+          <h2 className="display mb-8 text-[40px] md:text-[52px]">Prezzi e <Underlined>domande.</Underlined></h2>
+          <div className="grid items-start gap-6 md:grid-cols-[0.9fr_1.4fr]">
+            <div className="grid gap-4">
+              <div className="relative overflow-hidden rounded-[22px] bg-[#eefadd] p-6">
+                <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -bottom-10 -right-5 h-auto w-16" />
+                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Modulo English for Work</span>
+                <p className="relative mt-4"><span className="display text-[56px] leading-none">€{MODULE_PRICE_EUR}</span> <span className="text-[15px] font-bold">/ {MODULE_SESSIONS} sessioni</span></p>
+                <p className="relative mt-1 text-[13px] text-ink-2">Materiale, recap personale e prova finale inclusi.</p>
+              </div>
+              <div className="relative overflow-hidden rounded-[22px] bg-[#ffe9e4] p-6">
+                <span className="rounded-full bg-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Culture Talks</span>
+                <p className="mt-4"><span className="display text-[44px] leading-none">€{SESSION_PRICE_EUR}</span> <span className="text-[15px] font-bold">/ sessione</span></p>
+              </div>
+              <p className="px-1 text-[12.5px] text-muted">Prezzi indicativi per il primo ciclo, confermati prima di qualsiasi pagamento.</p>
+            </div>
+            <div className="rounded-[22px] border border-line bg-card p-2">
+              <h3 className="sr-only">Domande frequenti</h3>
+              {FAQ.map((f) => (
+                <details key={f.q} className="group border-b border-line px-4 py-3 last:border-0">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14.5px] font-bold">
+                    {f.q}
+                    <span aria-hidden className="text-[18px] transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* Closing CTA */}
         <section className="mx-auto max-w-6xl px-5 py-6 md:px-8">
           <div className="relative flex flex-col items-start gap-6 overflow-hidden rounded-[28px] bg-ink px-8 py-10 text-paper md:flex-row md:items-center md:justify-between md:px-12">
-            <h2 className="display text-[34px] text-paper md:text-[40px]">Have something interesting to say?<br /><em className="text-lime">Join the conversation.</em></h2>
-            <a href="#conversazioni" className="btn btn-lime relative z-10 !px-6 !py-3.5 text-[15px] md:mr-20">Prenota una conversazione <span aria-hidden>→</span></a>
+            <h2 className="display text-[34px] text-paper md:text-[40px]">Have something interesting to say?<br /><em className="text-lime">Say it in English.</em></h2>
+            <a href="#moduli" className="btn btn-lime relative z-10 !px-6 !py-3.5 text-[15px] md:mr-20">Scegli il tuo modulo <span aria-hidden>→</span></a>
             <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -right-3 -top-8 hidden h-auto w-24 md:block" />
           </div>
         </section>
@@ -329,7 +436,7 @@ export default function Landing() {
             <Image src="/brand/comma-coral.png" alt="" width={500} height={670} aria-hidden className="absolute -left-6 -top-8 hidden h-auto w-20 opacity-90 md:block" />
             <div className="relative md:pl-10">
               <h2 className="display text-[30px]">The English Brief</h2>
-              <p className="text-[14px] text-ink-2">Spunti, nuovi temi e prossime conversazioni, ogni settimana nella tua email.</p>
+              <p className="text-[14px] text-ink-2">Ogni settimana: le frasi utili per una situazione di lavoro, un tema da Culture Talks e le date delle prossime sessioni.</p>
             </div>
             <NewsletterForm />
           </div>
@@ -338,10 +445,11 @@ export default function Landing() {
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10 md:px-8">
         <Image src="/brand/logo.png" alt="English Talks" width={824} height={430} className="h-10 w-auto" />
-        <nav aria-label="Footer" className="flex gap-6 text-[13px] font-semibold">
-          <a href="#come-funziona" className="hover:link-lime">Come funziona</a>
-          <a href="#conversazioni" className="hover:link-lime">Conversazioni</a>
-          <a href="#faq" className="hover:link-lime">FAQ</a>
+        <nav aria-label="Footer" className="flex flex-wrap gap-6 text-[13px] font-semibold">
+          <a href="#per-chi" className="hover:link-lime">Per chi è</a>
+          <a href="#moduli" className="hover:link-lime">Moduli</a>
+          <a href="#culture-talks" className="hover:link-lime">Culture Talks</a>
+          <a href="#faq" className="hover:link-lime">Domande</a>
         </nav>
         <p className="text-[12px] text-muted">© {new Date().getFullYear()} English Talks</p>
       </footer>
