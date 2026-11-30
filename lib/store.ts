@@ -15,3 +15,5 @@ export const listCalendar = () => store.listCalendar();
 export const addCalendarItems = (items: Parameters<typeof store.addCalendarItems>[0]) => store.addCalendarItems(items);
 export const updateCalendarItem = (id: string, patch: Parameters<typeof store.updateCalendarItem>[1]) => store.updateCalendarItem(id, patch);
 export const deleteCalendarItem = (id: string) => store.deleteCalendarItem(id);
+export const addLead = (lead: Parameters<typeof store.addLead>[0]) => store.addLead(lead);
+export const listLeads = () => store.listLeads();

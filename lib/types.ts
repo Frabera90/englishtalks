@@ -5,13 +5,14 @@
 //   - one SocialPack (LinkedIn, carousel, reel, newsletter section)
 // Social and newsletter items are then placed on the publishing calendar.
 
-export const AREAS = ["work", "design", "culture"] as const;
+// The three session formats. Organised by situation, not by sector.
+export const AREAS = ["work", "interview", "culture"] as const;
 export type Area = (typeof AREAS)[number];
 
 export const AREA_LABEL: Record<Area, string> = {
-  work: "Work & Leadership",
-  design: "Design",
-  culture: "Culture",
+  work: "Work Talks",
+  interview: "Interview Lab",
+  culture: "Culture Talks",
 };
 
 export const LEVELS = ["B1", "B2", "C1"] as const;
@@ -156,7 +157,21 @@ export interface CalendarItem {
   externalId?: string; // id returned by Buffer / Brevo once sent
 }
 
+/** A request left on the public site: a seat request for a session, or a newsletter signup. */
+export interface Lead {
+  id: string;
+  kind: "session" | "newsletter";
+  email: string;
+  name?: string;
+  sessionId?: string;
+  sessionTitle?: string;
+  level?: string;
+  note?: string;
+  createdAt: string;
+}
+
 export interface Database {
   topics: Topic[];
   calendar: CalendarItem[];
+  leads?: Lead[];
 }

@@ -3,13 +3,13 @@ import { AREA_LABEL, PUBLISH_LABEL } from "@/lib/types";
 
 // Vertical pills, as in the brand board: solid fill, dark green text (warm white on Innovation).
 export const AREA_FILL: Record<Area, string> = {
-  design: "bg-lime text-ink",
   work: "bg-lilac text-ink",
+  interview: "bg-lime text-ink",
   culture: "bg-coral text-ink",
 };
 export const AREA_DOT: Record<Area, string> = {
-  design: "bg-lime ring-1 ring-ink/15",
   work: "bg-lilac-deep ring-1 ring-ink/15",
+  interview: "bg-lime ring-1 ring-ink/15",
   culture: "bg-coral",
 };
 

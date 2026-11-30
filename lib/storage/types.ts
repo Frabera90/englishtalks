@@ -1,4 +1,4 @@
-import type { CalendarItem, Topic } from "@/lib/types";
+import type { CalendarItem, Lead, Topic } from "@/lib/types";
 
 /** Everything the app needs from persistence. Two adapters: local JSON file and Supabase. */
 export interface Store {
@@ -11,4 +11,6 @@ export interface Store {
   addCalendarItems(items: CalendarItem[]): Promise<void>;
   updateCalendarItem(id: string, patch: Partial<CalendarItem>): Promise<CalendarItem>;
   deleteCalendarItem(id: string): Promise<void>;
+  addLead(lead: Lead): Promise<void>;
+  listLeads(): Promise<Lead[]>;
 }

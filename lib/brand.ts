@@ -11,8 +11,8 @@ export const BRAND = {
 } as const;
 
 export const AREA_HEX: Record<Area, string> = {
-  design: BRAND.lime,
   work: BRAND.lilac,
+  interview: BRAND.lime,
   culture: BRAND.coral,
 };
 

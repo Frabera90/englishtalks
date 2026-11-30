@@ -174,7 +174,7 @@ So perhaps the real question isn't whether your boss has high standards. It's wh
 const aiBrands: Topic = {
   id: "t-ai-brands",
   title: "Why do all AI brands look the same?",
-  area: "design",
+  area: "work",
   levels: ["B2"],
   week: "2026-W49",
   createdAt: "2026-11-30T12:01:00.000Z",

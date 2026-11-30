@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { CalendarItem, Topic } from "@/lib/types";
+import type { CalendarItem, Lead, Topic } from "@/lib/types";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
 
@@ -129,5 +129,12 @@ export const supabaseStore: Store = {
   },
   async deleteCalendarItem(id) {
     check(await supabase().from("calendar").delete().eq("id", id));
+  },
+  async addLead(lead) {
+    check(await supabase().from("leads").insert({ id: lead.id, kind: lead.kind, email: lead.email, created_at: lead.createdAt, doc: lead }));
+  },
+  async listLeads() {
+    const rows = check(await supabase().from("leads").select("doc").order("created_at", { ascending: false }));
+    return (rows as { doc: Lead }[]).map((r) => r.doc);
   },
 };

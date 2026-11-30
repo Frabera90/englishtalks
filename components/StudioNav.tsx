@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/studio", label: "Oggi" },
   { href: "/studio/temi", label: "Temi" },
   { href: "/studio/calendario", label: "Calendario" },
+  { href: "/studio/richieste", label: "Richieste" },
   { href: "/studio/impostazioni", label: "Impostazioni" },
 ];
 
@@ -28,6 +29,7 @@ export function StudioNav() {
           </Link>
         );
       })}
+      <a href="/" className="rounded-lg px-3 py-2 text-[14px] text-muted hover:bg-paper-2 md:mt-6">Vedi il sito ↗</a>
     </nav>
   );
 }

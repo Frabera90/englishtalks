@@ -21,9 +21,9 @@ OUTPUT
 - Reply with ONLY one JSON object inside a \`\`\`json code block, matching the requested shape exactly.`;
 
 export const AREA_SCOPE: Record<Area, string> = {
-  work: "meetings, feedback, managing people and projects, remote/hybrid work, careers, negotiation, the future of work. Always tie to a concrete work situation.",
-  design: "UX and product design, branding, graphic design, architecture and interiors, AI and creativity.",
-  culture: "cinema, books, photography, art and exhibitions, cultural trends (prefer cinema/books/photography over the art market).",
+  work: "conversations about work: meetings and calls, feedback, leadership, managing people and projects, remote/hybrid work, AI and the future of work, design, technology and business ideas. Always tie to a concrete work situation people can discuss.",
+  interview: "job interviews in English: how hiring is changing, what recruiters look for, telling your story, answering tricky questions, salary talks, career moves. Topics must lead to realistic interview practice and role plays.",
+  culture: "cinema, books, photography, art, music, travel ideas and cultural trends (prefer what people can easily have opinions about).",
 };
 
 export const LEVEL_GUIDE: Record<Level, string> = {

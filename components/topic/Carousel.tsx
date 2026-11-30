@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { CarouselSlide, Topic } from "@/lib/types";
 import { AREA_LABEL } from "@/lib/types";
-import { AREA_HEX, BRAND, COMMA_PATH } from "@/lib/brand";
+import { AREA_HEX, BRAND } from "@/lib/brand";
 
 // Instagram carousel in the English Talks editorial system (brand board):
 //   cover    → deep green, lime organic shape, wordmark, lime italic subline, "Swipe to explore"
@@ -80,18 +80,9 @@ function Kicker({ children, color }: { children: React.ReactNode; color: string 
   );
 }
 
-function Wordmark({ color, size = 60 }: { color: string; size?: number }) {
-  return (
-    <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: size, lineHeight: 0.84, letterSpacing: "-0.045em", color, fontVariationSettings: '"SOFT" 100, "opsz" 144' }}>
-      <div>English</div>
-      <div style={{ whiteSpace: "nowrap" }}>
-        Talks
-        <svg viewBox="0 0 60 90" style={{ display: "inline-block", width: size * 0.34, height: size * 0.5, marginLeft: size * 0.05, transform: `translateY(${size * 0.12}px)` }}>
-          <path d={COMMA_PATH} fill={BRAND.lime} />
-        </svg>
-      </div>
-    </div>
-  );
+function Wordmark({ light, size = 60 }: { light: boolean; size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={light ? "/brand/logo-light.png" : "/brand/logo.png"} alt="English Talks" style={{ height: size * 1.75, width: (size * 1.75 * 824) / 430, maxWidth: "none", alignSelf: "flex-start", display: "block" }} />;
 }
 
 function Slide(props: { slide: CarouselSlide; index: number; total: number; topic: Topic; kicker?: string; ref: React.Ref<HTMLDivElement> }) {
@@ -113,7 +104,7 @@ function Slide(props: { slide: CarouselSlide; index: number; total: number; topi
           <path d="M790 0H1080V1350H900C760 1280 700 1120 770 960C840 800 1010 720 930 500C870 330 730 200 790 0Z" fill={BRAND.lime} />
         </svg>
         <div style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%" }}>
-          <Wordmark color={BRAND.warmWhite} size={66} />
+          <Wordmark light size={66} />
           <div style={{ marginTop: "auto", maxWidth: 720, display: "flex", flexDirection: "column", gap: 36 }}>
             <Kicker color={BRAND.lime}>Ideas worth talking about · {AREA_LABEL[topic.area]}</Kicker>
             <h2 style={headline(slide.title.length > 40 ? 96 : 112, 800, BRAND.warmWhite)}>{slide.title}</h2>
@@ -129,9 +120,10 @@ function Slide(props: { slide: CarouselSlide; index: number; total: number; topi
     return (
       <div ref={ref} style={{ ...base, background: BRAND.lime }}>
         <svg viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }} aria-hidden>
-          <circle cx="1060" cy="40" r="250" fill={BRAND.coral} />
+          
         </svg>
         <div style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%" }}>
+          <img src="/brand/comma-coral.png" alt="" style={{ position: "absolute", right: -40, top: -60, width: 300, height: "auto" }} />
           <Kicker color={BRAND.deepGreen}>Let&apos;s talk<br />about it</Kicker>
           <h2 style={{ ...headline(slide.title.length > 50 ? 92 : 108, 400, BRAND.deepGreen), marginTop: 140, maxWidth: 900 }}>{slide.title}</h2>
           <div style={{ marginTop: "auto" }}>{footer("What's your take?", BRAND.deepGreen)}</div>
@@ -146,7 +138,7 @@ function Slide(props: { slide: CarouselSlide; index: number; total: number; topi
         <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
           <Kicker color={BRAND.deepGreen}>Word to steal</Kicker>
           <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 40 }}>
-            <svg viewBox="0 0 60 90" style={{ width: 70, height: 105 }} aria-hidden><path d={COMMA_PATH} fill={BRAND.deepGreen} /></svg>
+            <img src="/brand/comma-green.png" alt="" style={{ width: 70, height: "auto" }} />
             <h2 style={headline(slide.title.length > 22 ? 108 : 136, 700, BRAND.deepGreen, { fontStyle: "italic" })}>{slide.title}</h2>
             {slide.body && <p style={{ fontFamily: SANS, fontSize: 42, lineHeight: 1.35, fontWeight: 600, color: BRAND.deepGreen, margin: 0, maxWidth: 860 }}>{slide.body}</p>}
           </div>

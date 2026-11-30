@@ -1,33 +1,15 @@
-import { COMMA_PATH } from "@/lib/brand";
-// English Talks wordmark: stacked Fraunces with the lime comma — the "talk" mark.
-export function CommaMark({ className = "", color = "var(--color-lime)" }: { className?: string; color?: string }) {
-  return (
-    <svg viewBox="0 0 60 90" className={className} aria-hidden fill={color}>
-      <path d={COMMA_PATH} />
-    </svg>
-  );
-}
-
+// Official English Talks wordmark (from the brand assets). "light" = warm-white words for dark grounds.
 export function Logo({ size = 28, tone = "ink" }: { size?: number; tone?: "ink" | "paper" }) {
+  // The artwork is 900×469: height follows from the cap size we want.
+  const height = size * 1.75;
   return (
-    <span
-      role="img"
-      aria-label="English Talks"
-      className="inline-block font-serif leading-[0.84]"
-      style={{
-        fontSize: size,
-        fontWeight: 800,
-        letterSpacing: "-0.045em",
-        fontVariationSettings: '"SOFT" 100, "opsz" 144',
-        color: tone === "ink" ? "var(--color-ink)" : "var(--color-paper)",
-      }}
-    >
-      <span className="block">English</span>
-      <span className="block whitespace-nowrap">
-        Talks
-        <CommaMark className="ml-[0.05em] inline-block align-baseline" />
-      </span>
-      <style>{`[aria-label="English Talks"] svg{width:0.34em;height:0.5em;transform:translateY(0.12em)}`}</style>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={tone === "ink" ? "/brand/logo.png" : "/brand/logo-light.png"}
+      alt="English Talks"
+      style={{ height, width: (height * 824) / 430, maxWidth: "none" }}
+      className="block select-none"
+      draggable={false}
+    />
   );
 }

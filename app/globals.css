@@ -6,7 +6,7 @@
 /* English Talks — brand tokens (source: Brand & Visual Art Direction).
    Warm white background, deep green for type and structure, fresh lime as the
    primary accent; coral and lilac are secondary. One colour per vertical:
-   Work & Leadership = lilac, Design = lime, Culture = coral. */
+   Work Talks = lilac, Interview Lab = lime, Culture Talks = coral. */
 @theme {
   --font-serif: "Fraunces Variable", Georgia, serif;
   --font-sans: "Manrope Variable", system-ui, sans-serif;
@@ -32,7 +32,7 @@
   --color-accent-soft: #e7f8cf;
 
   --color-work: #e4dfff;
-  --color-design: #b9ed72;
+  --color-interview: #b9ed72;
   --color-culture: #ff806d;
 
   --color-ok: #2e6b3a;
@@ -45,6 +45,7 @@
 
 @layer base {
   html {
+    scroll-behavior: smooth;
     background: var(--color-paper);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
@@ -167,5 +168,6 @@
   animation: rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .animate-rise { animation: none; }
 }

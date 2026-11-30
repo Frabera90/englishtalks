@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { CalendarItem, Database, Topic } from "@/lib/types";
+import type { CalendarItem, Database, Lead, Topic } from "@/lib/types";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
 
@@ -116,4 +116,10 @@ export const localStore: Store = {
   addCalendarItems: async (items) => { await addCalendarItems(items); },
   updateCalendarItem,
   deleteCalendarItem,
+  addLead: async (lead: Lead) => {
+    await mutate((db) => {
+      (db.leads ||= []).push(lead);
+    });
+  },
+  listLeads: async () => [...((await read()).leads ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
 };
