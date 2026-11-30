@@ -1,7 +1,8 @@
 // What the landing page sells, in two shapes:
 //  - English for Work: short modules of 4 sessions, one per real work situation,
 //    with the same small group and tutor for the whole module.
-//  - Culture Talks: open single sessions, to try the method or keep practising.
+//  - Open Talks: open single sessions on what curious professionals talk about
+//    (work & tech, design & ideas, culture), to try the method or keep practising.
 // Dates and prices are not final yet: the page says so.
 
 export type Tint = "lime" | "lilac" | "coral";
@@ -103,18 +104,22 @@ export const MODULES: WorkModule[] = [
 
 export const MODULE_SESSIONS = 4;
 export const MODULE_PRICE_EUR = 36; // indicative: 4 sessions, slightly less than 4 singles
-export const SESSION_PRICE_EUR = 10; // indicative: one Culture Talks session
+export const SESSION_PRICE_EUR = 10; // indicative: one Open Talks session
 
-export interface CultureTopic {
+export const STREAMS = ["Work & Tech", "Design & Ideas", "Culture"] as const;
+export type Stream = (typeof STREAMS)[number];
+
+export interface OpenTopic {
   id: string;
+  stream: Stream;
   title: string;
   it: string;
 }
 
-export const CULTURE_TOPICS: CultureTopic[] = [
-  { id: "s-nostalgia", title: "Why do we love nostalgia?", it: "Film, musica e brand: perché il passato ci attira così tanto." },
-  { id: "s-analog", title: "Going analog", it: "Vinili, rullini, agende di carta: moda o bisogno vero?" },
-  { id: "s-series", title: "The series everyone is talking about", it: "Cosa ci fa restare incollati a una serie, e cosa ci fa mollare." },
+export const OPEN_TOPICS: OpenTopic[] = [
+  { id: "s-ai-job", stream: "Work & Tech", title: "Will AI take my job, or just the boring parts?", it: "Cosa sta cambiando davvero nel tuo lavoro, e cosa no." },
+  { id: "s-ideas-spread", stream: "Design & Ideas", title: "Why do some ideas spread and others don't?", it: "Prodotti, campagne, progetti: cosa fa funzionare un'idea." },
+  { id: "s-nostalgia", stream: "Culture", title: "Why do we love nostalgia?", it: "Film, musica e brand: perché il passato ci attira così tanto." },
 ];
 
 /** Anything that can be booked from the page; the leads API validates against this list. */
@@ -126,6 +131,6 @@ export interface Bookable {
 
 export const BOOKABLES: Bookable[] = [
   ...MODULES.map((m) => ({ id: m.id, title: m.title, eyebrow: `English for Work · ${MODULE_SESSIONS} sessioni` })),
-  ...CULTURE_TOPICS.map((t) => ({ id: t.id, title: t.title, eyebrow: "Culture Talks · sessione singola" })),
+  ...OPEN_TOPICS.map((t) => ({ id: t.id, title: t.title, eyebrow: `Open Talks · ${t.stream}` })),
   { id: "m-full", title: "English for Work, percorso completo", eyebrow: "Tutti i moduli in sequenza" },
 ];
