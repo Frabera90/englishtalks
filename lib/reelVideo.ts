@@ -98,7 +98,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, reel: Reel, area: Area,
   ctx.font = `800 24px ${SANS}`;
   const label = AREA_LABEL[area].toUpperCase();
   const lw = ctx.measureText(label).width + 40;
-  ctx.fillStyle = area === "innovation" ? BRAND.lime : AREA_HEX[area];
+  ctx.fillStyle = AREA_HEX[area];
   ctx.beginPath();
   ctx.roundRect(80, 220, lw, 48, 24);
   ctx.fill();

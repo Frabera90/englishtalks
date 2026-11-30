@@ -6,8 +6,7 @@
 /* English Talks — brand tokens (source: Brand & Visual Art Direction).
    Warm white background, deep green for type and structure, fresh lime as the
    primary accent; coral and lilac are secondary. One colour per vertical:
-   Design = lime, Work & Leadership (Project Management) = lilac,
-   Culture (Art) = coral, Innovation = deep green. */
+   Work & Leadership = lilac, Design = lime, Culture = coral. */
 @theme {
   --font-serif: "Fraunces Variable", Georgia, serif;
   --font-sans: "Manrope Variable", system-ui, sans-serif;
@@ -35,7 +34,6 @@
   --color-work: #e4dfff;
   --color-design: #b9ed72;
   --color-culture: #ff806d;
-  --color-innovation: #183c36;
 
   --color-ok: #2e6b3a;
   --color-ok-soft: #e3f1df;

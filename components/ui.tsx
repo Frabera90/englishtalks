@@ -6,13 +6,11 @@ export const AREA_FILL: Record<Area, string> = {
   design: "bg-lime text-ink",
   work: "bg-lilac text-ink",
   culture: "bg-coral text-ink",
-  innovation: "bg-ink text-paper",
 };
 export const AREA_DOT: Record<Area, string> = {
   design: "bg-lime ring-1 ring-ink/15",
   work: "bg-lilac-deep ring-1 ring-ink/15",
   culture: "bg-coral",
-  innovation: "bg-ink",
 };
 
 export function AreaTag({ area }: { area: Area }) {

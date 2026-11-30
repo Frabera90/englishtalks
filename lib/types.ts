@@ -5,14 +5,13 @@
 //   - one SocialPack (LinkedIn, carousel, reel, newsletter section)
 // Social and newsletter items are then placed on the publishing calendar.
 
-export const AREAS = ["design", "work", "culture", "innovation"] as const;
+export const AREAS = ["work", "design", "culture"] as const;
 export type Area = (typeof AREAS)[number];
 
 export const AREA_LABEL: Record<Area, string> = {
-  design: "Design",
   work: "Work & Leadership",
+  design: "Design",
   culture: "Culture",
-  innovation: "Innovation",
 };
 
 export const LEVELS = ["B1", "B2", "C1"] as const;

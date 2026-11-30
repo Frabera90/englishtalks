@@ -14,7 +14,6 @@ export const AREA_HEX: Record<Area, string> = {
   design: BRAND.lime,
   work: BRAND.lilac,
   culture: BRAND.coral,
-  innovation: BRAND.deepGreen,
 };
 
 /** The lime comma, as an SVG path in a 60×90 box. */
