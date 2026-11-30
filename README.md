@@ -12,6 +12,13 @@ cp .env.example .env.local   # inserisci ANTHROPIC_API_KEY
 npm run dev                  # http://localhost:3000
 ```
 
+### Con Supabase
+
+1. Crea un progetto su supabase.com
+2. SQL editor → incolla ed esegui `supabase/migrations/001_init.sql`
+3. In `.env.local` imposta `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (Project settings → API). La service role key resta solo sul server.
+4. Al primo avvio il database vuoto viene riempito con i contenuti di esempio.
+
 Al primo avvio `data/db.json` viene creato dai contenuti di esempio della settimana 49 (scritti a mano da fonti verificate e marcati come *esempio*).
 
 ## Come funziona il motore
@@ -32,10 +39,10 @@ Regole editoriali (tono, fonti, format): `lib/engine/prompts.ts`, allineate alla
 | Claude API | ✅ implementata (serve la chiave) |
 | ElevenLabs (voci podcast e reel) | ✅ implementata, non ancora testata con una chiave reale. Senza chiave lo Studio usa un'anteprima con la voce del browser, segnalata come tale |
 | Caroselli | ✅ resi in HTML a 1080×1350 ed esportati in PNG dal browser |
-| Reel | Anteprima 9:16 con testo temporizzato e voce. **Export MP4: da fare** (rendering server, es. Remotion) |
+| Reel | Anteprima 9:16 e **export video 1080×1920 nel browser** (canvas + MediaRecorder, con la voce generata se c'è). H.264 MP4 su Chrome desktop aggiornato, altrimenti WebM |
 | Pubblicazione social (Buffer / API Meta e LinkedIn) | **Da fare**: oggi gli elementi restano in calendario con stato Programmato / Bloccato |
 | Newsletter (Brevo) | **Da fare** |
-| Database | File JSON locale (`lib/store.ts`). **Prima del deploy serverless va sostituito con Supabase**: il resto dell'app usa solo le funzioni esportate da quel modulo |
+| Database | Supabase se `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` sono impostate (schema in `supabase/migrations/001_init.sql`, audio nel bucket `media`); altrimenti file JSON locale. L'adapter Supabase è scritto ma **non ancora provato su un progetto reale** |
 
 ## Struttura
 
@@ -44,14 +51,16 @@ app/studio/            schermate: Oggi, Temi, dettaglio tema, Calendario, Impost
 app/api/               route: temi, pipeline, audio, proposte, calendario, media
 components/topic/      viste del tema: brief, percorso, podcast, social, carosello, reel, QC
 lib/engine/            Claude client, prompt, schemi zod, pipeline, TTS
-lib/store.ts           storage (da sostituire con Supabase)
+lib/store.ts           storage: sceglie Supabase o file locale
+lib/storage/           adapter local e supabase
+lib/reelVideo.ts       rendering video dei reel nel browser
+supabase/migrations/   schema del database
 lib/schedule.ts        slot settimanali, fuso Europe/Rome, regola delle 48 ore
 data/seed.ts           contenuti di esempio
 ```
 
 ## Prossimi passi
 
-1. Supabase (database, login del team, storage audio) + deploy su Vercel
-2. Export MP4 dei reel
-3. Pubblicazione: Buffer o API dirette, invio newsletter con Brevo, job programmato
-4. Sito pubblico: landing, percorso per l'utente, prenotazione sessioni con Stripe
+1. Creare il progetto Supabase, eseguire la migration, deploy su Vercel; login del team
+2. Pubblicazione: Buffer o API dirette, invio newsletter con Brevo, job programmato
+3. Sito pubblico: landing, percorso per l'utente, prenotazione sessioni con Stripe
