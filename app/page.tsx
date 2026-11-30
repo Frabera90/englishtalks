@@ -79,6 +79,46 @@ const Icon = {
   ),
 };
 
+/** Around the hero: the other people in the session and a few lines from it, so the hero shows what happens. */
+const HERO_PEOPLE = [
+  { src: "/photos/avatar-riunioni.webp", pos: "left-[0%] top-[5%]", size: "h-14 w-14 md:h-[76px] md:w-[76px]" },
+  { src: "/photos/avatar-present.webp", pos: "right-[0%] top-[0%]", size: "h-12 w-12 md:h-[66px] md:w-[66px]" },
+  { src: "/photos/avatar-networking.webp", pos: "right-[-1%] top-[44%]", size: "h-12 w-12 md:h-[68px] md:w-[68px]" },
+  { src: "/photos/avatar-culture_m.webp", pos: "left-[-1%] top-[68%]", size: "h-12 w-12 md:h-[62px] md:w-[62px]" },
+];
+
+function Bubble({ children, who, className, tone = "white", tail = "bl" }: {
+  children: React.ReactNode; who: string; className: string; tone?: "white" | "lime" | "lilac"; tail?: "bl" | "br" | "tl" | "tr";
+}) {
+  const bg = tone === "lime" ? "bg-lime" : tone === "lilac" ? "bg-lilac" : "bg-white";
+  const radius = { bl: "rounded-[18px_18px_18px_4px]", br: "rounded-[18px_18px_4px_18px]", tl: "rounded-[4px_18px_18px_18px]", tr: "rounded-[18px_4px_18px_18px]" }[tail];
+  return (
+    <div className={`absolute z-10 max-w-[190px] px-3.5 py-2.5 shadow-[0_14px_30px_-14px_rgba(24,60,54,0.45)] md:max-w-[230px] ${bg} ${radius} ${className}`}>
+      <p className="mb-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.1em] text-ink/60 md:text-[10px]">{who}</p>
+      <p className="text-[12px] font-semibold leading-snug text-ink md:text-[14px]">{children}</p>
+    </div>
+  );
+}
+
+function HeroConversation() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {HERO_PEOPLE.map((p) => (
+        <Image key={p.src} src={p.src} alt="" width={400} height={400}
+          className={`absolute z-10 rounded-full ring-4 ring-paper shadow-[0_10px_24px_-10px_rgba(24,60,54,0.5)] ${p.pos} ${p.size}`} />
+      ))}
+      <Bubble who="Marco · Meetings" tail="bl" className="left-[14%] top-[-2%] md:left-[13%] md:top-[0%] md:max-w-[200px]">Sorry, could I jump in for a second?</Bubble>
+      <Bubble who="Tutor" tone="lilac" tail="tr" className="right-[0%] top-[17%] hidden max-w-[180px] sm:block md:max-w-[200px]">Nice. Now say it again, but shorter.</Bubble>
+      <Bubble who="Giulia · Interviews" tone="lime" tail="br" className="left-[-2%] top-[40%] hidden xl:block md:left-[-4%] md:top-[42%]">In my last role, I led a team of five…</Bubble>
+      <Bubble who="Sara · Networking" tail="tr" className="bottom-[14%] right-[-1%] md:right-[2%]">So, what do you actually do?</Bubble>
+      <div className="absolute bottom-[3%] left-[16%] z-10 flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-bold text-paper md:text-[12px]">
+        <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-70 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-coral" /></span>
+        Live · 5 persone · 60 min
+      </div>
+    </div>
+  );
+}
+
 function Nav() {
   return (
     <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
@@ -187,9 +227,12 @@ export default function Landing() {
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.bars}</span>Livello B1–B2</li>
             </ul>
           </div>
-          <div className="relative mx-auto aspect-[1300/909] w-full max-w-[640px]">
-            <Image src="/brand/hero-shapes.webp" alt="" fill aria-hidden className="object-contain" sizes="(min-width: 768px) 50vw, 100vw" />
-            <Image src="/brand/hero.webp" alt="Una ragazza con le cuffie sorride e parla davanti al portatile durante una conversazione" fill priority className="object-contain object-bottom" sizes="(min-width: 768px) 50vw, 100vw" />
+          <div className="relative mx-auto aspect-[1300/1060] w-full max-w-[660px]">
+            <div className="absolute bottom-0 left-[9%] right-[5%] top-[13%]">
+              <Image src="/brand/hero-shapes.webp" alt="" fill aria-hidden className="object-contain" sizes="(min-width: 768px) 50vw, 100vw" />
+              <Image src="/brand/hero.webp" alt="Una ragazza con le cuffie sorride e parla davanti al portatile durante una conversazione" fill priority className="object-contain object-bottom" sizes="(min-width: 768px) 50vw, 100vw" />
+            </div>
+            <HeroConversation />
           </div>
         </section>
 
