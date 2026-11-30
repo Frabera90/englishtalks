@@ -39,7 +39,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
                         <AreaTag area={t.area} />
                         <span className="text-[11px] font-semibold text-muted">{t.levels.join(" · ")}</span>
                       </div>
-                      <h3 className="display mb-3 text-[22px] leading-tight group-hover:text-accent">{t.title}</h3>
+                      <h3 className="display mb-3 text-[22px] leading-tight group-hover:link-lime">{t.title}</h3>
                       {t.brief?.angle && <p className="mb-4 text-[13px] text-muted">{t.brief.angle}</p>}
                       <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[11px] text-muted">
                         {(["research", "learning", "social", "qc"] as const).map((s) => (

@@ -107,7 +107,7 @@ export function TopicWorkspace(props: { topic: Topic; calendar: CalendarItem[]; 
         </div>
         <h1 className="display max-w-4xl text-4xl md:text-[56px]">{topic.title}</h1>
         {(topic.brief?.angle || topic.angle) && (
-          <p className="mt-4 max-w-2xl font-serif text-[20px] italic text-ink-2">{topic.brief?.angle ?? topic.angle}</p>
+          <p className="serif mt-4 max-w-2xl text-[22px] italic text-ink-2">{topic.brief?.angle ?? topic.angle}</p>
         )}
         {topic.isSample && <div className="mt-5 max-w-xl"><SampleNotice /></div>}
       </header>
@@ -132,7 +132,7 @@ export function TopicWorkspace(props: { topic: Topic; calendar: CalendarItem[]; 
           })}
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button className="btn btn-primary" onClick={runAll} disabled={!engineReady || running !== null}>
+          <button className="btn btn-lime" onClick={runAll} disabled={!engineReady || running !== null}>
             {running ? `Lavoro su: ${STEPS.find((s) => s.key === running)?.label}…` : "Esegui tutta la pipeline"}
           </button>
           {!engineReady && (
@@ -215,7 +215,7 @@ export function TopicWorkspace(props: { topic: Topic; calendar: CalendarItem[]; 
 
 function StatusWord({ status }: { status: StepStatus }) {
   const map: Record<StepStatus, [string, string]> = {
-    todo: ["Da fare", "text-faint"],
+    todo: ["Da fare", "text-muted"],
     running: ["In corso", "text-warn"],
     done: ["Fatto", "text-ok"],
     error: ["Errore", "text-bad"],

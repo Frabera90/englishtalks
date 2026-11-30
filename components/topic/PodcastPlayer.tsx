@@ -17,8 +17,8 @@ function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: n
       {podcast.lines.map((l, i) => (
         <li key={i}>
           <button onClick={() => onPick?.(i)} disabled={!onPick}
-            className={`grid w-full grid-cols-[64px_1fr] gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${i === current ? "bg-accent-soft" : "hover:bg-paper-2"}`}>
-            <span className={`text-[12px] font-semibold ${l.speaker === "host" ? "text-accent" : "text-work"}`}>
+            className={`grid w-full grid-cols-[64px_1fr] gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${i === current ? "bg-lime-soft" : "hover:bg-paper-2"}`}>
+            <span className={`text-[12px] font-semibold ${l.speaker === "host" ? "text-ink" : "text-muted"}`}>
               {l.speaker === "host" ? podcast.hostName : podcast.guestName}
             </span>
             <span className="font-serif text-[16px] leading-snug">{l.text}</span>
@@ -33,7 +33,7 @@ function Controls(props: { playing: boolean; onToggle: () => void; progress: num
   return (
     <div className="flex flex-wrap items-center gap-4">
       <button onClick={props.onToggle} aria-label={props.playing ? "Pausa" : "Riproduci"}
-        className="grid h-12 w-12 place-items-center rounded-full bg-ink text-paper transition-colors hover:bg-accent">
+        className="grid h-12 w-12 place-items-center rounded-full bg-ink text-paper transition-colors hover:bg-[#0f2b26]">
         {props.playing ? (
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><rect x="2" y="1" width="3.5" height="12" fill="currentColor" /><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor" /></svg>
         ) : (
@@ -42,7 +42,7 @@ function Controls(props: { playing: boolean; onToggle: () => void; progress: num
       </button>
       <div className="min-w-[180px] flex-1">
         <div className="h-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${props.progress * 100}%` }} />
+          <div className="h-full bg-ink transition-[width] duration-300" style={{ width: `${props.progress * 100}%` }} />
         </div>
         <p className="mt-1.5 text-[12px] tabular-nums text-muted">{props.label}</p>
       </div>

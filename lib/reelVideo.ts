@@ -1,6 +1,7 @@
 "use client";
 import type { Area, SocialPack } from "@/lib/types";
 import { AREA_LABEL } from "@/lib/types";
+import { AREA_HEX, BRAND, COMMA_PATH } from "@/lib/brand";
 
 // Renders a reel to video entirely in the browser: frames are drawn on a 1080×1920
 // canvas and recorded in real time with MediaRecorder, together with the generated
@@ -12,7 +13,8 @@ type Reel = SocialPack["reel"];
 const W = 1080;
 const H = 1920;
 const FPS = 30;
-const AREA_HEX: Record<Area, string> = { work: "#7f9cc0", design: "#d98a63", culture: "#a3b17a" };
+const SERIF = '"Fraunces Variable", Georgia, serif';
+const SANS = '"Manrope Variable", system-ui, sans-serif';
 
 export function pickMimeType() {
   const candidates = [
@@ -42,77 +44,97 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
 
 const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
+const commaPath = typeof Path2D !== "undefined" ? new Path2D(COMMA_PATH) : null;
+
+/** One frame in the Instagram-story style of the brand board. */
 export function drawFrame(ctx: CanvasRenderingContext2D, reel: Reel, area: Area, t: number) {
   const total = reel.beats.at(-1)?.end ?? 30;
   const idx = Math.max(0, reel.beats.findIndex((b) => t >= b.start && t < b.end));
-  const beat = t >= total ? reel.beats.at(-1)! : reel.beats[idx];
+  const last = t >= total;
+  const beat = last ? reel.beats.at(-1)! : reel.beats[idx];
+  const isFinal = beat === reel.beats.at(-1);
   const local = t - beat.start;
 
-  ctx.fillStyle = "#1d1b18";
+  ctx.fillStyle = BRAND.deepGreen;
   ctx.fillRect(0, 0, W, H);
 
+  // Organic lime shape, bottom right
+  ctx.fillStyle = BRAND.lime;
+  ctx.beginPath();
+  ctx.moveTo(W, H * 0.62);
+  ctx.bezierCurveTo(W - 260, H * 0.66, W - 360, H * 0.78, W - 250, H * 0.9);
+  ctx.bezierCurveTo(W - 170, H * 0.98, W - 260, H, W - 300, H);
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+
   // Progress segments
-  const segW = (W - 96 - (reel.beats.length - 1) * 12) / reel.beats.length;
+  const segW = (W - 96 - (reel.beats.length - 1) * 10) / reel.beats.length;
   reel.beats.forEach((b, i) => {
-    const x = 48 + i * (segW + 12);
-    ctx.fillStyle = "rgba(246,242,234,0.22)";
-    ctx.fillRect(x, 60, segW, 6);
-    const p = Math.min(1, Math.max(0, (t - b.start) / (b.end - b.start)));
-    ctx.fillStyle = "#f6f2ea";
-    ctx.fillRect(x, 60, segW * p, 6);
+    const x = 48 + i * (segW + 10);
+    ctx.fillStyle = "rgba(248,247,241,0.25)";
+    ctx.fillRect(x, 56, segW, 6);
+    ctx.fillStyle = BRAND.warmWhite;
+    ctx.fillRect(x, 56, segW * Math.min(1, Math.max(0, (t - b.start) / (b.end - b.start))), 6);
   });
 
-  // Area label
-  ctx.fillStyle = AREA_HEX[area];
+  // Story header: avatar + name
+  ctx.fillStyle = BRAND.warmWhite;
   ctx.beginPath();
-  ctx.arc(84, 150, 10, 0, Math.PI * 2);
+  ctx.arc(96, 130, 34, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(246,242,234,0.7)";
-  ctx.font = '600 30px "Inter Variable", sans-serif';
-  ctx.letterSpacing = "4px";
-  ctx.fillText(AREA_LABEL[area].toUpperCase(), 110, 161);
-  ctx.letterSpacing = "0px";
+  if (commaPath) {
+    ctx.save();
+    ctx.translate(84, 110);
+    ctx.scale(0.42, 0.42);
+    ctx.fillStyle = BRAND.deepGreen;
+    ctx.fill(commaPath);
+    ctx.restore();
+  }
+  ctx.fillStyle = BRAND.warmWhite;
+  ctx.font = `700 32px ${SANS}`;
+  ctx.fillText("English Talks", 150, 141);
+  // Vertical pill
+  ctx.font = `800 24px ${SANS}`;
+  const label = AREA_LABEL[area].toUpperCase();
+  const lw = ctx.measureText(label).width + 40;
+  ctx.fillStyle = area === "innovation" ? BRAND.lime : AREA_HEX[area];
+  ctx.beginPath();
+  ctx.roundRect(80, 220, lw, 48, 24);
+  ctx.fill();
+  ctx.fillStyle = BRAND.deepGreen;
+  ctx.fillText(label, 100, 253);
 
-  // Main text: fades and rises in at the start of each beat
+  // Main text: rises in at each beat; the final question turns lime
   const a = ease(local / 0.45);
-  const size = beat.onScreen.length < 30 ? 120 : beat.onScreen.length < 60 ? 96 : 78;
-  ctx.font = `500 ${size}px "Newsreader Variable", Georgia, serif`;
-  const lines = wrap(ctx, beat.onScreen, W - 160);
-  const lh = size * 1.08;
-  const blockH = lines.length * lh;
-  const y0 = H / 2 - blockH / 2 + size * 0.8 + (1 - a) * 30;
+  const size = beat.onScreen.length < 28 ? 124 : beat.onScreen.length < 60 ? 100 : 80;
+  ctx.font = `700 ${size}px ${SERIF}`;
+  const lines = wrap(ctx, beat.onScreen, W - 170);
+  const lh = size * 1.06;
+  const y0 = H * 0.42 - (lines.length * lh) / 2 + size * 0.8 + (1 - a) * 30;
   ctx.globalAlpha = a;
-  ctx.fillStyle = "#f6f2ea";
+  ctx.fillStyle = isFinal ? BRAND.lime : BRAND.warmWhite;
   lines.forEach((l, i) => ctx.fillText(l, 80, y0 + i * lh));
-
-  // Accent rule
-  ctx.fillStyle = "#8a2e1e";
-  ctx.fillRect(80, y0 - size - 40, 120 * a, 8);
   ctx.globalAlpha = 1;
 
-  // Subtitle of the spoken line
+  // Spoken line as a white card, like the story poll
   if (beat.voice) {
-    ctx.font = '500 40px "Inter Variable", sans-serif';
-    const sub = wrap(ctx, beat.voice, W - 200);
-    const boxH = sub.length * 54 + 48;
-    const by = H - 330 - boxH;
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.font = `600 38px ${SANS}`;
+    const sub = wrap(ctx, beat.voice, W - 260);
+    const boxH = sub.length * 52 + 56;
+    const by = H - 300 - boxH;
+    ctx.fillStyle = BRAND.warmWhite;
     ctx.beginPath();
-    ctx.roundRect(60, by, W - 120, boxH, 24);
+    ctx.roundRect(80, by, W - 220, boxH, 28);
     ctx.fill();
-    ctx.fillStyle = "#f6f2ea";
-    ctx.textAlign = "center";
-    sub.forEach((l, i) => ctx.fillText(l, W / 2, by + 64 + i * 54));
-    ctx.textAlign = "left";
+    ctx.fillStyle = BRAND.deepGreen;
+    sub.forEach((l, i) => ctx.fillText(l, 120, by + 66 + i * 52));
   }
 
-  // Brand
-  ctx.fillStyle = "rgba(246,242,234,0.75)";
-  ctx.font = 'italic 500 52px "Newsreader Variable", Georgia, serif';
-  ctx.fillText("English Talks", 80, H - 140);
-  ctx.font = '500 30px "Inter Variable", sans-serif';
-  ctx.fillStyle = "rgba(246,242,234,0.5)";
-  ctx.fillText("Talk about it in English", 80, H - 90);
+  // Sign-off
+  ctx.fillStyle = BRAND.warmWhite;
+  ctx.font = `800 30px ${SANS}`;
+  ctx.fillText(isFinal ? "JOIN THE CONVERSATION →" : "TALK ABOUT IT IN ENGLISH", 80, H - 120);
 }
 
 export async function recordReel(opts: {
@@ -123,9 +145,8 @@ export async function recordReel(opts: {
 }): Promise<{ blob: Blob; mimeType: string }> {
   const mimeType = pickMimeType();
   if (!mimeType) throw new Error("Questo browser non supporta la registrazione video. Usa Chrome aggiornato.");
-  await document.fonts.load('500 100px "Newsreader Variable"');
-  await document.fonts.load('italic 500 52px "Newsreader Variable"');
-  await document.fonts.load('600 30px "Inter Variable"');
+  await document.fonts.load('700 100px "Fraunces Variable"');
+  await document.fonts.load('700 32px "Manrope Variable"');
 
   const canvas = document.createElement("canvas");
   canvas.width = W;

@@ -1,41 +1,48 @@
 @import "tailwindcss";
-@import "@fontsource-variable/newsreader";
-@import "@fontsource-variable/newsreader/wght-italic.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/manrope";
 
-/* English Talks — design tokens
-   Editorial: warm paper, charcoal ink, a single oxblood accent.
-   Areas carry quiet tints, never saturated badges. */
+/* English Talks — brand tokens (source: Brand & Visual Art Direction).
+   Warm white background, deep green for type and structure, fresh lime as the
+   primary accent; coral and lilac are secondary. One colour per vertical:
+   Design = lime, Work & Leadership (Project Management) = lilac,
+   Culture (Art) = coral, Innovation = deep green. */
 @theme {
-  --font-serif: "Newsreader Variable", Georgia, serif;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
 
-  --color-paper: #f6f2ea;
-  --color-paper-2: #efe9de;
-  --color-card: #fbf9f4;
-  --color-ink: #1d1b18;
-  --color-ink-2: #3a3631;
-  --color-muted: #6e675d;
-  --color-faint: #a39b8f;
-  --color-line: #e2dacb;
-  --color-line-2: #d2c8b6;
+  --color-paper: #f8f7f1;      /* warm white — page background */
+  --color-paper-2: #efede4;    /* sunken panels */
+  --color-card: #fffefa;       /* raised cards */
+  --color-ink: #183c36;        /* deep green — type, structure, primary buttons */
+  --color-ink-2: #2b4a44;
+  --color-muted: #56665f;      /* secondary text, 5.7:1 on warm white */
+  --color-faint: #8a958f;      /* decorative only, never body text */
+  --color-line: #e4e2d8;
+  --color-line-2: #d2d0c3;
 
-  --color-accent: #8a2e1e;
-  --color-accent-soft: #f1e1da;
+  --color-lime: #b9ed72;       /* primary accent — fills, never text on light */
+  --color-lime-soft: #e7f8cf;
+  --color-coral: #ff806d;
+  --color-coral-soft: #ffe4de;
+  --color-lilac: #e4dfff;
+  --color-lilac-deep: #cfc6ff;
 
-  --color-work: #2f4a6b;
-  --color-work-soft: #e3e8ee;
-  --color-design: #a9532f;
-  --color-design-soft: #f3e4db;
-  --color-culture: #5b6838;
-  --color-culture-soft: #e7e9dc;
+  --color-accent: #183c36;     /* text emphasis stays green; colour comes from fills */
+  --color-accent-soft: #e7f8cf;
 
-  --color-ok: #3d6b47;
-  --color-ok-soft: #e1ebe2;
-  --color-warn: #9a6a12;
-  --color-warn-soft: #f4ead3;
-  --color-bad: #9b2c22;
-  --color-bad-soft: #f4dfdb;
+  --color-work: #e4dfff;
+  --color-design: #b9ed72;
+  --color-culture: #ff806d;
+  --color-innovation: #183c36;
+
+  --color-ok: #2e6b3a;
+  --color-ok-soft: #e3f1df;
+  --color-warn: #8a5800;
+  --color-warn-soft: #f8ecd2;
+  --color-bad: #b3261e;
+  --color-bad-soft: #fbe3df;
 }
 
 @layer base {
@@ -49,11 +56,14 @@
     font-size: 15px;
     line-height: 1.5;
   }
+  .font-serif, h1, h2, h3 {
+    font-variation-settings: "SOFT" 50;
+  }
   ::selection {
-    background: var(--color-accent-soft);
+    background: var(--color-lime);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 }
@@ -62,21 +72,31 @@
   .eyebrow {
     font-family: var(--font-sans);
     font-size: 11px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    font-weight: 600;
-    color: var(--color-muted);
+    font-weight: 700;
+    color: var(--color-ink);
   }
   .display {
     font-family: var(--font-serif);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    line-height: 1.05;
+    font-weight: 700;
+    font-variation-settings: "SOFT" 50, "WONK" 0;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  .display em, .display i {
+    font-style: italic;
+    font-weight: 600;
+  }
+  .serif {
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 50;
   }
   .prose-ed {
     font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 30, "opsz" 14;
     font-size: 19px;
-    line-height: 1.6;
+    line-height: 1.62;
     color: var(--color-ink-2);
   }
   .prose-ed p + p {
@@ -87,9 +107,9 @@
     align-items: center;
     gap: 0.5rem;
     border-radius: 999px;
-    padding: 0.5rem 1rem;
+    padding: 0.55rem 1.1rem;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     transition: background-color 150ms, color 150ms, border-color 150ms, opacity 150ms;
     white-space: nowrap;
   }
@@ -97,20 +117,29 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
+  /* Primary action: deep green. Hero / discovery CTA: lime. */
   .btn-primary {
     background: var(--color-ink);
     color: var(--color-paper);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-accent);
+    background: #0f2b26;
+  }
+  .btn-lime {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  .btn-lime:hover:not(:disabled) {
+    background: #a8e256;
   }
   .btn-ghost {
-    border: 1px solid var(--color-line-2);
+    border: 1.5px solid var(--color-line-2);
     color: var(--color-ink);
   }
   .btn-ghost:hover:not(:disabled) {
     border-color: var(--color-ink);
   }
+
   .field {
     width: 100%;
     background: var(--color-card);
@@ -123,6 +152,13 @@
     outline: none;
     border-color: var(--color-ink);
   }
+}
+
+@utility link-lime {
+  text-decoration: underline;
+  text-decoration-color: var(--color-lime);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
 }
 
 @keyframes rise {

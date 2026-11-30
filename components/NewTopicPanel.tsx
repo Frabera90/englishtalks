@@ -55,8 +55,8 @@ export function NewTopicPanel({ defaultOpen, engineReady }: { defaultOpen: boole
 
   if (!open) {
     return (
-      <button className="btn btn-primary" onClick={() => setOpen(true)}>
-        Nuovo tema
+      <button className="btn btn-lime" onClick={() => setOpen(true)}>
+        Nuovo tema →
       </button>
     );
   }
@@ -135,7 +135,7 @@ export function NewTopicPanel({ defaultOpen, engineReady }: { defaultOpen: boole
                   <div className="max-w-2xl">
                     <p className="font-serif text-[17px]">{i.title}</p>
                     <p className="text-[13px] text-muted">{i.angle}</p>
-                    <a href={i.sourceUrl} target="_blank" rel="noreferrer" className="text-[12px] text-accent underline-offset-2 hover:underline">
+                    <a href={i.sourceUrl} target="_blank" rel="noreferrer" className="text-[12px] font-bold text-ink link-lime">
                       Fonte ↗
                     </a>
                   </div>

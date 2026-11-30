@@ -40,7 +40,7 @@ export default async function CalendarPage() {
                   <p className="display text-3xl">{d.toLocaleDateString("it-IT", { day: "numeric", timeZone: "UTC" })}</p>
                   <p className="text-[13px] text-muted">
                     {d.toLocaleDateString("it-IT", { weekday: "long", timeZone: "UTC" })} · {d.toLocaleDateString("it-IT", { month: "long", timeZone: "UTC" })}
-                    {day === today && <span className="ml-2 font-semibold text-accent">oggi</span>}
+                    {day === today && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-[11px] font-bold text-ink">oggi</span>}
                   </p>
                 </div>
                 <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
@@ -49,7 +49,7 @@ export default async function CalendarPage() {
                     return (
                       <CalendarRow key={c.id} item={c}
                         topicLink={topic ? (
-                          <Link href={`/studio/temi/${topic.id}`} className="inline-flex items-center gap-2 hover:text-accent">
+                          <Link href={`/studio/temi/${topic.id}`} className="inline-flex items-center gap-2 hover:link-lime">
                             <span className={`h-1.5 w-1.5 rounded-full ${AREA_DOT[topic.area]}`} />{c.title}
                           </Link>
                         ) : <span>{c.title}</span>}

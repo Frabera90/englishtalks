@@ -2,9 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Topic } from "@/lib/types";
-import { AREA_LABEL } from "@/lib/types";
 import { pickVoices, speakLine, speechSupported, stopSpeech } from "@/lib/speech";
-import { recordReel } from "@/lib/reelVideo";
+import { drawFrame, recordReel } from "@/lib/reelVideo";
 
 // Live 9:16 preview with timed on-screen text and voice, plus in-browser video export.
 
@@ -48,6 +47,17 @@ export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boole
 
   useEffect(() => () => { cancelAnimationFrame(raf.current); stopSpeech(); }, []);
 
+  // The preview draws the exact frames the exported video will contain.
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return;
+    let cancelled = false;
+    // At rest, show the hook fully faded in.
+    document.fonts.ready.then(() => { if (!cancelled) drawFrame(ctx, reel, topic.area, playing ? t : 1); });
+    return () => { cancelled = true; };
+  }, [t, playing, reel, topic.area]);
+
   function play() {
     stopSpeech();
     spoken.current.clear();
@@ -88,23 +98,8 @@ export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boole
   return (
     <div className="grid gap-10 md:grid-cols-[300px_1fr]">
       <div>
-        <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[22px] bg-ink text-paper shadow-[0_30px_60px_-30px_rgba(29,27,24,0.6)]">
-          <div className="absolute inset-x-0 top-0 flex gap-1 p-3">
-            {reel.beats.map((b, i) => (
-              <span key={i} className="h-0.5 flex-1 overflow-hidden rounded bg-paper/25">
-                <span className="block h-full bg-paper" style={{ width: `${Math.min(1, Math.max(0, (t - b.start) / (b.end - b.start))) * 100}%` }} />
-              </span>
-            ))}
-          </div>
-          <p className="eyebrow absolute left-5 top-8 !text-paper/60">{AREA_LABEL[topic.area]}</p>
-          <div className="absolute inset-0 flex items-center px-6">
-            <p key={beatIndex} className="display animate-rise text-[30px] leading-[1.08]">{playing ? beat.onScreen : reel.hook}</p>
-          </div>
-          {playing && beat.voice && (
-            <p className="absolute inset-x-4 bottom-16 rounded-lg bg-black/40 px-3 py-2 text-center text-[13px] leading-snug">{beat.voice}</p>
-          )}
-          <p className="absolute bottom-5 left-5 font-serif text-[15px] italic text-paper/70">English Talks</p>
-        </div>
+        <canvas ref={canvas} width={1080} height={1920} aria-label={`Anteprima del reel: ${beat.onScreen}`}
+          className="aspect-[9/16] w-full rounded-[22px] shadow-[0_30px_60px_-30px_rgba(24,60,54,0.6)]" />
         <div className="mt-4 flex items-center gap-3">
           <button className="btn btn-primary" onClick={playing ? stop : play}>{playing ? "Stop" : "Guarda l'anteprima"}</button>
           <span className="text-[12px] tabular-nums text-muted">{t.toFixed(1)}s / {total}s</span>
@@ -127,7 +122,7 @@ export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boole
             {rec ? (
               <>
                 <div className="h-1 w-40 overflow-hidden rounded-full bg-line">
-                  <div className="h-full bg-accent" style={{ width: `${rec.progress * 100}%` }} />
+                  <div className="h-full bg-ink" style={{ width: `${rec.progress * 100}%` }} />
                 </div>
                 <span className="text-[12px] tabular-nums text-muted">Registro il video… {Math.round(rec.progress * 100)}%</span>
                 <button className="text-[12px] text-muted underline" onClick={() => rec.abort.abort()}>Annulla</button>
@@ -152,7 +147,7 @@ export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boole
         </div>
         <ol className="divide-y divide-line border-y border-line">
           {reel.beats.map((b, i) => (
-            <li key={i} className={`grid grid-cols-[72px_1fr] gap-4 py-3 ${i === beatIndex && playing ? "bg-accent-soft/50" : ""}`}>
+            <li key={i} className={`grid grid-cols-[72px_1fr] gap-4 py-3 ${i === beatIndex && playing ? "bg-lime-soft" : ""}`}>
               <span className="text-[12px] tabular-nums text-muted">{b.start}–{b.end}s</span>
               <div>
                 <p className="font-serif text-[17px] leading-snug">{b.onScreen}</p>

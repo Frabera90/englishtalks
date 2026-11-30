@@ -22,7 +22,7 @@ export default function SettingsPage() {
             </div>
             <p className="text-[13px] font-semibold">{i.role}</p>
             <p className="mt-1 text-[13px] text-muted">{i.detail}</p>
-            <p className="mt-4 text-[12px] text-faint">{i.envVars.join(" · ")}</p>
+            <p className="mt-4 text-[12px] text-muted">{i.envVars.join(" · ")}</p>
           </li>
         ))}
       </ul>

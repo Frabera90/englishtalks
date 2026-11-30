@@ -50,7 +50,7 @@ function Article({ pack }: { pack: LearningPack }) {
       out.push(text.slice(last, m.index));
       out.push(
         <button key={m.index} onClick={() => setActive(item)}
-          className={`rounded-sm border-b border-dotted border-accent/60 text-left hover:bg-accent-soft ${active === item ? "bg-accent-soft" : ""}`}>
+          className={`rounded-sm border-b-2 border-lime text-left hover:bg-lime-soft ${active === item ? "bg-lime" : ""}`}>
           {m[0]}
         </button>,
       );
@@ -78,7 +78,7 @@ function Article({ pack }: { pack: LearningPack }) {
               <p className="display text-2xl">{active.term}</p>
               <p className="mt-2 text-[14px]">{active.meaning}</p>
               <p className="mt-2 text-[13px] text-muted">IT · {active.translation}</p>
-              <p className="mt-3 border-l-2 border-accent pl-3 font-serif text-[15px] italic">{active.example}</p>
+              <p className="mt-3 border-l-4 border-lime pl-3 font-serif text-[15px] italic">{active.example}</p>
             </>
           ) : (
             <p className="text-[13px] text-muted">Tocca una parola sottolineata nel testo per vedere significato, traduzione ed esempio — così la vedrà anche l'utente.</p>
@@ -140,7 +140,7 @@ function Vocabulary({ pack }: { pack: LearningPack }) {
         </dl>
         <ul className="space-y-3">
           {pack.expressions.map((e) => (
-            <li key={e.phrase} className="rounded-xl bg-accent-soft/60 p-4">
+            <li key={e.phrase} className="rounded-xl bg-lilac p-4">
               <p className="font-serif text-[19px] italic">{e.phrase}</p>
               <p className="mt-1 text-[13px]">{e.usage}</p>
               <p className="text-[12px] text-muted">IT · {e.translation}</p>
@@ -198,24 +198,24 @@ function Exercises({ pack }: { pack: LearningPack }) {
 function Prep({ pack }: { pack: LearningPack }) {
   return (
     <section className="rounded-2xl bg-ink p-8 text-paper md:p-10">
-      <p className="eyebrow mb-2 !text-faint">Prep pack · speaking session</p>
+      <p className="eyebrow mb-2 !text-lime">Prep pack · speaking session</p>
       <h3 className="display mb-8 text-3xl">Per la conversazione dal vivo</h3>
       <div className="grid gap-8 md:grid-cols-3">
         <div>
-          <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-faint">Warm-up</p>
+          <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-lime">Warm-up</p>
           <ul className="space-y-2 font-serif text-[16px]">{pack.prep.warmUp.map((q) => <li key={q}>{q}</li>)}</ul>
         </div>
         <div>
-          <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-faint">Discussione</p>
+          <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-lime">Discussione</p>
           <ol className="list-decimal space-y-2 pl-4 font-serif text-[16px]">{pack.prep.discussion.map((q) => <li key={q}>{q}</li>)}</ol>
         </div>
         <div>
-          <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-faint">Role play</p>
+          <p className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-lime">Role play</p>
           <ul className="space-y-4">
             {pack.prep.rolePlay.map((r) => (
               <li key={r.title}>
                 <p className="font-serif text-[16px] italic">{r.title}</p>
-                <p className="text-[13px] text-paper/75">{r.setup}</p>
+                <p className="text-[13px] text-paper/80">{r.setup}</p>
               </li>
             ))}
           </ul>

@@ -11,10 +11,10 @@ export function BriefView({ brief }: { brief?: Brief }) {
         <ol className="space-y-4">
           {brief.keyFacts.map((f, i) => (
             <li key={i} className="flex gap-4">
-              <span className="display w-6 shrink-0 text-xl text-faint">{i + 1}</span>
+              <span className="display w-6 shrink-0 text-xl text-ink/40">{i + 1}</span>
               <div>
                 <p className="text-[15px] text-ink-2">{f.fact}</p>
-                <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="break-all text-[12px] text-accent hover:underline">
+                <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="break-all text-[12px] font-bold text-ink link-lime">
                   {hostOf(f.sourceUrl)} ↗
                 </a>
               </div>
@@ -28,7 +28,7 @@ export function BriefView({ brief }: { brief?: Brief }) {
           <ul className="space-y-3">
             {brief.sources.map((s) => (
               <li key={s.url} className="rounded-xl border border-line bg-card p-4">
-                <a href={s.url} target="_blank" rel="noreferrer" className="font-serif text-[16px] leading-snug hover:text-accent">{s.title} ↗</a>
+                <a href={s.url} target="_blank" rel="noreferrer" className="font-serif text-[16px] leading-snug hover:link-lime">{s.title} ↗</a>
                 <p className="mt-1 text-[12px] text-muted">{[s.publisher, s.date].filter(Boolean).join(" · ")}</p>
               </li>
             ))}

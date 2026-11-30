@@ -24,6 +24,7 @@ export const AREA_SCOPE: Record<Area, string> = {
   work: "meetings, feedback, managing people and projects, remote/hybrid work, careers, negotiation, the future of work. Always tie to a concrete work situation.",
   design: "UX and product design, branding, graphic design, architecture and interiors, AI and creativity.",
   culture: "cinema, books, photography, art and exhibitions, cultural trends (prefer cinema/books/photography over the art market).",
+  innovation: "artificial intelligence, emerging technologies, startups, sustainability, science, the future of work — always through its effect on people and society.",
 };
 
 export const LEVEL_GUIDE: Record<Level, string> = {

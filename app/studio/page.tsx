@@ -31,8 +31,8 @@ export default async function StudioHome() {
 
   return (
     <div className="animate-rise">
-      <PageHeader eyebrow={`${today} · ${isoWeek()}`} title="La redazione, oggi.">
-        <Link href="/studio/temi?nuovo=1" className="btn btn-primary">Nuovo tema</Link>
+      <PageHeader eyebrow={`${today} · ${isoWeek()}`} title={<>La redazione, <em>oggi.</em></>}>
+        <Link href="/studio/temi?nuovo=1" className="btn btn-lime">Nuovo tema →</Link>
       </PageHeader>
 
       <section className="mb-14 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
@@ -43,7 +43,7 @@ export default async function StudioHome() {
           { n: blocked.length, l: "bloccati o in errore" },
         ].map((s) => (
           <div key={s.l} className="bg-card px-6 py-5">
-            <p className="display text-4xl">{s.n}</p>
+            <p className="display text-[44px]">{s.n}</p>
             <p className="mt-1 text-[13px] text-muted">{s.l}</p>
           </div>
         ))}
@@ -91,7 +91,7 @@ export default async function StudioHome() {
                       </span>
                     </div>
                     <p className="font-serif text-[17px] leading-snug">{t.title}</p>
-                    <p className="mt-1 text-[12px] font-semibold text-accent">{nextAction(t)} →</p>
+                    <p className="mt-1 text-[12px] font-bold text-ink link-lime">{nextAction(t)} →</p>
                   </Link>
                 </li>
               ))}
