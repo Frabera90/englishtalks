@@ -1,0 +1,108 @@
+import "server-only";
+import { promises as fs } from "fs";
+import path from "path";
+import type { CalendarItem, Database, Topic } from "./types";
+import { seed } from "@/data/seed";
+
+// Local storage: a single JSON file (data/db.json), created from the seed on first run.
+// It keeps the MVP runnable with zero setup. Before deploying on a serverless host
+// (read-only filesystem), swap this module for the Supabase adapter — every other
+// part of the app only talks to the functions exported here.
+
+const DB_PATH = path.join(process.cwd(), "data", "db.json");
+
+let queue: Promise<unknown> = Promise.resolve();
+
+let seeding: Promise<void> | null = null;
+
+async function read(): Promise<Database> {
+  try {
+    const raw = await fs.readFile(DB_PATH, "utf8");
+    return JSON.parse(raw) as Database;
+  } catch (err: unknown) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    // First run: create the file from the seed exactly once, even under concurrent reads.
+    seeding ??= write(structuredClone(seed));
+    await seeding;
+    return read();
+  }
+}
+
+async function write(db: Database) {
+  await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
+  const tmp = `${DB_PATH}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(db, null, 2));
+  await fs.rename(tmp, DB_PATH);
+}
+
+/** Serialise read-modify-write cycles so concurrent requests don't clobber each other. */
+function mutate<T>(fn: (db: Database) => T | Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
+    const db = await read();
+    const result = await fn(db);
+    await write(db);
+    return result;
+  });
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+export async function listTopics(): Promise<Topic[]> {
+  const db = await read();
+  return [...db.topics].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getTopic(id: string): Promise<Topic | undefined> {
+  const db = await read();
+  return db.topics.find((t) => t.id === id);
+}
+
+export function createTopic(topic: Topic) {
+  return mutate((db) => {
+    db.topics.push(topic);
+    return topic;
+  });
+}
+
+export function updateTopic(id: string, patch: (t: Topic) => void) {
+  return mutate((db) => {
+    const t = db.topics.find((x) => x.id === id);
+    if (!t) throw new Error(`Topic ${id} not found`);
+    patch(t);
+    return t;
+  });
+}
+
+export function deleteTopic(id: string) {
+  return mutate((db) => {
+    db.topics = db.topics.filter((t) => t.id !== id);
+    db.calendar = db.calendar.filter((c) => c.topicId !== id);
+  });
+}
+
+export async function listCalendar(): Promise<CalendarItem[]> {
+  const db = await read();
+  return [...db.calendar].sort((a, b) => a.publishAt.localeCompare(b.publishAt));
+}
+
+export function addCalendarItems(items: CalendarItem[]) {
+  return mutate((db) => {
+    db.calendar.push(...items);
+    return items;
+  });
+}
+
+export function updateCalendarItem(id: string, patch: Partial<CalendarItem>) {
+  return mutate((db) => {
+    const item = db.calendar.find((c) => c.id === id);
+    if (!item) throw new Error(`Calendar item ${id} not found`);
+    Object.assign(item, patch);
+    return item;
+  });
+}
+
+export function deleteCalendarItem(id: string) {
+  return mutate((db) => {
+    db.calendar = db.calendar.filter((c) => c.id !== id);
+  });
+}
