@@ -21,6 +21,25 @@ npm run dev                  # http://localhost:3000
 
 Al primo avvio `data/db.json` viene creato dai contenuti di esempio della settimana 49 (scritti a mano da fonti verificate e marcati come *esempio*).
 
+## Messa online (Vercel + Supabase)
+
+1. **Supabase**: SQL editor → esegui `supabase/migrations/001_init.sql` e poi `002_leads.sql`.
+2. **Vercel**: importa il repository da GitHub (framework Next.js, nessuna modifica alle impostazioni).
+3. In Vercel → Settings → Environment Variables imposta:
+
+| Variabile | Dove la trovi |
+|---|---|
+| `STUDIO_PASSWORD` | la scegliete voi: è la password dello Studio |
+| `STUDIO_SECRET` | una stringa lunga e casuale (es. 40 caratteri) |
+| `SUPABASE_URL` | Supabase → Project settings → API → Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project settings → API → service_role (segreta, solo server) |
+| `ANTHROPIC_API_KEY` | console.anthropic.com → API keys |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_HOST`, `ELEVENLABS_VOICE_GUEST` | facoltative, per le voci |
+
+4. Redeploy. Il sito pubblico è su `/`, lo Studio su `/studio` (chiede la password).
+
+Senza `STUDIO_PASSWORD`, online lo Studio resta chiuso. In locale, senza password, è aperto.
+
 ## Come funziona il motore
 
 | Passaggio | Cosa fa | File |

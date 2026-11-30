@@ -30,6 +30,9 @@ export function StudioNav() {
         );
       })}
       <a href="/" className="rounded-lg px-3 py-2 text-[14px] text-muted hover:bg-paper-2 md:mt-6">Vedi il sito ↗</a>
+      <form action="/api/auth/logout" method="post" className="contents">
+        <button className="rounded-lg px-3 py-2 text-left text-[14px] text-muted hover:bg-paper-2">Esci</button>
+      </form>
     </nav>
   );
 }
