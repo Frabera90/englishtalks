@@ -38,8 +38,8 @@ export default async function CalendarPage() {
               <section key={day} className={`grid gap-4 md:grid-cols-[160px_1fr] ${past ? "opacity-55" : ""}`}>
                 <div className="md:pt-3">
                   <p className="display text-3xl">{d.toLocaleDateString("it-IT", { day: "numeric", timeZone: "UTC" })}</p>
-                  <p className="text-[13px] capitalize text-muted">
-                    {d.toLocaleDateString("it-IT", { weekday: "long", month: "long", timeZone: "UTC" })}
+                  <p className="text-[13px] text-muted">
+                    {d.toLocaleDateString("it-IT", { weekday: "long", timeZone: "UTC" })} · {d.toLocaleDateString("it-IT", { month: "long", timeZone: "UTC" })}
                     {day === today && <span className="ml-2 font-semibold text-accent">oggi</span>}
                   </p>
                 </div>
