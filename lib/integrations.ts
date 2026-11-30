@@ -1,6 +1,7 @@
 import "server-only";
 import { isClaudeConfigured, MODEL } from "./engine/claude";
 import { isTtsConfigured } from "./engine/tts";
+import { isSupabaseConfigured } from "./storage/supabase";
 
 export interface IntegrationStatus {
   key: string;
@@ -13,6 +14,14 @@ export interface IntegrationStatus {
 
 export function integrationStatus(): IntegrationStatus[] {
   return [
+    {
+      key: "supabase",
+      name: "Supabase",
+      role: "Database e archivio audio",
+      connected: isSupabaseConfigured(),
+      detail: isSupabaseConfigured() ? "Dati e audio salvati su Supabase." : "Ora i dati sono in un file locale: va bene per provare, non per andare online.",
+      envVars: ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"],
+    },
     {
       key: "claude",
       name: "Claude API",

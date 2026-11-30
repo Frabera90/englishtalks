@@ -1,0 +1,133 @@
+import "server-only";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { CalendarItem, Topic } from "@/lib/types";
+import type { Store } from "./types";
+import { seed } from "@/data/seed";
+
+// Supabase adapter. Tables are created by supabase/migrations/001_init.sql.
+// Topics are stored as a JSON document plus a few indexed columns; calendar items as rows.
+// Uses the service role key: call it only from the server (route handlers, server components).
+
+export function isSupabaseConfigured() {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+let client: SupabaseClient | null = null;
+export function supabase() {
+  client ??= createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false },
+  });
+  return client;
+}
+
+function check<T>(res: { data: T; error: { message: string } | null }): T {
+  if (res.error) throw new Error(`Supabase: ${res.error.message}`);
+  return res.data;
+}
+
+type CalendarRow = {
+  id: string;
+  topic_id: string | null;
+  channel: CalendarItem["channel"];
+  title: string;
+  publish_at: string;
+  status: CalendarItem["status"];
+  note: string | null;
+  external_id: string | null;
+};
+
+const toRow = (c: CalendarItem): CalendarRow => ({
+  id: c.id,
+  topic_id: c.topicId,
+  channel: c.channel,
+  title: c.title,
+  publish_at: c.publishAt,
+  status: c.status,
+  note: c.note ?? null,
+  external_id: c.externalId ?? null,
+});
+const fromRow = (r: CalendarRow): CalendarItem => ({
+  id: r.id,
+  topicId: r.topic_id,
+  channel: r.channel,
+  title: r.title,
+  publishAt: new Date(r.publish_at).toISOString(),
+  status: r.status,
+  note: r.note ?? undefined,
+  externalId: r.external_id ?? undefined,
+});
+const topicRow = (t: Topic) => ({ id: t.id, area: t.area, week: t.week, created_at: t.createdAt, doc: t });
+
+let seeded: Promise<void> | null = null;
+/** On an empty database, load the sample week once so the Studio isn't blank. */
+function ensureSeed() {
+  seeded ??= (async () => {
+    const { count } = await supabase().from("topics").select("id", { count: "exact", head: true });
+    if (count) return;
+    check(await supabase().from("topics").insert(seed.topics.map(topicRow)));
+    check(await supabase().from("calendar").insert(seed.calendar.map(toRow)));
+  })();
+  return seeded;
+}
+
+export const supabaseStore: Store = {
+  async listTopics() {
+    await ensureSeed();
+    const rows = check(await supabase().from("topics").select("doc").order("created_at", { ascending: false }));
+    return (rows as { doc: Topic }[]).map((r) => r.doc);
+  },
+  async getTopic(id) {
+    await ensureSeed();
+    const row = check(await supabase().from("topics").select("doc").eq("id", id).maybeSingle());
+    return (row as { doc: Topic } | null)?.doc;
+  },
+  async createTopic(topic) {
+    check(await supabase().from("topics").insert(topicRow(topic)));
+  },
+  async updateTopic(id, patch) {
+    // Optimistic concurrency: retry if another request changed the row in between.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const row = check(await supabase().from("topics").select("doc, updated_at").eq("id", id).maybeSingle()) as
+        | { doc: Topic; updated_at: string }
+        | null;
+      if (!row) throw new Error(`Topic ${id} not found`);
+      const doc = row.doc;
+      patch(doc);
+      const updated = check(
+        await supabase()
+          .from("topics")
+          .update({ doc, area: doc.area, week: doc.week, updated_at: new Date().toISOString() })
+          .eq("id", id)
+          .eq("updated_at", row.updated_at)
+          .select("id"),
+      ) as { id: string }[];
+      if (updated.length) return doc;
+    }
+    throw new Error("Aggiornamento concorrente: riprova.");
+  },
+  async deleteTopic(id) {
+    check(await supabase().from("topics").delete().eq("id", id));
+  },
+  async listCalendar() {
+    await ensureSeed();
+    const rows = check(await supabase().from("calendar").select("*").order("publish_at"));
+    return (rows as CalendarRow[]).map(fromRow);
+  },
+  async addCalendarItems(items) {
+    check(await supabase().from("calendar").insert(items.map(toRow)));
+  },
+  async updateCalendarItem(id, patch) {
+    const full = toRow({ id, topicId: null, channel: "linkedin", title: "", publishAt: new Date().toISOString(), status: "draft", ...patch });
+    const changes: Partial<CalendarRow> = {};
+    if (patch.status) changes.status = full.status;
+    if (patch.publishAt) changes.publish_at = full.publish_at;
+    if (patch.note !== undefined) changes.note = full.note;
+    if (patch.externalId !== undefined) changes.external_id = full.external_id;
+    const row = check(await supabase().from("calendar").update(changes).eq("id", id).select("*").maybeSingle());
+    if (!row) throw new Error(`Calendar item ${id} not found`);
+    return fromRow(row as CalendarRow);
+  },
+  async deleteCalendarItem(id) {
+    check(await supabase().from("calendar").delete().eq("id", id));
+  },
+};

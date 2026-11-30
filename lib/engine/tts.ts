@@ -3,6 +3,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { EngineError } from "./claude";
 import type { PodcastLine, ReelBeat } from "@/lib/types";
+import { isSupabaseConfigured, supabase } from "@/lib/storage/supabase";
 
 // Real voices via ElevenLabs. Without a key the Studio falls back to the browser's
 // built-in speech synthesis, clearly labelled as a preview.
@@ -32,10 +33,16 @@ async function render(name: string, lines: { voiceId: string; text: string }[]) 
   if (!isTtsConfigured()) throw new EngineError("Voci non configurate: aggiungi ELEVENLABS_API_KEY e gli ID delle due voci.");
   const parts: Buffer[] = [];
   for (const line of lines) if (line.text.trim()) parts.push(await speak(line.text, line.voiceId));
-  await fs.mkdir(MEDIA_DIR, { recursive: true });
   const file = `${name}-${Date.now()}.mp3`;
   // MP3 frames are self-contained, so same-format segments can be concatenated.
-  await fs.writeFile(path.join(MEDIA_DIR, file), Buffer.concat(parts));
+  const audio = Buffer.concat(parts);
+  if (isSupabaseConfigured()) {
+    const { error } = await supabase().storage.from("media").upload(file, audio, { contentType: "audio/mpeg" });
+    if (error) throw new EngineError(`Upload audio: ${error.message}`);
+    return supabase().storage.from("media").getPublicUrl(file).data.publicUrl;
+  }
+  await fs.mkdir(MEDIA_DIR, { recursive: true });
+  await fs.writeFile(path.join(MEDIA_DIR, file), audio);
   return `/api/media/${file}`;
 }
 

@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import type { Topic } from "@/lib/types";
 import { AREA_LABEL } from "@/lib/types";
 import { pickVoices, speakLine, speechSupported, stopSpeech } from "@/lib/speech";
+import { recordReel } from "@/lib/reelVideo";
 
-// Live 9:16 preview: timed on-screen text with voice. MP4 export is the next step
-// (server-side render); for now the preview is for review and for shooting the video.
+// Live 9:16 preview with timed on-screen text and voice, plus in-browser video export.
 
 export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boolean }) {
   const reel = topic.social!.reel;
@@ -19,6 +19,29 @@ export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boole
   const raf = useRef(0);
   const audio = useRef<HTMLAudioElement>(null);
   const spoken = useRef(new Set<number>());
+  const [rec, setRec] = useState<{ progress: number; abort: AbortController } | null>(null);
+  const [video, setVideo] = useState<{ url: string; ext: string; size: number } | null>(null);
+
+  async function exportVideo() {
+    stop();
+    setError(null);
+    if (video) URL.revokeObjectURL(video.url);
+    setVideo(null);
+    const abort = new AbortController();
+    setRec({ progress: 0, abort });
+    try {
+      const { blob, mimeType } = await recordReel({
+        reel,
+        area: topic.area,
+        signal: abort.signal,
+        onProgress: (p) => setRec((r) => (r ? { ...r, progress: p } : r)),
+      });
+      setVideo({ url: URL.createObjectURL(blob), ext: mimeType.startsWith("video/mp4") ? "mp4" : "webm", size: blob.size });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : "Esportazione non riuscita");
+    }
+    setRec(null);
+  }
 
   const beatIndex = reel.beats.findIndex((b) => t >= b.start && t < b.end);
   const beat = reel.beats[beatIndex] ?? reel.beats.at(-1)!;
@@ -99,7 +122,34 @@ export function ReelPreview({ topic, ttsReady }: { topic: Topic; ttsReady: boole
           </button>
           {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
         </div>
-        <p className="mb-4 text-[13px] text-muted">Video finale (MP4): prossimo passo dello sviluppo. Per ora lo script serve per l'anteprima e per girare il video.</p>
+        <div className="mb-6 rounded-xl border border-line bg-card p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {rec ? (
+              <>
+                <div className="h-1 w-40 overflow-hidden rounded-full bg-line">
+                  <div className="h-full bg-accent" style={{ width: `${rec.progress * 100}%` }} />
+                </div>
+                <span className="text-[12px] tabular-nums text-muted">Registro il video… {Math.round(rec.progress * 100)}%</span>
+                <button className="text-[12px] text-muted underline" onClick={() => rec.abort.abort()}>Annulla</button>
+              </>
+            ) : (
+              <button className="btn btn-primary" onClick={exportVideo}>Esporta video 1080×1920</button>
+            )}
+            {video && (
+              <a className="btn btn-ghost" href={video.url} download={`${topic.id}-reel.${video.ext}`}>
+                Scarica {video.ext.toUpperCase()} · {(video.size / 1_000_000).toFixed(1)} MB
+              </a>
+            )}
+          </div>
+          {video?.ext === "webm" && (
+            <p className="mt-2 text-[12px] text-warn">Questo browser registra solo in WebM: per Instagram serve MP4. Usa Chrome aggiornato su computer.</p>
+          )}
+          <p className="mt-2 text-[12px] text-muted">
+            {reel.audioUrl
+              ? "Il video include la voce generata. La registrazione dura quanto il reel: tieni aperta la pagina."
+              : "Senza voce reale il video è muto, con testi e sottotitoli: puoi aggiungere musica nell'app di Instagram. La registrazione dura quanto il reel."}
+          </p>
+        </div>
         <ol className="divide-y divide-line border-y border-line">
           {reel.beats.map((b, i) => (
             <li key={i} className={`grid grid-cols-[72px_1fr] gap-4 py-3 ${i === beatIndex && playing ? "bg-accent-soft/50" : ""}`}>
