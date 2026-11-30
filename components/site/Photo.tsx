@@ -19,14 +19,14 @@ function findPhoto(slug: string): string | null {
  * A photo slot. Shows the photo once it exists in /public/photos; until then, a
  * tinted brand panel with a comma, so the layout already reads as finished.
  */
-export function Photo({ slug, alt, tint, className = "", sizes = "(min-width: 768px) 33vw, 100vw", priority = false }: {
-  slug: string; alt: string; tint: Tint; className?: string; sizes?: string; priority?: boolean;
+export function Photo({ slug, alt, tint, className = "", sizes = "(min-width: 768px) 33vw, 100vw", priority = false, position = "50% 28%" }: {
+  slug: string; alt: string; tint: Tint; className?: string; sizes?: string; priority?: boolean; position?: string;
 }) {
   const src = findPhoto(slug);
   return (
     <div className={`relative overflow-hidden ${TINT_BG[tint]} ${className}`}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" style={{ objectPosition: position }} />
       ) : (
         <Image src={TINT_COMMA[tint]} alt="" width={500} height={670} aria-hidden
           className="absolute left-1/2 top-1/2 h-auto w-[28%] -translate-x-1/2 -translate-y-1/2 opacity-90" />

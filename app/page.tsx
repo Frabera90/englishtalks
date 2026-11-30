@@ -14,7 +14,7 @@ export const metadata = {
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
   lime: { card: "bg-[#eefadd]", tag: "bg-lime", comma: "/brand/comma-lime.png" },
-  lilac: { card: "bg-[#efecff]", tag: "bg-lilac-deep", comma: "/brand/comma-lilac.png" },
+  lilac: { card: "bg-[#efecff]", tag: "bg-lilac-deep", comma: "/brand/comma-green.png" },
   coral: { card: "bg-[#ffe9e4]", tag: "bg-coral", comma: "/brand/comma-coral.png" },
 };
 
@@ -103,17 +103,24 @@ function Dot({ className = "bg-lime ring-1 ring-ink/20" }: { className?: string 
   return <span aria-hidden className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${className}`} />;
 }
 
-function ModuleCard({ m }: { m: WorkModule }) {
+// Brand photo frame: the same organic corner rhythm as the hero shapes (small, large, small, large).
+const FRAME = "rounded-[18px_56px_18px_56px]";
+
+function ModuleCard({ m, index }: { m: WorkModule; index: number }) {
   const t = TINT[m.tint];
   return (
-    <article id={m.slug} className={`flex scroll-mt-24 flex-col overflow-hidden rounded-[26px] ${t.card}`}>
-      <Photo slug={m.slug} alt={m.photoAlt} tint={m.tint} className="aspect-[4/3] w-full" />
-      <div className="flex flex-1 flex-col p-6">
-        <span className={`mb-3 self-start rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink ${t.tag}`}>
-          {MODULE_SESSIONS} sessioni · 4 settimane
+    <article id={m.slug} className={`group flex scroll-mt-24 flex-col rounded-[28px] p-3 ${t.card}`}>
+      <div className="relative">
+        <Photo slug={m.slug} alt={m.photoAlt} tint={m.tint} className={`aspect-[5/4] w-full ${FRAME}`} />
+        <span className="absolute left-3 top-3 rounded-full bg-paper/95 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">
+          Modulo {String(index + 1).padStart(2, "0")}
         </span>
+        <Image src={t.comma} alt="" width={500} height={670} aria-hidden
+          className="pointer-events-none absolute -bottom-7 right-5 h-auto w-12 drop-shadow-[0_6px_10px_rgba(24,60,54,0.18)] transition-transform duration-300 group-hover:-rotate-6" />
+      </div>
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-6">
         <h3 className="display text-[30px] leading-[1.02]">{m.title}</h3>
-        <p className="mb-3 text-[14px] font-bold text-ink-2">{m.it}</p>
+        <p className="mb-3 text-[14px] font-bold text-ink-2">{m.it} · {MODULE_SESSIONS} sessioni</p>
         <p className="mb-4 text-[14px] leading-relaxed text-ink-2">{m.forWho}</p>
         <ol className="mb-5 space-y-1.5 text-[13.5px]">
           {m.sessions.map((s, i) => (
@@ -123,7 +130,7 @@ function ModuleCard({ m }: { m: WorkModule }) {
             </li>
           ))}
         </ol>
-        <p className="mb-6 rounded-2xl bg-white/70 px-4 py-3 text-[13.5px]"><strong>Alla fine:</strong> {m.outcome}</p>
+        <p className="mb-6 border-l-[3px] border-ink pl-3 text-[13.5px] leading-snug"><strong>Alla fine:</strong> {m.outcome}</p>
         <div className="mt-auto flex items-center justify-between gap-3">
           <p><span className="display text-[26px]">€{MODULE_PRICE_EUR}</span> <span className="text-[12px] text-muted">indicativi</span></p>
           <BookButton session={bookable(m.id)} label="Riserva un posto" />
@@ -216,10 +223,10 @@ export default function Landing() {
             {AUDIENCE.map((a) => (
               <a key={a.title} href={a.href} className={`group relative flex flex-col overflow-hidden rounded-[22px] p-6 transition-transform hover:-translate-y-0.5 ${TINT[a.tint].card}`}>
                 <Image src={TINT[a.tint].comma} alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-4 h-auto w-20 opacity-90" />
-                <span className={`mb-5 grid h-12 w-12 place-items-center rounded-2xl text-ink ${TINT[a.tint].tag} [&_svg]:h-6 [&_svg]:w-6`}>{Icon[a.icon]}</span>
-                <h3 className="display mb-2 max-w-[85%] text-[25px] leading-[1.05]">{a.title}</h3>
+                <p className="mb-8 text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink-2">{a.cta}</p>
+                <h3 className="display mb-3 max-w-[85%] text-[30px] leading-[1.02]">{a.title}</h3>
                 <p className="mb-6 text-[14px] leading-relaxed text-ink-2">{a.body}</p>
-                <span className="mt-auto text-[13.5px] font-extrabold">{a.cta} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+                <span className={`mt-auto grid h-11 w-11 place-items-center rounded-full text-[18px] font-bold transition-transform group-hover:translate-x-1 ${TINT[a.tint].tag}`} aria-hidden>→</span>
               </a>
             ))}
           </div>
@@ -230,15 +237,12 @@ export default function Landing() {
         <section id="come-funziona" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
           <h2 className="display mb-3 text-[40px] md:text-[52px]">From curious to <Underlined>confident.</Underlined></h2>
           <p className="mb-10 mt-6 max-w-xl text-[16px] text-ink-2">Come funziona un modulo, dall&apos;iscrizione alla prova finale.</p>
-          <ol className="grid gap-8 md:grid-cols-4 md:gap-6">
+          <ol className="grid border-t-2 border-ink md:grid-cols-4">
             {JOURNEY.map((s, i) => (
-              <li key={s.title} className="relative flex gap-4 md:block">
-                <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-ink ${s.tile} [&_svg]:h-7 [&_svg]:w-7 md:mb-4`}>{s.icon}</span>
-                <div>
-                  <p className="mb-1 text-[16px] font-extrabold">{s.title}</p>
-                  <p className="text-[14px] leading-relaxed text-ink-2">{s.body}</p>
-                </div>
-                {i < JOURNEY.length - 1 && <span aria-hidden className="absolute -right-5 top-6 hidden text-[20px] text-muted md:block">→</span>}
+              <li key={s.title} className="relative border-b border-line py-6 md:border-b-0 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0">
+                <span className={`display mb-4 inline-grid h-14 min-w-14 place-items-center rounded-[14px_28px_14px_28px] px-3 text-[30px] leading-none ${s.tile}`}>{i + 1}</span>
+                <p className="mb-1 text-[17px] font-extrabold">{s.title}</p>
+                <p className="text-[14px] leading-relaxed text-ink-2">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -256,7 +260,7 @@ export default function Landing() {
             </p>
           </div>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {MODULES.map((m) => <ModuleCard key={m.id} m={m} />)}
+            {MODULES.map((m, i) => <ModuleCard key={m.id} m={m} index={i} />)}
             <article className="relative flex flex-col overflow-hidden rounded-[26px] bg-ink p-7 text-paper">
               <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-4 -top-6 h-auto w-24" />
               <span className="mb-4 self-start rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Percorso completo</span>
@@ -267,6 +271,14 @@ export default function Landing() {
               <ul className="mb-6 space-y-1.5 text-[13.5px] text-paper/90">
                 {["Un gruppo stabile per tutto il percorso", "Un bilancio dei progressi a ogni modulo", "Prezzo dedicato rispetto ai moduli singoli"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
               </ul>
+              <ol className="mb-8 mt-2 space-y-0 border-t border-paper/15">
+                {MODULES.map((m, i) => (
+                  <li key={m.id} className="flex items-baseline gap-4 border-b border-paper/15 py-2.5">
+                    <span className="w-6 text-[12px] font-extrabold text-lime">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="display text-[19px] text-paper">{m.title}</span>
+                  </li>
+                ))}
+              </ol>
               <div className="mt-auto">
                 <BookButton session={bookable("m-full")} label="Mi interessa" className="btn btn-lime" />
               </div>
@@ -289,15 +301,15 @@ export default function Landing() {
               { slug: "dopo", tint: "coral" as Tint, tag: "Dopo · entro 24 ore", title: "Sai cosa migliorare", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
                 items: ["Un recap personale: cosa hai detto bene", "Le tue 3 correzioni principali", "Un piccolo esercizio per la settimana, come un vocale di 60 secondi"] },
             ].map((c) => (
-              <article key={c.tag} className="flex flex-col overflow-hidden rounded-[26px] border border-line bg-card">
+              <article key={c.tag} className="flex flex-col rounded-[28px] border border-line bg-card p-3">
                 {c.slug ? (
-                  <Photo slug={c.slug} alt={c.alt} tint={c.tint} className="aspect-[4/3] w-full" />
+                  <Photo slug={c.slug} alt={c.alt} tint={c.tint} className={`aspect-[5/4] w-full ${FRAME}`} />
                 ) : (
-                  <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <div className={`relative aspect-[5/4] w-full overflow-hidden ${FRAME}`}>
                     <Image src="/brand/videocall.webp" alt="Una sessione in videochiamata con tre partecipanti" fill className="object-cover" sizes="(min-width: 768px) 33vw, 100vw" />
                   </div>
                 )}
-                <div className="p-6">
+                <div className="px-3 pb-3 pt-5">
                   <span className={`mb-3 inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] ${TINT[c.tint].tag}`}>{c.tag}</span>
                   <h3 className="display mb-3 text-[26px]">{c.title}</h3>
                   <ul className="space-y-1.5 text-[14px] text-ink-2">
@@ -352,8 +364,11 @@ export default function Landing() {
 
         {/* Culture Talks */}
         <section id="culture-talks" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
-          <div className="grid overflow-hidden rounded-[30px] bg-[#ffe9e4] md:grid-cols-[1fr_1.15fr]">
-            <Photo slug="culture" alt="Due amici parlano con entusiasmo di un libro in un caffè" tint="coral" className="min-h-[300px] w-full md:min-h-full" sizes="(min-width: 768px) 45vw, 100vw" />
+          <div className="relative grid gap-2 rounded-[30px] bg-[#ffe9e4] p-3 md:grid-cols-[1fr_1.15fr]">
+            <div className="relative">
+              <Photo slug="culture" alt="Due amici parlano con entusiasmo di un libro in un caffè" tint="coral" position="50% 35%" className="h-[340px] w-full rounded-[22px_90px_22px_90px] md:h-full md:min-h-[520px]" sizes="(min-width: 768px) 45vw, 100vw" />
+              <Image src="/brand/comma-coral.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -bottom-6 -right-4 hidden h-auto w-20 drop-shadow-[0_8px_14px_rgba(24,60,54,0.2)] md:block" />
+            </div>
             <div className="p-7 md:p-10">
               <span className="mb-4 inline-block rounded-full bg-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Sessione singola · €{SESSION_PRICE_EUR}</span>
               <h2 className="display mb-3 text-[40px] md:text-[52px]">Culture Talks.</h2>
