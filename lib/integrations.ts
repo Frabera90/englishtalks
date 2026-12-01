@@ -12,6 +12,13 @@ export interface IntegrationStatus {
   envVars: string[];
 }
 
+/** Never echoes the value unless it is clearly a public project URL. */
+function supabaseUrlHint() {
+  const url = supabaseUrl();
+  if (/^https:\/\/[a-z0-9]{10,}\.supabase\.co$/i.test(url)) return `Dati e audio salvati su Supabase (${url}).`;
+  return "SUPABASE_URL non sembra un indirizzo di progetto (https://<id>.supabase.co): controlla il valore su Vercel.";
+}
+
 export function integrationStatus(): IntegrationStatus[] {
   return [
     {
@@ -19,7 +26,7 @@ export function integrationStatus(): IntegrationStatus[] {
       name: "Supabase",
       role: "Database e archivio audio",
       connected: isSupabaseConfigured(),
-      detail: isSupabaseConfigured() ? `Dati e audio salvati su Supabase. Indirizzo usato: ${supabaseUrl()}` : "Ora i dati sono in un file locale: va bene per provare, non per andare online.",
+      detail: isSupabaseConfigured() ? supabaseUrlHint() : "Ora i dati sono in un file locale: va bene per provare, non per andare online.",
       envVars: ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"],
     },
     {
