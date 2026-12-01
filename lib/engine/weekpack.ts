@@ -89,7 +89,11 @@ MOVE OF THE WEEK: ${week.moveEn} (${week.move})
 AUDIO IDEA: ${week.episode}
 SAMPLE PHRASES FOR THE MOVE: ${week.phrases.join(" | ")}
 MOVES ALREADY PRACTISED THIS SEASON: ${prev}
-LEVEL: ${LEVEL[level]}`;
+LEVEL: ${LEVEL[level]}${season.cast ? `
+CAST (always and only these two people, with these exact names — they are the same in every week of the season, like a series):
+- host: ${season.cast.host.name} — ${season.cast.host.bio}
+- guest: ${season.cast.guest.name} — ${season.cast.guest.bio}
+SEASON ARC: ${season.cast.arc}` : ""}`;
   return { ...parsed, brief };
 }
 
@@ -110,10 +114,18 @@ export async function generateWeekPack(id: string, part?: GeneratePart): Promise
   const existing = await getWeekPack(id);
 
   if (part === "episode") {
+    const earlier: string[] = [];
+    for (const w of season.weeks.filter((x) => x.n < week.n)) {
+      const p = await getWeekPack(`${season.id}-w${w.n}-${level.toLowerCase()}`).catch(() => undefined);
+      if (p?.episode?.summary && !p.isSample) earlier.push(`- Week ${w.n} (${w.topic}): ${p.episode.summary}`);
+    }
     const prompt = `Write the week's audio script.
 
 ${brief}
-
+${season.cast ? `
+STORY SO FAR (same characters, earlier weeks of this level; keep it consistent, at most one light reference to an earlier week):
+${earlier.join("\n") || "- This is the first week: they have never met."}
+` : ""}
 Return:
 {
   "episode": { "title": "English", "summary": "one line in Italian", "hostName": "first name", "guestName": "first name", "lines": [{ "speaker": "host"|"guest", "text": "…" }] }

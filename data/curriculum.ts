@@ -33,6 +33,8 @@ export interface Season {
   status: "launch" | "soon";
   slug: string; // photo in /public/photos
   tint: "lime" | "lilac" | "coral";
+  /** The same two characters in every audio of the season, like a series. Host = female voice, guest = male voice. */
+  cast?: { host: { name: string; bio: string }; guest: { name: string; bio: string }; arc: string };
   weeks: CurriculumWeek[];
 }
 
@@ -45,6 +47,17 @@ export const SEASONS: Season[] = [
     status: "launch",
     slug: "colloqui",
     tint: "lime",
+    cast: {
+      host: {
+        name: "Nadia",
+        bio: "34, team lead in People & Culture at Northbridge, a mid-size logistics-software company in London with offices across Europe. Warm, organised, direct, a natural storyteller; believes things get solved in the room, over coffee. Grew up in Manchester, has a sister in Lyon, runs on flat whites.",
+      },
+      guest: {
+        name: "Tomas",
+        bio: "31, data analyst at Northbridge, born in Prague, just moved from the Prague office to London when the season starts. Dry humour, curious, a bit introverted, loves deep work and quiet mornings, cycles to work, sceptical but always fair; secretly a very good cook.",
+      },
+      arc: "Week 1: they meet for the first time in the coffee queue at Northbridge's all-hands (Tomas has just arrived in London). Over the eight weeks they become colleagues on shared projects and then real friends; they tease each other, remember what happened in earlier weeks, and in week 8 each of them gives a three-minute talk at the company's ideas day.",
+    },
     weeks: [
       { n: 1, move: "Presentarti", moveEn: "Introducing yourself", topic: "So, what do you actually do?", territory: "Carriera e crescita", episode: "Due persone si conoscono a un evento e spiegano il proprio lavoro in modo interessante.", phrases: ["I work in…", "I'm responsible for…", "What I enjoy most is…", "These days I'm focusing on…"] },
       { n: 2, move: "Dare la tua opinione", moveEn: "Giving your opinion", topic: "Office, hybrid or remote?", territory: "Lavoro", episode: "Due colleghi confrontano come lavorano meglio.", phrases: ["In my view…", "For me, the main thing is…", "I'd say that…", "It really depends on…"] },
