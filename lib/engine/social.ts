@@ -1,0 +1,146 @@
+import "server-only";
+import { z } from "zod";
+import { callJSON } from "./claude";
+import { formatById } from "@/lib/social/formats";
+import type { FormatId, SocialPost } from "@/lib/social/types";
+import type { Slot } from "@/lib/social/plan";
+import { listSocialPosts, saveSocialPost } from "@/lib/store";
+
+// The content machine: writes one post for one slot of the weekly plan.
+// Copy rules live here; visual rules live in docs/art-direction-social.md and the renderer.
+
+const SYSTEM = `You write the social posts of English Talks, a small speaking club where Italian professionals (25–45, B1–B2) speak English every week with the same small group, about work and everything around it.
+Positioning: "In italiano sai cosa dire. Qui impari a dirlo anche in inglese." Payoff: "Good ideas deserve good conversations."
+
+WHO READS: Italians who use or will use English at work. They are smart and busy, and they fear sounding less competent in English than they are.
+
+VOICE: a contemporary cultural brand, not an English school. Curious, intelligent, warm, a little ironic. Every post solves a real moment of working life (a call, an email, a meeting, small talk, a negotiation, a presentation). Situation first, never grammar first.
+
+LANGUAGE: Italian for the framing (hooks, explanations, captions); English for what to say. The English must be natural, current, and exactly right for the level of formality. British or American spelling is fine, but be consistent within a post.
+
+ITALIC ACCENTS: in hooks and English lines, wrap the 1–3 key words in *asterisks*; they are set in italic. One accent per line at most, preferably at the end of the line. Never whole sentences.
+
+NEVER (slop):
+- "Ecco 5…", "Ecco come…", "Scopri…", "In un mondo…", "Non è solo…, è…", "game changer", "svolta", "segreto", "trucco infallibile", "livello successivo".
+- Generic motivation, invented statistics, fake studies, real brands or real people.
+- Emoji in slide text; at most one emoji in a caption (better none). No hashtag walls: 3–5 specific hashtags at the end of Instagram captions, none on LinkedIn.
+- Politics, religion, anything that divides people into camps.
+- Repeating hooks, phrases or situations already used (see MEMORY).
+
+CAPTIONS: Instagram 50–110 words, a real opening line (not the hook repeated), the insight in 2–3 short paragraphs, a natural question at the end, then the hashtags. LinkedIn 120–220 words, first person plural or the founders' voice, short lines, one concrete example, a question at the end, no hashtags, no links.
+
+Reply with ONLY one JSON object inside a \`\`\`json code block.`;
+
+const s = (max: number) => z.string().min(1).max(max);
+const mark = z.enum(["swash", "circle", "sparks", "loop"]).optional();
+
+const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
+  momento: {
+    schema: z.object({
+      trigger: s(40),
+      situation: s(200),
+      answers: z.array(z.object({ level: z.enum(["Sicura", "Naturale", "Da madrelingua"]), en: s(110), note: s(130), mark })).length(3),
+      formula: s(110),
+    }),
+    shape: `{ "trigger": "the English line you hear, max 25 chars, e.g. Any updates?", "situation": "it, 120–180 chars, what is going on and what you want, one *italic* accent", "answers": [ { "level": "Sicura", "en": "correct but flat, ≤ 60 chars", "note": "it, ≤ 110 chars, why it sounds like that" }, { "level": "Naturale", … }, { "level": "Da madrelingua", "en": "what a native colleague would say, ≤ 90 chars, *accent* on the key words at the end" , … } ], "formula": "it, ≤ 90 chars, the reusable rule, one *accent*" }`,
+  },
+  "cosa-intendono": {
+    schema: z.object({ items: z.array(z.object({ phrase: s(48), means: s(110), mark })).min(5).max(6) }),
+    shape: `{ "items": [ 5–6 × { "phrase": "an English office phrase, ≤ 40 chars, *accent* on the key words", "means": "it, ≤ 90 chars, what people really mean, witty and true" } ] }`,
+  },
+  "prima-dopo": {
+    schema: z.object({
+      context: s(90),
+      before: s(360),
+      after: s(360),
+      changes: z.array(z.object({ from: s(70), to: s(80), why: s(140) })).min(3).max(4),
+    }),
+    shape: `{ "context": "it, one line, the situation", "before": "a short message (email, chat, LinkedIn message) as an Italian would write it, with realistic calques and formality errors, 200–300 chars, line breaks with \\n", "after": "the same message as a native would write it, 200–300 chars", "changes": [ 3–4 × { "from": "exact snippet of before", "to": "exact snippet of after", "why": "it, ≤ 120 chars" } ] }`,
+  },
+  "come-suoni": {
+    schema: z.object({
+      wrong: s(40), right: s(40), heard: s(140), why: s(140),
+      more: z.array(z.object({ wrong: s(50), right: s(50) })).length(3),
+    }),
+    shape: `{ "wrong": "a typical mistake of Italian speakers at work, ≤ 30 chars", "right": "the natural version", "heard": "it, ≤ 120 chars, what the listener hears or thinks, one *accent*", "why": "it, ≤ 120 chars, the rule and a more natural alternative", "more": [ 3 × { "wrong", "right" } of the same family ] }`,
+  },
+  termometro: {
+    schema: z.object({ move: s(40), phrases: z.array(z.object({ en: s(48), it: s(110) })).length(6) }),
+    shape: `{ "move": "it, the conversation move, e.g. Chiedere tempo", "phrases": [ 6 × { "en": "≤ 40 chars, *accent* on one key word", "it": "it, ≤ 90 chars: translation, then when to use it" } from the most informal to the most formal ] }`,
+  },
+  "rispondi-tu": {
+    schema: z.object({ situation: s(200), question: s(60), options: z.array(s(80)).length(3), answer: z.number().int().min(0).max(2), why: s(140) }),
+    shape: `{ "situation": "it, 120–180 chars, one *accent*", "question": "it, short, e.g. Cosa dici?", "options": [ 3 English lines ≤ 70 chars: one too blunt or wrong, one too formal or calqued from Italian, one natural; vary the position of the natural one ], "answer": index of the natural one, "why": "it, ≤ 120 chars" }`,
+  },
+  "parola-trappola": {
+    schema: z.object({ word: s(18), looksLike: s(30), means: s(50), wrongExample: s(70), rightExample: s(80), instead: s(24) }),
+    shape: `{ "word": "an English false friend common at work (actually, eventually, assist, attend, sensible, library, argument, agenda, morbid…), not one already in MEMORY", "looksLike": "the Italian word it resembles", "means": "it, what it really means, *accent*", "wrongExample": "how Italians misuse it, English", "rightExample": "a correct work sentence, *accent* on the word", "instead": "the English word(s) for the Italian meaning, ≤ 16 chars" }`,
+  },
+  "trenta-secondi": {
+    schema: z.object({ moment: s(110), script: z.array(s(110)).min(4).max(6), steal: z.array(s(40)).length(3) }),
+    shape: `{ "moment": "it, the moment, ≤ 100 chars", "script": [ 4–6 English lines, ~30 seconds spoken in total, each ≤ 90 chars, an *accent* in some ], "steal": [ 3 reusable English chunks from the script, ≤ 34 chars ] }`,
+  },
+};
+
+const BANNED = [/\becco (\d+|come|cosa)\b/i, /\bscopri\b/i, /in un mondo/i, /non è solo/i, /game.?changer/i, /\bsvolta\b/i, /segret/i, /trucco infallibile/i, /livello successivo/i];
+const EMOJI = /\p{Extended_Pictographic}/gu;
+
+/** Cheap checks after generation, shown in the Studio next to the post. */
+export function qcPost(post: SocialPost): string[] {
+  const issues: string[] = [];
+  const all = JSON.stringify(post.content) + " " + post.hook;
+  for (const re of BANNED) if (re.test(all) || re.test(post.caption)) issues.push(`Formula da evitare: ${re.source}`);
+  if ((all.match(EMOJI) ?? []).length) issues.push("Emoji nel testo delle slide");
+  if ((post.caption.match(EMOJI) ?? []).length > 1) issues.push("Troppe emoji nella didascalia");
+  if (post.platform === "linkedin" && /#\w/.test(post.caption)) issues.push("Hashtag su LinkedIn");
+  if (post.hook.replace(/\*/g, "").length > 80) issues.push("Hook troppo lungo per la cover");
+  return issues;
+}
+
+export async function generateSocialPost(slot: Slot): Promise<SocialPost> {
+  const f = formatById(slot.format);
+  const spec = CONTENT[slot.format];
+  const recent = await listSocialPosts(undefined, 80).catch(() => [] as SocialPost[]);
+  const memory = recent
+    .filter((p) => p.id !== slot.id)
+    .slice(0, 60)
+    .map((p) => `- [${p.format}] ${p.hook.replace(/\*/g, "")}${"word" in p.content ? ` (${(p.content as { word: string }).word})` : ""}`)
+    .join("\n");
+
+  const focus =
+    slot.focus.kind === "week"
+      ? `This week the club talks about "${slot.focus.topic}" (territory: ${slot.focus.territory}) and practises the move "${slot.focus.move}". Build the post on that move or that theme.`
+      : `Free post in the territory "${slot.focus.territory}" of professional life (pick a fresh, specific work situation in it).`;
+
+  const prompt = `FORMAT: ${f.name} — ${f.mechanic}
+PLATFORM: ${slot.platform === "linkedin" ? "LinkedIn (document carousel + post text)" : "Instagram (carousel + caption)"}
+FOCUS: ${focus}
+
+MEMORY (already published or planned, do not repeat hooks, phrases, words or situations):
+${memory || "- nothing yet"}
+
+Return:
+{
+  "hook": "it, the cover line, ≤ 70 chars, a specific working moment or a sharp promise, one *italic* accent",
+  "caption": "see CAPTIONS rules for ${slot.platform}",
+  "content": ${spec.shape}
+}`;
+
+  const schema = z.object({ hook: s(90), caption: s(1800), content: spec.schema });
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema, maxTokens: 3000 });
+  const post = {
+    id: slot.id,
+    week: slot.week,
+    day: slot.day,
+    platform: slot.platform,
+    format: slot.format,
+    hook: data.hook,
+    caption: data.caption,
+    content: data.content,
+    status: "draft",
+    updatedAt: new Date().toISOString(),
+  } as SocialPost;
+  post.qc = qcPost(post);
+  await saveSocialPost(post);
+  return post;
+}

@@ -1,0 +1,107 @@
+import { FORMATS } from "./formats";
+import type { FormatId, Platform } from "./types";
+import { LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
+
+// The weekly plan: 7 days × (Instagram + LinkedIn) = 14 posts.
+// Rules: a format never appears two days in a row on the same platform, never twice on the same day,
+// at most twice a week. Half the posts follow the club's week (theme and move), half range across
+// the six territories of professional life, so the feed doesn't feel like one long lesson.
+
+export type Slot = {
+  id: string;
+  week: string;
+  day: number; // 1..7
+  platform: Platform;
+  format: FormatId;
+  focus: { kind: "week"; topic: string; move: string; territory: string } | { kind: "territory"; territory: string };
+};
+
+export const DAYS = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+
+/** ISO-8601 week of a date, e.g. "2026-W49". */
+export function isoWeek(d = new Date()) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const year = t.getUTCFullYear();
+  const week = Math.ceil(((t.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7);
+  return `${year}-W${String(week).padStart(2, "0")}`;
+}
+
+/** Monday of an ISO week. */
+export function weekStart(week: string) {
+  const [y, w] = week.split("-W").map(Number);
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 1) + (w - 1) * 7);
+  return monday;
+}
+
+export function shiftWeek(week: string, by: number) {
+  const d = weekStart(week);
+  d.setUTCDate(d.getUTCDate() + by * 7 + 3);
+  return isoWeek(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+
+export function dayLabel(week: string, day: number) {
+  const d = weekStart(week);
+  d.setUTCDate(d.getUTCDate() + day - 1);
+  return `${DAYS[day - 1]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+}
+
+/** A small deterministic random generator, so the same week always gets the same plan. */
+function seeded(seed: string) {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+/** Which week of the launch season the social week follows (1–8). */
+export function defaultClubWeek(week: string) {
+  const n = Number(week.split("-W")[1]) || 1;
+  return ((n - 1) % 8) + 1;
+}
+
+export function planWeek(week: string, clubWeek = defaultClubWeek(week)): Slot[] {
+  const rand = seeded(week);
+  const cw = LAUNCH_SEASON.weeks.find((w) => w.n === clubWeek) ?? LAUNCH_SEASON.weeks[0];
+  // Random keys drawn first, then a plain sort: identical on the server and in the browser.
+  const territories = TERRITORIES.map((t) => ({ t, k: rand() })).sort((a, b) => a.k - b.k).map((x) => x.t);
+  const formatKey = new Map(FORMATS.map((f) => [f.id, 0]));
+  const used = new Map<FormatId, number>();
+  const last: Record<Platform, FormatId | null> = { instagram: null, linkedin: null };
+  const slots: Slot[] = [];
+  let t = 0;
+
+  for (let day = 1; day <= 7; day++) {
+    const today: FormatId[] = [];
+    for (const platform of ["instagram", "linkedin"] as Platform[]) {
+      for (const f of FORMATS) formatKey.set(f.id, rand());
+      const options = FORMATS.filter((f) => f.platforms.includes(platform))
+        .map((f) => f.id)
+        .filter((id) => id !== last[platform] && !today.includes(id) && (used.get(id) ?? 0) < 2);
+      // prefer the least used formats, break ties at random
+      options.sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0) || formatKey.get(a)! - formatKey.get(b)!);
+      const format = options[0] ?? FORMATS[0].id;
+      used.set(format, (used.get(format) ?? 0) + 1);
+      last[platform] = format;
+      today.push(format);
+      const followsWeek = (day + (platform === "linkedin" ? 1 : 0)) % 2 === 1;
+      slots.push({
+        id: `${week}-d${day}-${platform === "instagram" ? "ig" : "li"}`,
+        week,
+        day,
+        platform,
+        format,
+        focus: followsWeek
+          ? { kind: "week", topic: cw.topic, move: cw.moveEn, territory: cw.territory }
+          : { kind: "territory", territory: territories[t++ % territories.length] },
+      });
+    }
+  }
+  return slots;
+}

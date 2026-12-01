@@ -1,25 +1,48 @@
 import { PageHeader } from "@/components/ui";
 import { PostPreview } from "@/components/social/PostPreview";
+import { SocialBoard } from "@/components/social/SocialBoard";
 import { FORMATS } from "@/lib/social/formats";
+import { isoWeek } from "@/lib/social/plan";
+import { listSocialPosts } from "@/lib/store";
+import { isClaudeConfigured } from "@/lib/engine/claude";
 import { SOCIAL_SAMPLES } from "@/data/socialSamples";
+import type { SocialPost } from "@/lib/social/types";
 
 export const dynamic = "force-dynamic";
 
 const TINT_CLASS = { lime: "bg-lime", lilac: "bg-lilac", coral: "bg-coral" } as const;
 
-export default function SocialPage() {
+export default async function SocialPage({ searchParams }: { searchParams: Promise<{ w?: string }> }) {
+  const { w } = await searchParams;
+  const week = w && /^\d{4}-W\d{2}$/.test(w) ? w : isoWeek();
+  let posts: SocialPost[] = [];
+  let error: string | null = null;
+  try {
+    posts = await listSocialPosts(week);
+  } catch (e) {
+    error = e instanceof Error ? e.message : String(e);
+  }
+
   return (
     <div className="animate-rise">
       <PageHeader eyebrow="Social" title={<>Due post al giorno, <em>mai uguali</em>.</>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Ogni post appartiene a una rubrica con una meccanica fissa. Il lunedì lo Studio scrive la settimana sul tema del club;
-          tu rivedi, scarichi i file e pubblichi.
+          Ogni giorno un post per Instagram e uno per LinkedIn, ognuno da una rubrica diversa. Lo Studio li scrive sul tema del club;
+          tu rivedi, correggi, approvi e scarichi i file. Le regole grafiche sono in <code>docs/art-direction-social.md</code>.
         </p>
       </PageHeader>
 
-      <section className="mb-12">
-        <h2 className="display mb-4 text-[24px]">Le rubriche</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {error && (
+        <p className="mb-8 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">
+          Non riesco a leggere i post: {error}. Se usi Supabase, esegui la migrazione <code>004_social_posts.sql</code>.
+        </p>
+      )}
+
+      <SocialBoard key={week} week={week} initial={posts} engineReady={isClaudeConfigured()} />
+
+      <details className="mt-16">
+        <summary className="display cursor-pointer text-[22px]">Le rubriche e gli esempi scritti a mano</summary>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FORMATS.map((f) => (
             <li key={f.id} className="rounded-[18px] border border-line bg-card p-4">
               <span className={`mb-2 inline-block h-2.5 w-10 rounded-full ${TINT_CLASS[f.tint]}`} />
@@ -29,14 +52,10 @@ export default function SocialPage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section>
-        <h2 className="display mb-4 text-[24px]">Esempi</h2>
-        <div className="space-y-6">
+        <div className="mt-8 space-y-6">
           {SOCIAL_SAMPLES.map((p) => <PostPreview key={p.id} post={p} />)}
         </div>
-      </section>
+      </details>
     </div>
   );
 }

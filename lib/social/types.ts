@@ -75,5 +75,7 @@ export type SocialPost = FormatContent & {
   caption: string; // Instagram caption or LinkedIn post text, Italian
   status: PostStatus;
   isSample?: boolean;
+  /** Automatic checks after generation (slop formulas, emoji, length). */
+  qc?: string[];
   updatedAt: string;
 };
