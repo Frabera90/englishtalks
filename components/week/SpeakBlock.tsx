@@ -1,101 +1,156 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { WeekPack } from "@/lib/types";
+import { checkAnswer, norm, type Check } from "@/lib/speakCheck";
 
-// "Parla tu": answer one of Thursday's questions out loud, listen back, get private feedback.
-// The recording never leaves the browser except to be transcribed; nothing is saved.
+// "Parla tu": answer one of Thursday's questions out loud, listen back, see what you did.
+// Everything runs in the browser: its own speech recognition, fixed checks against the week's kit,
+// and a model answer written once in the Studio. No AI is called and nothing is saved.
 
-type Feedback = {
-  transcript: string;
-  wentWell: string[];
-  corrections: { said: string; better: string; why: string }[];
-  movesUsed: string[];
-  tryNext: string;
-};
-type Phase = "idle" | "recording" | "recorded" | "sending" | "done";
-
+type Phase = "idle" | "recording" | "done";
 const MAX_SECONDS = 120;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+type Rec = { start(): void; stop(): void; abort(): void; continuous: boolean; interimResults: boolean; lang: string;
+  onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
+
+function recognitionCtor(): (new () => Rec) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
 function pickMime() {
   if (typeof MediaRecorder === "undefined") return "";
-  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]) if (MediaRecorder.isTypeSupported(m)) return m;
+  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]) if (MediaRecorder.isTypeSupported(m)) return m;
   return "";
+}
+
+/** Highlights the week's phrases inside a model answer. */
+function Highlighted({ text, phrases }: { text: string; phrases: string[] }) {
+  const cores = phrases.map((p) => p.split("/")[0].replace(/\(.*?\)/g, "").replace(/…|\.\.\./g, "").trim().replace(/[,.!?]+$/, "")).filter((c) => c.split(" ").length >= 2);
+  if (!cores.length) return <>{text}</>;
+  const re = new RegExp(`(${cores.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return <>{text.split(re).map((part, i) => (i % 2 ? <mark key={i} className="rounded bg-lime px-0.5 text-ink">{part}</mark> : part))}</>;
 }
 
 export function SpeakBlock({ pack }: { pack: WeekPack }) {
   const [q, setQ] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
-  const [blob, setBlob] = useState<Blob | null>(null);
   const [url, setUrl] = useState<string | null>(null);
+  const [live, setLive] = useState("");
+  const [result, setResult] = useState<{ check: Check; transcript: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [fb, setFb] = useState<Feedback | null>(null);
-  const rec = useRef<MediaRecorder | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [canRecognise, setCanRecognise] = useState(true);
 
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current); rec.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
+  const media = useRef<MediaRecorder | null>(null);
+  const recog = useRef<Rec | null>(null);
+  const finals = useRef<string[]>([]);
+  const interim = useRef("");
+  const lastHeard = useRef(0);
+  const pauses = useRef(0);
+  const recording = useRef(false);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const secondsRef = useRef(0);
+
+  useEffect(() => setCanRecognise(Boolean(recognitionCtor())), []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
-  useEffect(() => { if (phase === "recording" && seconds >= MAX_SECONDS) stop(); }, [phase, seconds]);
+  useEffect(() => () => {
+    recording.current = false;
+    if (timer.current) clearInterval(timer.current);
+    recog.current?.abort();
+    media.current?.stream.getTracks().forEach((t) => t.stop());
+  }, []);
+
+  function startRecognition() {
+    const Ctor = recognitionCtor();
+    if (!Ctor) return;
+    const r = new Ctor();
+    r.lang = "en-US";
+    r.continuous = true;
+    r.interimResults = true;
+    r.onresult = (e) => {
+      const now = Date.now();
+      if (lastHeard.current && now - lastHeard.current > 2500) pauses.current += 1;
+      lastHeard.current = now;
+      let partial = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) finals.current.push(res[0].transcript.trim());
+        else partial += res[0].transcript;
+      }
+      interim.current = partial;
+      setLive([...finals.current, partial].join(" ").trim());
+    };
+    r.onerror = (e) => { if (e.error === "not-allowed") setError("Serve il permesso del microfono: consentilo dal browser e riprova."); };
+    // Browsers stop listening after a silence: restart while we are still recording.
+    r.onend = () => { if (recording.current) { try { r.start(); } catch { /* already running */ } } };
+    recog.current = r;
+    try { r.start(); } catch { /* ignore */ }
+  }
 
   async function start() {
-    setError(null); setFb(null);
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setError("Il tuo browser non permette di registrare. Prova con Chrome o Safari aggiornati."); return;
-    }
+    setError(null); setResult(null); setLive("");
+    if (!navigator.mediaDevices?.getUserMedia) { setError("Il tuo browser non permette di registrare. Prova con Chrome o Safari aggiornati."); return; }
     let stream: MediaStream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch { setError("Serve il permesso del microfono: consentilo dal browser e riprova."); return; }
-    const mime = pickMime();
-    const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-    const chunks: BlobPart[] = [];
-    r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    r.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      const b = new Blob(chunks, { type: r.mimeType || "audio/webm" });
-      setBlob(b); setUrl(URL.createObjectURL(b)); setPhase("recorded");
-    };
-    rec.current = r;
-    r.start();
-    setSeconds(0); setPhase("recording");
-    timer.current = setInterval(() => setSeconds((s) => s + 1), 1000);
-  }
-  function stop() {
-    if (timer.current) clearInterval(timer.current);
-    if (rec.current?.state === "recording") rec.current.stop();
-  }
-  function reset() { setBlob(null); setUrl(null); setFb(null); setError(null); setPhase("idle"); setSeconds(0); }
 
-  async function send() {
-    if (!blob) return;
-    setPhase("sending"); setError(null);
-    const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-    const form = new FormData();
-    form.append("audio", new File([blob], `answer.${ext}`, { type: blob.type }));
-    form.append("question", String(q));
-    try {
-      const res = await fetch(`/api/weeks/${pack.id}/speak`, { method: "POST", body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Qualcosa non ha funzionato.");
-      setFb(data); setPhase("done");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Qualcosa non ha funzionato."); setPhase("recorded");
+    if (url) { URL.revokeObjectURL(url); setUrl(null); }
+    if (typeof MediaRecorder !== "undefined") {
+      const mime = pickMime();
+      const m = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: BlobPart[] = [];
+      m.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      m.onstop = () => { stream.getTracks().forEach((t) => t.stop()); setUrl(URL.createObjectURL(new Blob(chunks, { type: m.mimeType || "audio/webm" }))); };
+      media.current = m;
+      m.start();
     }
+    finals.current = []; interim.current = ""; pauses.current = 0; lastHeard.current = 0;
+    recording.current = true;
+    startRecognition();
+    secondsRef.current = 0; setSeconds(0); setPhase("recording");
+    timer.current = setInterval(() => { secondsRef.current += 1; setSeconds(secondsRef.current); }, 1000);
   }
 
+  function stop() {
+    if (!recording.current) return;
+    recording.current = false;
+    if (timer.current) clearInterval(timer.current);
+    if (media.current?.state === "recording") media.current.stop();
+    recog.current?.stop();
+    // Give the recogniser a moment to deliver its last words.
+    setTimeout(() => {
+      const transcript = [...finals.current, interim.current].join(" ").trim();
+      setResult({ check: checkAnswer(pack, transcript, secondsRef.current, pauses.current), transcript });
+      setPhase("done");
+    }, 800);
+  }
+
+  useEffect(() => { if (phase === "recording" && seconds >= MAX_SECONDS) stop(); });
+
+  function reset() {
+    setResult(null); setLive(""); setError(null); setPhase("idle"); setSeconds(0);
+    if (url) { URL.revokeObjectURL(url); setUrl(null); }
+  }
+
+  const model = pack.modelAnswers?.[q];
   const tips = pack.kit.phrases.slice(0, 3);
+  const check = result?.check;
+  const heardNothing = Boolean(result && !norm(result.transcript));
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-line bg-card">
       <div className="bg-[#eefadd] p-5 md:p-7">
-        <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Parla tu · 1–2 minuti · solo tu lo senti</p>
+        <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Parla tu · 1–2 minuti · resta sul tuo dispositivo</p>
         <p className="mt-1 text-[15px] leading-snug text-ink-2">
-          Scegli una domanda, rispondi a voce e riascoltati. Poi, se vuoi, ricevi un feedback: cosa hai detto bene, le correzioni che contano, una frase da provare giovedì.
+          Scegli una domanda e rispondi a voce. Poi riascoltati: vedi quali frasi della settimana hai usato, gli errori tipici da sistemare{pack.modelAnswers ? " e come avrebbe risposto un madrelingua" : ""}.
         </p>
-
         <div className="mt-4 grid gap-2 md:grid-cols-3" role="radiogroup" aria-label="Domanda">
           {pack.questions.map((text, i) => (
-            <button key={i} role="radio" aria-checked={q === i} disabled={phase === "recording" || phase === "sending"}
+            <button key={i} role="radio" aria-checked={q === i} disabled={phase === "recording"}
               onClick={() => { setQ(i); if (phase === "done") reset(); }}
               className={`rounded-2xl border px-4 py-3 text-left text-[14.5px] leading-snug transition-colors ${q === i ? "border-ink bg-card" : "border-transparent bg-card/60 hover:bg-card"}`}>
               <span className="display mr-1 text-[13px] text-ink-2">0{i + 1}</span> {text}
@@ -105,17 +160,15 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
       </div>
 
       <div className="grid gap-6 p-5 md:grid-cols-[auto_1fr] md:items-center md:p-7">
-        {/* Record button */}
         <div className="flex items-center gap-4">
           {phase === "recording" ? (
-            <button onClick={stop} aria-label="Ferma la registrazione"
-              className="relative grid h-20 w-20 place-items-center rounded-full bg-coral text-ink">
+            <button onClick={stop} aria-label="Ferma la registrazione" className="relative grid h-20 w-20 place-items-center rounded-full bg-coral">
               <span aria-hidden className="absolute inset-0 rounded-full bg-coral animate-ping-soft" />
               <span aria-hidden className="relative h-6 w-6 rounded-[6px] bg-ink" />
             </button>
           ) : (
-            <button onClick={start} disabled={phase === "sending"} aria-label={blob ? "Registra di nuovo" : "Inizia a registrare"}
-              className="grid h-20 w-20 place-items-center rounded-full bg-ink text-lime transition-transform hover:scale-105 disabled:opacity-40">
+            <button onClick={start} aria-label={phase === "done" ? "Registra di nuovo" : "Inizia a registrare"}
+              className="grid h-20 w-20 place-items-center rounded-full bg-ink text-lime transition-transform hover:scale-105">
               <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none" />
                 <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
@@ -125,14 +178,16 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
           <div>
             <p className="display text-[22px] tabular-nums">{fmt(seconds)}</p>
             <p className="text-[12.5px] text-muted">
-              {phase === "recording" ? "Sto registrando… premi per fermare" : blob ? "Registrazione pronta" : `Premi e parla (max ${MAX_SECONDS / 60} minuti)`}
+              {phase === "recording" ? "Ti ascolto… premi per fermare" : phase === "done" ? "Premi per riprovare" : `Premi e parla (max ${MAX_SECONDS / 60} minuti)`}
             </p>
           </div>
         </div>
 
-        {/* Right side: phrases while speaking, then playback and actions */}
         <div>
-          {(phase === "idle" || phase === "recording") && (
+          {phase === "recording" && canRecognise && (
+            <p className="mb-3 min-h-[2.5em] font-serif text-[16px] leading-snug text-ink-2" aria-live="polite">{live || "…"}</p>
+          )}
+          {phase !== "done" && (
             <div>
               <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">Prova a usare</p>
               <ul className="flex flex-wrap gap-2">
@@ -140,59 +195,66 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
               </ul>
             </div>
           )}
-          {(phase === "recorded" || phase === "sending" || phase === "done") && url && (
-            <div className="flex flex-col gap-3">
-              <audio src={url} controls className="w-full max-w-[420px]" />
-              {phase !== "done" && (
-                <div className="flex flex-wrap gap-2">
-                  <button onClick={send} disabled={phase === "sending"}
-                    className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-paper disabled:opacity-60">
-                    {phase === "sending" ? "Ascolto e preparo il feedback…" : "Ricevi il feedback"}
-                  </button>
-                  <button onClick={reset} disabled={phase === "sending"} className="rounded-full px-4 py-2.5 text-[14px] font-semibold text-ink-2 hover:text-ink">
-                    Rifai
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+          {phase === "done" && url && <audio src={url} controls className="w-full max-w-[420px]" />}
         </div>
       </div>
 
       {error && <p role="alert" className="mx-5 mb-5 rounded-xl bg-bad-soft px-4 py-3 text-[14px] text-bad md:mx-7">{error}</p>}
 
-      {fb && (
+      {phase === "done" && result && (
         <div className="animate-rise border-t border-line p-5 md:p-7">
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-[22px] bg-lime-soft p-5">
-              <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Cosa hai fatto bene</p>
-              <ul className="space-y-2 text-[15px] leading-snug">{fb.wentWell.map((w) => <li key={w}>{w}</li>)}</ul>
-              {fb.movesUsed.length > 0 && (
-                <p className="mt-3 text-[13.5px] text-ink-2">Frasi della settimana che hai usato: {fb.movesUsed.map((m) => <strong key={m} className="mr-1">“{m}”</strong>)}</p>
-              )}
-            </div>
-            <div className="rounded-[22px] bg-[#ffe9e4] p-5">
-              <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">
-                {fb.corrections.length ? "Da sistemare" : "Correzioni"}
-              </p>
-              {fb.corrections.length ? (
-                <ul className="space-y-3 text-[14.5px]">
-                  {fb.corrections.map((c) => (
-                    <li key={c.said}>
-                      <p><span className="text-ink/50 line-through">{c.said}</span> → <strong>{c.better}</strong></p>
-                      <p className="text-[13px] text-ink-2">{c.why}</p>
-                    </li>
-                  ))}
+          {!canRecognise || heardNothing ? (
+            <p className="mb-5 rounded-[22px] bg-paper-2 px-5 py-4 text-[14.5px] text-ink-2">
+              {canRecognise
+                ? "Non sono riuscito a capire le parole: prova a parlare più vicino al microfono, in un posto silenzioso. Intanto riascoltati."
+                : "Questo browser non trascrive la voce (succede con Firefox). Riascoltati e confrontati con la risposta qui sotto: per l'analisi automatica usa Chrome, Edge o Safari."}
+            </p>
+          ) : check && (
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="rounded-[22px] bg-lime-soft p-5">
+                <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Come è andata</p>
+                <ul className="space-y-2 text-[15px] leading-snug">
+                  <li>{check.length}</li>
+                  {check.pace && <li>{check.pace}</li>}
+                  <li>
+                    {check.usedPhrases.length
+                      ? <>Frasi della settimana che hai usato: {check.usedPhrases.map((m) => <strong key={m} className="mr-1">“{m}”</strong>)}</>
+                      : "Non abbiamo sentito le frasi della settimana."}
+                    {check.suggestPhrases.length > 0 && <> La prossima volta prova anche {check.suggestPhrases.map((m, i) => <strong key={m}>{i ? " o " : ""}“{m}”</strong>)}.</>}
+                  </li>
                 </ul>
-              ) : <p className="text-[14.5px]">Niente di importante da correggere. Bravo/a.</p>}
+              </div>
+              <div className="rounded-[22px] bg-[#ffe9e4] p-5">
+                <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Errori tipici</p>
+                {check.mistakes.length ? (
+                  <ul className="space-y-3 text-[14.5px]">
+                    {check.mistakes.map((c) => (
+                      <li key={c.said}>
+                        <p><span className="text-ink/50 line-through">{c.said}</span> → <strong>{c.better}</strong></p>
+                        <p className="text-[13px] text-ink-2">{c.why}</p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="text-[14.5px]">Non abbiamo trovato gli errori tipici di questa settimana. Il resto lo guardiamo insieme giovedì.</p>}
+              </div>
             </div>
-          </div>
-          <p className="mt-5 rounded-[22px] bg-ink px-5 py-4 text-[15px] text-paper"><span className="font-bold text-lime">Giovedì prova così: </span>{fb.tryNext}</p>
-          <details className="mt-4 text-[14px]">
-            <summary className="cursor-pointer font-semibold text-ink-2">Cosa abbiamo sentito</summary>
-            <p className="mt-2 font-serif text-[16px] leading-relaxed text-ink-2">{fb.transcript}</p>
-          </details>
-          <button onClick={reset} className="mt-4 text-[13.5px] font-semibold underline underline-offset-4">Rispondi a un&apos;altra domanda</button>
+          )}
+
+          {!heardNothing && canRecognise && (
+            <details className="mt-5 text-[14px]">
+              <summary className="cursor-pointer font-semibold text-ink-2">Cosa ha capito il browser</summary>
+              <p className="mt-2 font-serif text-[16px] leading-relaxed text-ink-2">{result.transcript}</p>
+              <p className="mt-1 text-[12.5px] text-muted">Se una parola è stata capita male, forse vale la pena lavorare sulla sua pronuncia.</p>
+            </details>
+          )}
+
+          {model && (
+            <div className="mt-5 rounded-[22px] bg-ink p-5 text-paper md:p-6">
+              <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-lime">Come avrebbe risposto un madrelingua</p>
+              <p className="font-serif text-[17px] leading-relaxed"><Highlighted text={model} phrases={pack.kit.phrases.map((p) => p.en)} /></p>
+              <p className="mt-3 text-[13px] text-paper/70">Leggila ad alta voce, poi riprova con parole tue.</p>
+            </div>
+          )}
         </div>
       )}
     </div>

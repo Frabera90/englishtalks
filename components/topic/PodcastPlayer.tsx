@@ -89,7 +89,9 @@ function PreviewPlayer({ podcast }: { podcast: Podcast }) {
   const [current, setCurrent] = useState(-1);
   const [rate, setRate] = useState(1);
   const token = useRef(0);
-  const supported = speechSupported();
+  // Known only in the browser: decide after hydration so server and client render the same first.
+  const [supported, setSupported] = useState(true);
+  useEffect(() => setSupported(speechSupported()), []);
 
   useEffect(() => () => stopSpeech(), []);
 

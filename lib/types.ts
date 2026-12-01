@@ -225,6 +225,8 @@ export interface WeekPack {
   reading?: { title: string; text: string; glossary: { en: string; it: string }[] };
   /** Optional homework: what to say in a 60-second voice note before the session. */
   voicePrompt?: string;
+  /** One natural answer per session question, at the pack's level, shown after the participant has spoken. */
+  modelAnswers?: string[];
   tutorGuide: { minute: string; title: string; instructions: string }[];
   roleCards: { role: string; brief: string }[];
   recaps: Recap[];

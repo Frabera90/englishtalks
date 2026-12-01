@@ -62,6 +62,7 @@ const PackSchema = z.object({
     glossary: z.array(z.object({ en: z.string(), it: z.string() })).min(3),
   }),
   voicePrompt: z.string(),
+  modelAnswers: z.array(z.string()).length(3).optional(),
 });
 
 export function parsePackId(id: string) {
@@ -155,7 +156,8 @@ Return:
   "tutorGuide": [ 5 steps with "minute" ("00–10", "10–25", "25–45", "45–55", "55–60"), "title" (Italian), "instructions" (Italian, concrete: what to say, the rule of the step, what to watch for). Shape: warm-up with no corrections; pairs with assigned positions; whole group where everyone must use the move at least once; a work scene (hot seat, 90 seconds each, "say it again, shorter"); corrections ],
   "roleCards": [ 2 cards for the work scene: "role" (Italian), "brief" (Italian, 1–2 sentences, a realistic situation that requires the move) ],
   "reading": { "title": "English", "text": "an original short piece we write ourselves on the theme (an opinion column or a short story from working life), ${level === "B1" ? "300–400" : "500–600"} words, paragraphs separated by blank lines, that uses the move at least twice; no real statistics, companies or quotes", "glossary": [ 4–6 { "en", "it" } items from the text ] },
-  "voicePrompt": "in Italian, one line: how to answer one of the 3 questions out loud in 1–2 minutes, using two phrases from the kit"
+  "voicePrompt": "in Italian, one line: how to answer one of the 3 questions out loud in 1–2 minutes, using two phrases from the kit",
+  "modelAnswers": [ exactly 3, one per question in the same order: a natural spoken answer at the pack's level, 70–110 words, first person, that uses 2–3 phrases from the kit word for word; it sounds like a real colleague talking, not an essay ]
 }`;
   const { data } = await callJSON({ system: SYSTEM, prompt, schema: MaterialsOnly, maxTokens: 9000 });
   const pack: WeekPack = { ...existing, ...data, status: "draft", updatedAt: new Date().toISOString(), recaps: existing.recaps ?? [] };
