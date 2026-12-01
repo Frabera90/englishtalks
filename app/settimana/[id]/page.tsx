@@ -54,7 +54,7 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
           Questa settimana alleni una mossa: <strong>{parsed.week.move.toLowerCase()}</strong>. Ascolta l&apos;audio, ripassa le frasi
           e arriva giovedì con qualcosa da dire. Circa 30 minuti in tutto, più gli extra se hai tempo.
         </p>
-        {pack.isSample && <p className="mt-3 text-[13px] text-muted">Settimana di esempio: l&apos;audio qui è un&apos;anteprima con la voce del browser.</p>}
+        {pack.isSample && !pack.episode.audioUrl && <p className="mt-3 text-[13px] text-muted">Settimana di esempio: l&apos;audio qui è un&apos;anteprima con la voce del browser.</p>}
 
         <div className="mt-12 space-y-14">
           {steps.map((s) => (
