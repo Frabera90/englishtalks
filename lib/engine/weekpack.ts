@@ -25,8 +25,8 @@ OUTPUT
 - Reply with ONLY one JSON object inside a \`\`\`json code block, matching the requested shape exactly.`;
 
 const LEVEL: Record<PackLevel, string> = {
-  B1: "CEFR B1: short sentences (average ≤ 12 words), present/past simple, present perfect, common phrasal verbs, no idioms without context. Audio dialogue 850–1,000 words in 40–55 lines (about 7 minutes at a calm pace).",
-  B2: "CEFR B2: natural sentences, some idioms in context, hedging. Audio dialogue 1,150–1,350 words in 40–55 lines (about 8 minutes).",
+  B1: "CEFR B1: short sentences (average ≤ 12 words), present/past simple, present perfect, common phrasal verbs, no idioms without context. Audio dialogue 1,000–1,150 words in 45–60 lines (about 7 minutes at a calm pace).",
+  B2: "CEFR B2: natural sentences, some idioms in context, hedging. Audio dialogue 1,300–1,500 words in 45–60 lines (about 8 minutes).",
 };
 
 const PackSchema = z.object({
