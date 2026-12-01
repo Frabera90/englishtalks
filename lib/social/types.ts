@@ -68,7 +68,7 @@ export type SocialPost = FormatContent & {
   week: string; // ISO week, e.g. 2026-W49
   day: number; // 1 = Monday … 7 = Sunday
   platform: Platform;
-  hook: string; // the cover line, Italian
+  hook: string; // the cover line, Italian; *asterisks* mark the words set in italic
   caption: string; // Instagram caption or LinkedIn post text, Italian
   status: PostStatus;
   isSample?: boolean;

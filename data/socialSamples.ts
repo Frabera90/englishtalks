@@ -11,16 +11,16 @@ export const SOCIAL_SAMPLES: SocialPost[] = [
     day: 1,
     platform: "instagram",
     format: "momento",
-    hook: "Call del lunedì. Non hai finito il lavoro e il capo ti chiede:",
+    hook: "Call del lunedì. Non hai finito il lavoro e *il capo ti chiede:*",
     content: {
       trigger: "Any updates?",
-      situation: "Sei indietro, ma non di molto. Vuoi essere onesto senza sembrare in ritardo o impreparato. In italiano sapresti esattamente cosa dire.",
+      situation: "Sei indietro, ma non di molto. Vuoi essere onesto senza sembrare in ritardo o impreparato. *In italiano sapresti esattamente cosa dire.*",
       answers: [
-        { level: "Sicura", en: "Not yet. I'll send it tomorrow.", note: "Corretta e chiara, ma secca: sembra che ti stiano interrogando e tu ti stia difendendo." },
-        { level: "Naturale", en: "Almost there. I'm finishing the last part and I'll share it by tomorrow.", note: "Dai un'idea di avanzamento e una scadenza. Suona come qualcuno che ha la situazione sotto controllo." },
-        { level: "Da madrelingua", en: "Good progress. The main part's done, I'm just tightening the numbers. You'll have it first thing tomorrow.", note: "“Tightening” e “first thing tomorrow” trasformano il ritardo in una scelta di qualità." },
+        { level: "Sicura", en: "Not yet. I'll send it *tomorrow.*", note: "Corretta e chiara, ma secca: sembra che ti stiano interrogando e tu ti stia difendendo." },
+        { level: "Naturale", en: "*Almost there.* I'm finishing the last part, you'll have it by tomorrow.", note: "Dai un'idea di avanzamento e una scadenza. Suona come qualcuno che ha la situazione sotto controllo." },
+        { level: "Da madrelingua", en: "Good progress. I'm just *tightening the numbers.* You'll have it *first thing tomorrow.*", note: "“Tightening” e “first thing tomorrow” trasformano il ritardo in una scelta di qualità." },
       ],
-      formula: "A che punto sei, cosa manca, quando arriva. Tre pezzi, nessuna scusa: funziona per ogni aggiornamento.",
+      formula: "A che punto sei, cosa manca, *quando arriva.* Nessuna scusa.",
     },
     caption:
       "«Any updates?» è la domanda più frequente nelle call di lavoro in inglese. E anche quella che ci blocca di più quando non abbiamo finito.\n\nIl trucco è non rispondere alla domanda «hai finito?», ma a «a che punto sei?». Tre pezzi: avanzamento, cosa manca, quando arriva.\n\nSalvalo per la prossima call. E tu, di solito, come rispondi?\n\n#inglesealavoro #businessenglish #inglese #callinglese #lavoroinglese",
@@ -31,15 +31,15 @@ export const SOCIAL_SAMPLES: SocialPost[] = [
     day: 2,
     platform: "instagram",
     format: "cosa-intendono",
-    hook: "Frasi da ufficio inglese che non vogliono dire quello che sembra",
+    hook: "Frasi da ufficio inglese *che non vogliono dire quello che sembra.*",
     content: {
       items: [
-        { phrase: "Let's take this offline.", means: "Non qui, non davanti a tutti. Ne parliamo dopo, in due." },
-        { phrase: "Just to play devil's advocate…", means: "Sto per smontare la tua idea. Con gentilezza." },
-        { phrase: "I'll circle back on this.", means: "Ci torno su… forse. Se ti serve davvero, chiedi quando." },
-        { phrase: "That's an interesting idea.", means: "Spesso: non mi convince. Ascolta bene cosa dicono subito dopo." },
-        { phrase: "Quick question.", means: "Raramente è veloce. Prenditi cinque minuti." },
-        { phrase: "As per my last email…", means: "Te l'avevo già scritto. Per favore, leggi le email." },
+        { phrase: "Let's take this *offline.*", means: "Non qui, non davanti a tutti. Ne parliamo dopo, in due." },
+        { phrase: "Just to play *devil's advocate…*", means: "Sto per smontare la tua idea. Con gentilezza." },
+        { phrase: "I'll *circle back* on this.", means: "Ci torno su… forse. Se ti serve davvero, chiedi quando." },
+        { phrase: "That's an *interesting idea.*", means: "Spesso: non mi convince. Ascolta bene cosa dicono subito dopo." },
+        { phrase: "*Quick* question.", means: "Raramente è veloce. Prenditi cinque minuti." },
+        { phrase: "As per my *last email…*", means: "Te l'avevo già scritto. Per favore, leggi le email." },
       ],
     },
     caption:
@@ -51,7 +51,7 @@ export const SOCIAL_SAMPLES: SocialPost[] = [
     day: 3,
     platform: "linkedin",
     format: "prima-dopo",
-    hook: "La mail che scriviamo al cliente inglese. E come la scriverebbe lui.",
+    hook: "La mail che scriviamo al cliente inglese. *E come la scriverebbe lui.*",
     content: {
       context: "Devi spostare una call con un cliente che conosci già.",
       before:
