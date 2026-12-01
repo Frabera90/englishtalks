@@ -14,7 +14,7 @@ export function isTtsConfigured() {
 
 export const MEDIA_DIR = path.join(process.cwd(), "data", "media");
 
-async function speak(text: string, voiceId: string): Promise<Buffer> {
+async function speak(text: string, voiceId: string, attempt = 0): Promise<Buffer> {
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: {
@@ -24,6 +24,10 @@ async function speak(text: string, voiceId: string): Promise<Buffer> {
     },
     body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
   });
+  if (res.status === 429 && attempt < 4) {
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    return speak(text, voiceId, attempt + 1);
+  }
   if (!res.ok) throw new EngineError(`ElevenLabs: ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
   return Buffer.from(await res.arrayBuffer());
 }
@@ -35,10 +39,10 @@ async function renderTimed(name: string, lines: { voiceId: string; text: string 
   // Start time of each line in seconds. mp3_44100_128 is constant bitrate: 16,000 bytes per second.
   const timings: number[] = [];
   let bytes = 0;
-  // Long episodes have 40–55 lines: render 3 at a time (within ElevenLabs' concurrency limits), keep the order.
+  // Long episodes have 40–55 lines: render 2 at a time (the lowest ElevenLabs plans allow 2 parallel requests), keep the order.
   const rendered: Buffer[] = new Array(lines.length);
   let next = 0;
-  await Promise.all(Array.from({ length: 3 }, async () => {
+  await Promise.all(Array.from({ length: 2 }, async () => {
     while (next < lines.length) {
       const i = next++;
       rendered[i] = lines[i].text.trim() ? await speak(lines[i].text, lines[i].voiceId) : Buffer.alloc(0);
