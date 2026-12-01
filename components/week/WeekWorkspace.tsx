@@ -29,7 +29,11 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
     }
   }
 
-  const generate = () => call("generate", `/api/weeks/${id}/generate`, { method: "POST", body: "{}" });
+  // Two steps, each its own request: first the audio script, then the materials built on it.
+  const generate = async () => {
+    if (await call("generate", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "episode" }) }))
+      await call("materials", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "materials" }) });
+  };
   const voices = () => call("audio", `/api/weeks/${id}/audio`, { method: "POST", body: "{}" });
   const setStatus = (status: "draft" | "reviewed") => call("status", `/api/weeks/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 
@@ -48,7 +52,7 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
         )}
         <button className="btn btn-primary" disabled={!engineReady || busy !== null} onClick={generate}
           title={engineReady ? undefined : "Serve ANTHROPIC_API_KEY"}>
-          {busy === "generate" ? "Sto scrivendo la settimana…" : pack ? "Rigenera" : "Genera la settimana"}
+          {busy === "generate" ? "1/2 · Scrivo l'audio…" : busy === "materials" ? "2/2 · Scrivo kit ed esercizi…" : pack ? "Rigenera" : "Genera la settimana"}
         </button>
         {pack && pack.status === "draft" && <button className="btn btn-lime" disabled={busy !== null} onClick={() => setStatus("reviewed")}>Segna come rivista</button>}
         {pack && pack.status === "reviewed" && <button className="btn btn-ghost" disabled={busy !== null} onClick={() => setStatus("draft")}>Riporta in bozza</button>}
@@ -57,7 +61,7 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
         )}
       </div>
       {!engineReady && !pack && <p className="mt-3 text-[13px] text-muted">Per generare serve la chiave di Claude (ANTHROPIC_API_KEY) nelle impostazioni.</p>}
-      {busy === "generate" && <p className="mt-3 text-[13px] text-muted">Ci vogliono 2–3 minuti.</p>}
+      {(busy === "generate" || busy === "materials") && <p className="mt-3 text-[13px] text-muted">Ci vogliono circa 4 minuti in tutto. Puoi restare su questa pagina.</p>}
       {error && <p className="mt-3 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">{error}</p>}
 
       {pack && (

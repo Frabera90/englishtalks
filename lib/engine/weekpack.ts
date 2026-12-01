@@ -73,15 +73,14 @@ export function parsePackId(id: string) {
   return { season, week, level: m[3].toUpperCase() as PackLevel };
 }
 
-export async function generateWeekPack(id: string): Promise<WeekPack> {
+export type GeneratePart = "episode" | "materials";
+
+function context(id: string) {
   const parsed = parsePackId(id);
   if (!parsed) throw new Error(`Settimana non valida: ${id}`);
   const { season, week, level } = parsed;
   const prev = season.weeks.filter((w) => w.n < week.n).map((w) => w.move).join(", ") || "none";
-
-  const prompt = `Write the full pack for this week.
-
-SEASON ${season.id.toUpperCase()} · "${season.title}" (${season.it}) — by the end: ${season.promise}
+  const brief = `SEASON ${season.id.toUpperCase()} · "${season.title}" (${season.it}) — by the end: ${season.promise}
 WEEK ${week.n} of 8
 THEME: ${week.topic}
 TERRITORY: ${week.territory}
@@ -89,41 +88,77 @@ MOVE OF THE WEEK: ${week.moveEn} (${week.move})
 AUDIO IDEA: ${week.episode}
 SAMPLE PHRASES FOR THE MOVE: ${week.phrases.join(" | ")}
 MOVES ALREADY PRACTISED THIS SEASON: ${prev}
-LEVEL: ${LEVEL[level]}
+LEVEL: ${LEVEL[level]}`;
+  return { ...parsed, brief };
+}
+
+const EpisodeOnly = PackSchema.pick({ episode: true });
+const MaterialsOnly = PackSchema.omit({ episode: true });
+
+/**
+ * Writes the week in two steps, each well inside the 5-minute limit of a request:
+ * "episode" (the long audio script) and then "materials" (kit, exercises, questions, tutor guide, reading),
+ * which are written knowing the script. Without a part, does both.
+ */
+export async function generateWeekPack(id: string, part?: GeneratePart): Promise<WeekPack> {
+  if (!part) {
+    await generateWeekPack(id, "episode");
+    return generateWeekPack(id, "materials");
+  }
+  const { season, week, level, brief } = context(id);
+  const existing = await getWeekPack(id);
+
+  if (part === "episode") {
+    const prompt = `Write the week's audio script.
+
+${brief}
 
 Return:
 {
-  "episode": { "title": "English", "summary": "one line in Italian", "hostName": "first name", "guestName": "first name", "lines": [{ "speaker": "host"|"guest", "text": "…" }] },
-  // THE AUDIO is the heart of the week's homework, so it is long (see LEVEL for words and lines) and built in three moments, like a real story:
-  //   1. the situation: how the conversation starts, who they are, what is at stake;
-  //   2. the real conversation: they push each other, change topic a little, tell a short anecdote each, use the move many times (8–12) in different forms;
-  //   3. a later moment (lunch, the next day, a call): the situation moves on and they come back to the theme with a final twist.
-  //   Mark the change of moment inside the lines naturally (e.g. "So… about what you said yesterday"), never with narration. Lines vary in length (2 to 40 words); real people interrupt, agree, joke.
+  "episode": { "title": "English", "summary": "one line in Italian", "hostName": "first name", "guestName": "first name", "lines": [{ "speaker": "host"|"guest", "text": "…" }] }
+}
+THE AUDIO is the heart of the week's homework, so it is long (see LEVEL for words and lines) and built in three moments, like a real story:
+  1. the situation: how the conversation starts, who they are, what is at stake;
+  2. the real conversation: they push each other, change topic a little, tell a short anecdote each, use the move many times (8–12) in different forms;
+  3. a later moment (lunch, the next day, a call): the situation moves on and they come back to the theme with a final twist.
+Mark the change of moment inside the lines naturally (e.g. "So… about what you said yesterday"), never with narration. Lines vary in length (2 to 40 words); real people interrupt, agree, joke.`;
+    const { data } = await callJSON({ system: SYSTEM, prompt, schema: EpisodeOnly, maxTokens: 8000 });
+    const pack: WeekPack = existing
+      ? { ...existing, status: "draft", updatedAt: new Date().toISOString(), episode: data.episode }
+      : {
+          id, season: season.id, week: week.n, level, status: "draft", updatedAt: new Date().toISOString(),
+          episode: data.episode,
+          kit: { phrases: [], words: [], mistakes: [] }, exercises: [], questions: [], tutorGuide: [], roleCards: [], recaps: [],
+        };
+    await saveWeekPack(pack);
+    return pack;
+  }
+
+  if (!existing?.episode?.lines?.length) throw new Error("Prima serve il copione dell'audio.");
+  const script = existing.episode.lines.map((l) => `${l.speaker === "host" ? existing.episode.hostName : existing.episode.guestName}: ${l.text}`).join("\n");
+  const prompt = `Write the rest of this week's pack. The audio script is already written: build on it.
+
+${brief}
+
+THE AUDIO SCRIPT ("${existing.episode.title}", ${existing.episode.hostName} and ${existing.episode.guestName}):
+${script}
+
+Return:
+{
   "kit": {
-    "phrases": [{ "en": "phrase for the move", "it": "traduzione naturale", "use": "quando usarla, in italiano, una riga" }],   // 8–10, include the sample phrases
-    "words": [{ "en": "theme word or chunk", "it": "traduzione" }],   // 5
+    "phrases": [{ "en": "phrase for the move", "it": "traduzione naturale", "use": "quando usarla, in italiano, una riga" }],   // 8–10, include the sample phrases and the ones used in the audio
+    "words": [{ "en": "theme word or chunk", "it": "traduzione" }],   // 5, preferably heard in the audio
     "mistakes": [{ "wrong": "typical Italian mistake for this move or theme", "right": "correct version", "why": "spiegazione in italiano, una riga" }]   // 3–4
   },
-  "exercises": [ 4 items: "multiple_choice" (3 options) or "true_false" (options ["True","False"]); "answer" = index of the right option; "explanation" in Italian; at least one checks the audio, at least two practise the move ],
+  "exercises": [ 4 items: "multiple_choice" (3 options) or "true_false" (options ["True","False"]); "answer" = index of the right option; "explanation" in Italian; at least one checks understanding of the audio above, at least two practise the move ],
   "questions": [ exactly 3 open questions for the session, in English, about the theme, that invite disagreement or stories ],
   "tutorGuide": [ 5 steps with "minute" ("00–10", "10–25", "25–45", "45–55", "55–60"), "title" (Italian), "instructions" (Italian, concrete: what to say, the rule of the step, what to watch for). Shape: warm-up with no corrections; pairs with assigned positions; whole group where everyone must use the move at least once; a work scene (hot seat, 90 seconds each, "say it again, shorter"); corrections ],
   "roleCards": [ 2 cards for the work scene: "role" (Italian), "brief" (Italian, 1–2 sentences, a realistic situation that requires the move) ],
   "reading": { "title": "English", "text": "an original short piece we write ourselves on the theme (an opinion column or a short story from working life), ${level === "B1" ? "300–400" : "500–600"} words, paragraphs separated by blank lines, that uses the move at least twice; no real statistics, companies or quotes", "glossary": [ 4–6 { "en", "it" } items from the text ] },
-  "voicePrompt": "in Italian, one line: what to say in a 60-second voice note before the session, using two phrases from the kit"
+  "voicePrompt": "in Italian, one line: how to answer one of the 3 questions out loud in 1–2 minutes, using two phrases from the kit"
 }`;
-
-  const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema, maxTokens: 16000 });
-  const existing = await getWeekPack(id);
-  const pack: WeekPack = {
-    id,
-    season: season.id,
-    week: week.n,
-    level,
-    status: "draft",
-    updatedAt: new Date().toISOString(),
-    ...data,
-    recaps: existing?.recaps ?? [],
-  };
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema: MaterialsOnly, maxTokens: 9000 });
+  const pack: WeekPack = { ...existing, ...data, status: "draft", updatedAt: new Date().toISOString(), recaps: existing.recaps ?? [] };
   // Answers must point at a real option.
   pack.exercises = pack.exercises.filter((e) => e.answer < e.options.length);
   await saveWeekPack(pack);
