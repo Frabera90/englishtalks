@@ -14,7 +14,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const next = { ...post } as SocialPost;
     if (typeof body.hook === "string") next.hook = body.hook;
     if (typeof body.caption === "string") next.caption = body.caption;
-    if (body.content && typeof body.content === "object") (next as { content: unknown }).content = body.content;
+    if (body.content && typeof body.content === "object") {
+      (next as { content: unknown }).content = body.content;
+      delete next.voice; // the recorded voice no longer matches the text
+    }
     if (body.status === "draft" || body.status === "approved" || body.status === "published") next.status = body.status;
     next.updatedAt = new Date().toISOString();
     next.qc = qcPost(next);

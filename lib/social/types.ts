@@ -54,6 +54,27 @@ export type TrentaSecondiContent = {
   steal: string[]; // 3 phrases to keep
 };
 
+/** Reel: a native voice says 4–5 lines; after each one, a pause to repeat it out loud. */
+export type RipetiContent = {
+  moment: string; // it: when you need these lines, e.g. "aprire una call"
+  lines: { en: string; it: string }[]; // 4–5, short, *accent* allowed
+};
+/** Reel: a work word Italians mispronounce. */
+export type PronunciaContent = {
+  word: string;
+  syllables: string[]; // e.g. ["COMF", "ta", "ble"]
+  stress: number; // index of the stressed syllable
+  italian: string; // how Italians tend to say it, e.g. "com-for-TÀ-ble"
+  sentence: string; // a work sentence with the word, *accent* on it
+  tip: string; // it
+};
+
+/** The recorded voice of a reel: one audio file per spoken segment, with the time of each word. */
+export type ReelVoice = {
+  segments: { url: string; duration: number; words: { w: string; start: number; end: number }[] }[];
+  createdAt: string;
+};
+
 export type FormatContent =
   | { format: "momento"; content: MomentoContent }
   | { format: "cosa-intendono"; content: IntendonoContent }
@@ -62,7 +83,9 @@ export type FormatContent =
   | { format: "termometro"; content: TermometroContent }
   | { format: "rispondi-tu"; content: RispondiTuContent }
   | { format: "parola-trappola"; content: TrappolaContent }
-  | { format: "trenta-secondi"; content: TrentaSecondiContent };
+  | { format: "trenta-secondi"; content: TrentaSecondiContent }
+  | { format: "ripeti-con-me"; content: RipetiContent }
+  | { format: "pronuncia-trappola"; content: PronunciaContent };
 
 export type FormatId = FormatContent["format"];
 
@@ -75,6 +98,8 @@ export type SocialPost = FormatContent & {
   caption: string; // Instagram caption or LinkedIn post text, Italian
   status: PostStatus;
   isSample?: boolean;
+  /** Reels only: the recorded voice. */
+  voice?: ReelVoice;
   /** Automatic checks after generation (slop formulas, emoji, length). */
   qc?: string[];
   updatedAt: string;

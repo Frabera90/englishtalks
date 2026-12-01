@@ -57,6 +57,18 @@ export function SocialBoard({ week, initial, engineReady }: { week: string; init
     setRunning(false);
   }
 
+  async function voice(id: string) {
+    mark(id, true);
+    setErrors((e) => { const n = { ...e }; delete n[id]; return n; });
+    try {
+      const post = await api<SocialPost>(`/api/social/posts/${id}/voice`, { method: "POST", body: "{}" });
+      setPosts((p) => ({ ...p, [id]: post }));
+    } catch (e) {
+      setErrors((x) => ({ ...x, [id]: e instanceof Error ? e.message : String(e) }));
+    }
+    mark(id, false);
+  }
+
   async function patch(id: string, body: object) {
     const post = await api<SocialPost>(`/api/social/posts/${id}`, { method: "PATCH", body: JSON.stringify(body) });
     setPosts((p) => ({ ...p, [id]: post }));
@@ -120,7 +132,7 @@ export function SocialBoard({ week, initial, engineReady }: { week: string; init
                   );
                 return (
                   <SocialCard key={slot.id} post={post} busy={busy.has(slot.id)} error={errors[slot.id]}
-                    onRegenerate={() => generate(slot)} onPatch={(b) => patch(post.id, b)} onDelete={() => remove(post.id)} disabled={running} />
+                    onRegenerate={() => generate(slot)} onPatch={(b) => patch(post.id, b)} onDelete={() => remove(post.id)} disabled={running} onVoice={() => voice(post.id)} />
                 );
               })}
             </div>
@@ -131,12 +143,12 @@ export function SocialBoard({ week, initial, engineReady }: { week: string; init
   );
 }
 
-function SocialCard(props: { post: SocialPost; busy: boolean; error?: string; disabled: boolean; onRegenerate: () => void; onPatch: (b: object) => Promise<void>; onDelete: () => void }) {
+function SocialCard(props: { post: SocialPost; busy: boolean; error?: string; disabled: boolean; onRegenerate: () => void; onPatch: (b: object) => Promise<void>; onDelete: () => void; onVoice: () => void }) {
   const { post, busy } = props;
   const [editing, setEditing] = useState(false);
   return (
     <div className={`rounded-[26px] ${post.status === "approved" ? "ring-2 ring-lime" : post.status === "published" ? "ring-2 ring-ink" : ""}`}>
-      <PostPreview post={post} />
+      <PostPreview post={post} onVoice={props.onVoice} voiceBusy={busy} />
       <div className="mt-2 flex flex-wrap items-center gap-2 px-1">
         <span className={`rounded-full px-3 py-1 text-[12px] font-extrabold ${post.status === "draft" ? "bg-lilac" : post.status === "approved" ? "bg-lime" : "bg-ink text-paper"}`}>
           {post.status === "draft" ? "Bozza" : post.status === "approved" ? "Approvato" : "Pubblicato"}

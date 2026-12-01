@@ -53,17 +53,54 @@ async function renderTimed(name: string, lines: { voiceId: string; text: string 
     if (part.length) parts.push(part);
     bytes += part.length;
   }
-  const file = `${name}-${Date.now()}.mp3`;
   // MP3 frames are self-contained, so same-format segments can be concatenated.
-  const audio = Buffer.concat(parts);
+  return { url: await storeAudio(name, Buffer.concat(parts)), timings };
+}
+
+/** Saves an MP3 in Supabase storage (or locally) and returns its public URL. */
+export async function storeAudio(name: string, audio: Buffer) {
+  const file = `${name}-${Date.now()}.mp3`;
   if (isSupabaseConfigured()) {
     const { error } = await supabase().storage.from("media").upload(file, audio, { contentType: "audio/mpeg" });
     if (error) throw new EngineError(`Upload audio: ${error.message}`);
-    return { url: supabase().storage.from("media").getPublicUrl(file).data.publicUrl, timings };
+    return supabase().storage.from("media").getPublicUrl(file).data.publicUrl;
   }
   await fs.mkdir(MEDIA_DIR, { recursive: true });
   await fs.writeFile(path.join(MEDIA_DIR, file), audio);
-  return { url: `/api/media/${file}`, timings };
+  return `/api/media/${file}`;
+}
+
+/** One line spoken by the host voice, with the start and end time of every word (for karaoke captions). */
+export async function speakTimed(text: string, attempt = 0): Promise<{ audio: Buffer; duration: number; words: { w: string; start: number; end: number }[] }> {
+  if (!isTtsConfigured()) throw new EngineError("Voci non configurate: aggiungi ELEVENLABS_API_KEY e gli ID delle due voci.");
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_HOST}/with-timestamps?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!, "content-type": "application/json" },
+    body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
+  });
+  if (res.status === 429 && attempt < 4) {
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    return speakTimed(text, attempt + 1);
+  }
+  if (!res.ok) throw new EngineError(`ElevenLabs: ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
+  const data = (await res.json()) as {
+    audio_base64: string;
+    alignment?: { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] };
+  };
+  const audio = Buffer.from(data.audio_base64, "base64");
+  const words: { w: string; start: number; end: number }[] = [];
+  const a = data.alignment;
+  if (a) {
+    let cur: { w: string; start: number; end: number } | null = null;
+    a.characters.forEach((ch, i) => {
+      if (/\s/.test(ch)) { if (cur) words.push(cur); cur = null; return; }
+      if (!cur) cur = { w: "", start: a.character_start_times_seconds[i], end: 0 };
+      cur.w += ch;
+      cur.end = a.character_end_times_seconds[i];
+    });
+    if (cur) words.push(cur);
+  }
+  return { audio, duration: audio.length / 16000, words };
 }
 
 async function render(name: string, lines: { voiceId: string; text: string }[]) {

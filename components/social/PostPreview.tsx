@@ -2,7 +2,8 @@
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { SocialPost } from "@/lib/social/types";
-import { formatById } from "@/lib/social/formats";
+import { formatById, isReel } from "@/lib/social/formats";
+import { ReelPlayer } from "./ReelPlayer";
 import { H, W, slidesFor } from "./Slides";
 
 // One post in the Studio: the slides scaled down, the caption, and the downloads
@@ -24,7 +25,34 @@ function download(href: string, name: string) {
   a.click();
 }
 
-export function PostPreview({ post }: { post: SocialPost }) {
+export function PostPreview({ post, onVoice, voiceBusy }: { post: SocialPost; onVoice?: () => void; voiceBusy?: boolean }) {
+  if (isReel(post.format)) return <ReelCard post={post} onVoice={onVoice} voiceBusy={voiceBusy} />;
+  return <CarouselCard post={post} />;
+}
+
+function ReelCard({ post, onVoice, voiceBusy }: { post: SocialPost; onVoice?: () => void; voiceBusy?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const f = formatById(post.format);
+  return (
+    <article className="rounded-[22px] border border-line bg-card p-5 md:p-6">
+      <header className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-ink px-3 py-1 text-[12px] font-extrabold text-paper">Instagram · reel</span>
+        <span className="rounded-full bg-paper-2 px-3 py-1 text-[12px] font-extrabold">{f.name}</span>
+        {post.isSample && <span className="text-[12px] text-muted">· esempio scritto a mano</span>}
+      </header>
+      <ReelPlayer post={post} onVoice={onVoice} voiceBusy={voiceBusy} />
+      <details className="mt-3">
+        <summary className="cursor-pointer text-[14px] font-semibold">Didascalia</summary>
+        <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-ink-2">{post.caption}</p>
+      </details>
+      <button className="btn btn-ghost mt-3" onClick={async () => { await navigator.clipboard.writeText(post.caption); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>
+        {copied ? "Copiato" : "Copia la didascalia"}
+      </button>
+    </article>
+  );
+}
+
+function CarouselCard({ post }: { post: SocialPost }) {
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

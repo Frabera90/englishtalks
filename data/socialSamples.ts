@@ -169,4 +169,41 @@ export const SOCIAL_SAMPLES: SocialPost[] = [
     caption:
       "«So, what do you do?» È la domanda più semplice. Ed è quella in cui ci blocchiamo di più.\n\nIl problema è che rispondiamo con la qualifica («I'm a supply chain specialist») e la conversazione muore lì.\n\nUn copione che funziona: chi sei, cosa fai in parole semplici, su cosa stai lavorando ora, una domanda per l'altro. Trenta secondi.\n\nCome ti presenti tu?",
   },
+  {
+    ...base,
+    id: "esempio-ripeti-con-me",
+    day: 2,
+    platform: "instagram",
+    format: "ripeti-con-me",
+    hook: "Ripeti con me: come *aprire una call*",
+    content: {
+      moment: "aprire una call",
+      lines: [
+        { en: "Hi everyone, thanks for *joining*.", it: "Ciao a tutti, grazie di essere qui." },
+        { en: "Can you all *hear me* okay?", it: "Mi sentite tutti bene?" },
+        { en: "Let's give it *one more minute*.", it: "Aspettiamo ancora un minuto." },
+        { en: "Okay, let's *get started*.", it: "Bene, iniziamo." },
+      ],
+    },
+    caption:
+      "Il primo minuto di una call in inglese è quello in cui ci si blocca di più. Eppure sono sempre le stesse quattro frasi.\n\nAscoltale, ripetile ad alta voce nella pausa, poi rifallo domani mattina prima della call.\n\nQuale altra situazione vuoi nel prossimo reel?\n\n#inglesealavoro #businessenglish #callinglese #speakingenglish",
+  },
+  {
+    ...base,
+    id: "esempio-pronuncia-trappola",
+    day: 4,
+    platform: "instagram",
+    format: "pronuncia-trappola",
+    hook: "Come si dice *comfortable*?",
+    content: {
+      word: "comfortable",
+      syllables: ["COMF", "ta", "ble"],
+      stress: 0,
+      italian: "com-for-TÉI-bol",
+      sentence: "I'm not *comfortable* with this deadline.",
+      tip: "Sono tre sillabe, non quattro: la “or” quasi sparisce. Pensa a “COMF-ta-ble”, con tutto il peso all'inizio.",
+    },
+    caption:
+      "«Comfortable» è una delle parole che sbagliamo di più, e la usiamo tantissimo al lavoro: I'm not comfortable with…, Are you comfortable with…?\n\nIl trucco: tre sillabe, accento all'inizio.\n\nQuale parola ti mette in difficoltà quando la dici?\n\n#pronunciainglese #inglese #businessenglish #inglesealavoro",
+  },
 ];

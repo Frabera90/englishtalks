@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { callJSON } from "./claude";
-import { formatById } from "@/lib/social/formats";
+import { formatById, isReel } from "@/lib/social/formats";
 import type { FormatId, SocialPost } from "@/lib/social/types";
 import type { Slot } from "@/lib/social/plan";
 import { listSocialPosts, saveSocialPost } from "@/lib/store";
@@ -80,6 +80,14 @@ const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
     schema: z.object({ moment: s(110), script: z.array(s(110)).min(4).max(6), steal: z.array(s(40)).length(3) }),
     shape: `{ "moment": "it, the moment, ≤ 100 chars", "script": [ 4–6 English lines, ~30 seconds spoken in total, each ≤ 90 chars, an *accent* in some ], "steal": [ 3 reusable English chunks from the script, ≤ 34 chars ] }`,
   },
+  "ripeti-con-me": {
+    schema: z.object({ moment: s(60), lines: z.array(z.object({ en: s(70), it: s(90) })).min(4).max(5) }),
+    shape: `{ "moment": "it, the moment in 2–5 words, e.g. aprire una call, chiedere più tempo", "lines": [ 4–5 × { "en": "a short line to say in that moment, 4–10 words, natural and current, *accent* on one key word", "it": "it, natural translation" } in the order you would say them ] }`,
+  },
+  "pronuncia-trappola": {
+    schema: z.object({ word: s(24), syllables: z.array(s(12)).min(1).max(6), stress: z.number().int().min(0).max(5), italian: s(40), sentence: s(90), tip: s(140) }),
+    shape: `{ "word": "an English word used at work that Italians often mispronounce (stress or silent letters): comfortable, schedule, determine, colleague, focus, purpose, develop, chaos, suite, receipt, Wednesday, vegetable, hierarchy, entrepreneur, idea… not one in MEMORY", "syllables": [ the spoken syllables as they sound, simple spelling, e.g. ["COMF","ta","ble"] ], "stress": index of the stressed syllable, "italian": "how Italians tend to say it, with the wrong stress in capitals, e.g. com-for-TÀ-ble", "sentence": "a short work sentence with the word, *accent* on the word, ≤ 70 chars", "tip": "it, ≤ 120 chars, the trick to remember it" }`,
+  },
 };
 
 const BANNED = [/\becco (\d+|come|cosa)\b/i, /\bscopri\b/i, /in un mondo/i, /non è solo/i, /game.?changer/i, /\bsvolta\b/i, /segret/i, /trucco infallibile/i, /livello successivo/i];
@@ -113,7 +121,7 @@ export async function generateSocialPost(slot: Slot): Promise<SocialPost> {
       : `Free post in the territory "${slot.focus.territory}" of professional life (pick a fresh, specific work situation in it).`;
 
   const prompt = `FORMAT: ${f.name} — ${f.mechanic}
-PLATFORM: ${slot.platform === "linkedin" ? "LinkedIn (document carousel + post text)" : "Instagram (carousel + caption)"}
+PLATFORM: ${slot.platform === "linkedin" ? "LinkedIn (document carousel + post text)" : isReel(slot.format) ? "Instagram reel, spoken by a native voice (+ caption)" : "Instagram (carousel + caption)"}
 FOCUS: ${focus}
 
 MEMORY (already published or planned, do not repeat hooks, phrases, words or situations):

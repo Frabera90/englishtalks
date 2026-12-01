@@ -9,6 +9,7 @@ export type FormatInfo = {
   tint: "lime" | "lilac" | "coral";
   mechanic: string; // it, shown in the Studio
   platforms: Platform[];
+  kind?: "carousel" | "reel";
 };
 
 export const FORMATS: FormatInfo[] = [
@@ -28,7 +29,13 @@ export const FORMATS: FormatInfo[] = [
     mechanic: "Un falso amico da ufficio: cosa sembra, cosa vuol dire, cosa usare invece." },
   { id: "trenta-secondi", name: "30 secondi per…", tint: "lilac", platforms: ["instagram", "linkedin"],
     mechanic: "Il copione pronto da dire in un momento preciso, con le frasi da rubare." },
+  { id: "ripeti-con-me", name: "Ripeti con me", tint: "lime", platforms: ["instagram"], kind: "reel",
+    mechanic: "Reel: una voce madrelingua dice 4–5 frasi per un momento di lavoro, le parole si colorano mentre le dice, poi tocca a te ripeterle." },
+  { id: "pronuncia-trappola", name: "Pronuncia trappola", tint: "coral", platforms: ["instagram"], kind: "reel",
+    mechanic: "Reel: una parola da lavoro che pronunciamo male, sillaba per sillaba, poi dentro una frase." },
 ];
+
+export const isReel = (id: FormatId) => FORMATS.find((f) => f.id === id)?.kind === "reel";
 
 export const formatById = (id: FormatId) => FORMATS.find((f) => f.id === id)!;
 

@@ -3,7 +3,7 @@ import type { FormatId, Platform } from "./types";
 import { LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
 
 // The weekly plan: 7 days × (Instagram + LinkedIn) = 14 posts.
-// Rules: a format never appears two days in a row on the same platform, never twice on the same day,
+// Three Instagram slots are reels (Tue, Thu, Sat). Rules for carousels: a format never appears two days in a row on the same platform, never twice on the same day,
 // at most twice a week. Half the posts follow the club's week (theme and move), half range across
 // the six territories of professional life, so the feed doesn't feel like one long lesson.
 
@@ -81,7 +81,11 @@ export function planWeek(week: string, clubWeek = defaultClubWeek(week)): Slot[]
     const today: FormatId[] = [];
     for (const platform of ["instagram", "linkedin"] as Platform[]) {
       for (const f of FORMATS) formatKey.set(f.id, rand());
-      const options = FORMATS.filter((f) => f.platforms.includes(platform))
+      // Instagram reels on Tuesday, Thursday and Saturday; carousels everywhere else.
+      const reelDay = platform === "instagram" && (day === 2 || day === 4 || day === 6);
+      const weekNo = Number(week.split("-W")[1]) || 0;
+      const reel: FormatId | null = !reelDay ? null : day === 2 ? "ripeti-con-me" : day === 4 ? "pronuncia-trappola" : weekNo % 2 ? "ripeti-con-me" : "pronuncia-trappola";
+      const options = reel ? [reel] : FORMATS.filter((f) => f.platforms.includes(platform) && f.kind !== "reel")
         .map((f) => f.id)
         .filter((id) => id !== last[platform] && !today.includes(id) && (used.get(id) ?? 0) < 2);
       // prefer the least used formats, break ties at random
