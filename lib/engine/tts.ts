@@ -14,6 +14,14 @@ export function isTtsConfigured() {
 
 export const MEDIA_DIR = path.join(process.cwd(), "data", "media");
 
+/**
+ * Flash v2.5 costs half the credits of Multilingual v2 (0.5 per character via the API) with very similar
+ * English. Set ELEVENLABS_MODEL=eleven_multilingual_v2 for the richest voice when the plan allows it.
+ */
+export function ttsModel() {
+  return process.env.ELEVENLABS_MODEL?.trim() || "eleven_flash_v2_5";
+}
+
 async function speak(text: string, voiceId: string, attempt = 0): Promise<Buffer> {
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
     method: "POST",
@@ -22,7 +30,7 @@ async function speak(text: string, voiceId: string, attempt = 0): Promise<Buffer
       "content-type": "application/json",
       accept: "audio/mpeg",
     },
-    body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
+    body: JSON.stringify({ text, model_id: ttsModel() }),
   });
   if (res.status === 429 && attempt < 4) {
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
@@ -76,7 +84,7 @@ export async function speakTimed(text: string, attempt = 0): Promise<{ audio: Bu
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_HOST}/with-timestamps?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!, "content-type": "application/json" },
-    body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
+    body: JSON.stringify({ text, model_id: ttsModel() }),
   });
   if (res.status === 429 && attempt < 4) {
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
