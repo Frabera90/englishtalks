@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { WeekPack } from "@/lib/types";
 import { PodcastPlayer } from "@/components/topic/PodcastPlayer";
+import { TalkingScene } from "@/components/week/TalkingScene";
 
 // Blocks shared by the Studio week workspace and the participant's weekly page.
 
@@ -9,7 +10,7 @@ export function EpisodeBlock({ pack }: { pack: WeekPack }) {
   return (
     <div>
       <p className="mb-1 text-[14px] text-ink-2">{pack.episode.summary}</p>
-      <PodcastPlayer podcast={pack.episode} />
+      {pack.episode.audioUrl ? <TalkingScene episode={pack.episode} /> : <PodcastPlayer podcast={pack.episode} />}
     </div>
   );
 }

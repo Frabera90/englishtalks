@@ -16,7 +16,7 @@ METHOD — every week has one theme and one conversation move. Participants list
 
 VOICE
 - Warm, smart, a little witty. Never a textbook, never corporate jargon. Realistic workplace situations an Italian professional would recognise.
-- Dialogues: two named characters with distinct views, natural turn-taking, the move used visibly 4–6 times. No facts, statistics, companies or quotes presented as real.
+- Dialogues: the host is a woman and the guest is a man (they are voiced by a female and a male voice), with international first names that suit their roles. Two named characters with distinct views, natural turn-taking, the move used visibly 4–6 times. No facts, statistics, companies or quotes presented as real.
 - Italian text (translations, notes, instructions for the tutor) in natural Italian, short sentences.
 - Themes come from professional life and everything around it (work, careers, money and cost of living, tech and AI, wellbeing, the wider world). Keep them curious and open; avoid party politics, religion and anything that divides people into camps.
 - Homework is light on purpose: about 30 minutes a week, plus optional extras.

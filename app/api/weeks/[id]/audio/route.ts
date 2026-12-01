@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getWeekPack, updateWeekPack } from "@/lib/store";
-import { renderPodcast } from "@/lib/engine/tts";
+import { renderPodcastTimed } from "@/lib/engine/tts";
 import { errorResponse } from "@/lib/api";
 
 export const maxDuration = 300;
@@ -11,8 +11,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     const { id } = await params;
     const pack = await getWeekPack(id);
     if (!pack) return NextResponse.json({ error: "Settimana non trovata" }, { status: 404 });
-    const url = await renderPodcast(`week-${id}`, pack.episode.lines);
-    return NextResponse.json(await updateWeekPack(id, (p) => { p.episode.audioUrl = url; }));
+    const { url, timings } = await renderPodcastTimed(`week-${id}`, pack.episode.lines);
+    return NextResponse.json(await updateWeekPack(id, (p) => { p.episode.audioUrl = url; p.episode.timings = timings; }));
   } catch (err) {
     return errorResponse(err);
   }

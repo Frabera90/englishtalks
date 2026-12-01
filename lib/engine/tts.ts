@@ -29,27 +29,49 @@ async function speak(text: string, voiceId: string): Promise<Buffer> {
 }
 
 /** Renders a list of speaker lines to one MP3 file and returns its public URL. */
-async function render(name: string, lines: { voiceId: string; text: string }[]) {
+async function renderTimed(name: string, lines: { voiceId: string; text: string }[]) {
   if (!isTtsConfigured()) throw new EngineError("Voci non configurate: aggiungi ELEVENLABS_API_KEY e gli ID delle due voci.");
   const parts: Buffer[] = [];
-  for (const line of lines) if (line.text.trim()) parts.push(await speak(line.text, line.voiceId));
+  // Start time of each line in seconds. mp3_44100_128 is constant bitrate: 16,000 bytes per second.
+  const timings: number[] = [];
+  let bytes = 0;
+  for (const line of lines) {
+    timings.push(Math.round((bytes / 16000) * 100) / 100);
+    if (!line.text.trim()) continue;
+    const part = await speak(line.text, line.voiceId);
+    parts.push(part);
+    bytes += part.length;
+  }
   const file = `${name}-${Date.now()}.mp3`;
   // MP3 frames are self-contained, so same-format segments can be concatenated.
   const audio = Buffer.concat(parts);
   if (isSupabaseConfigured()) {
     const { error } = await supabase().storage.from("media").upload(file, audio, { contentType: "audio/mpeg" });
     if (error) throw new EngineError(`Upload audio: ${error.message}`);
-    return supabase().storage.from("media").getPublicUrl(file).data.publicUrl;
+    return { url: supabase().storage.from("media").getPublicUrl(file).data.publicUrl, timings };
   }
   await fs.mkdir(MEDIA_DIR, { recursive: true });
   await fs.writeFile(path.join(MEDIA_DIR, file), audio);
-  return `/api/media/${file}`;
+  return { url: `/api/media/${file}`, timings };
+}
+
+async function render(name: string, lines: { voiceId: string; text: string }[]) {
+  return (await renderTimed(name, lines)).url;
+}
+
+function podcastVoices(lines: PodcastLine[]) {
+  const host = process.env.ELEVENLABS_VOICE_HOST!;
+  const guest = process.env.ELEVENLABS_VOICE_GUEST!;
+  return lines.map((l) => ({ voiceId: l.speaker === "host" ? host : guest, text: l.text }));
 }
 
 export function renderPodcast(name: string, lines: PodcastLine[]) {
-  const host = process.env.ELEVENLABS_VOICE_HOST!;
-  const guest = process.env.ELEVENLABS_VOICE_GUEST!;
-  return render(name, lines.map((l) => ({ voiceId: l.speaker === "host" ? host : guest, text: l.text })));
+  return render(name, podcastVoices(lines));
+}
+
+/** Same as renderPodcast, plus the start time of every line (for the animated player). */
+export function renderPodcastTimed(name: string, lines: PodcastLine[]) {
+  return renderTimed(name, podcastVoices(lines));
 }
 
 export function renderReelVoice(name: string, beats: ReelBeat[]) {

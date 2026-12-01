@@ -211,6 +211,8 @@ export interface WeekPack {
     guestName: string;
     lines: PodcastLine[];
     audioUrl?: string;
+    /** Start time in seconds of each line in audioUrl, recorded when the voices are generated. */
+    timings?: number[];
   };
   kit: {
     phrases: { en: string; it: string; use: string }[]; // the move

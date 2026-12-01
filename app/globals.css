@@ -167,7 +167,35 @@
 .animate-rise {
   animation: rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* Talking scene (the week's audio) */
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(-0.6deg); }
+}
+.animate-bob { animation: bob 5.5s ease-in-out infinite; }
+.animate-bob-late { animation: bob 6.2s ease-in-out -2.4s infinite; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1.03); }
+  50% { transform: scale(1.08); }
+}
+.animate-breathe { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+.animate-ping-soft { animation: ping-soft 1.6s ease-out infinite; }
+@keyframes eq {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.animate-eq { height: 4px; animation: eq 0.7s ease-in-out infinite; }
+@keyframes bubble {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.animate-bubble { animation: bubble 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-rise { animation: none; }
+  .animate-rise, .animate-bob, .animate-bob-late, .animate-breathe, .animate-ping-soft, .animate-eq, .animate-bubble { animation: none; }
 }

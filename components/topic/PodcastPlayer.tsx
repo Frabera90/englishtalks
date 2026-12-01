@@ -11,7 +11,7 @@ export function PodcastPlayer({ podcast }: { podcast: Podcast }) {
   return podcast.audioUrl ? <AudioPlayer podcast={podcast} /> : <PreviewPlayer podcast={podcast} />;
 }
 
-function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: number; onPick?: (i: number) => void }) {
+export function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: number; onPick?: (i: number) => void }) {
   return (
     <ol className="mt-6 max-h-[420px] space-y-3 overflow-y-auto pr-2">
       {podcast.lines.map((l, i) => (
@@ -29,7 +29,7 @@ function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: n
   );
 }
 
-function Controls(props: { playing: boolean; onToggle: () => void; progress: number; label: string; rate: number; onRate: (r: number) => void; badge?: string }) {
+export function Controls(props: { playing: boolean; onToggle: () => void; progress: number; label: string; rate: number; onRate: (r: number) => void; badge?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <button onClick={props.onToggle} aria-label={props.playing ? "Pausa" : "Riproduci"}
