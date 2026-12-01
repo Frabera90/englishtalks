@@ -142,6 +142,24 @@ export const localStore: Store = {
       pack.updatedAt = new Date().toISOString();
       return pack;
     }),
+  listSocialPosts: async (week, limit = 200) => {
+    const all = [...((await read()).socialPosts ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return (week ? all.filter((p) => p.week === week) : all).slice(0, limit);
+  },
+  getSocialPost: async (id) => ((await read()).socialPosts ?? []).find((p) => p.id === id),
+  saveSocialPost: async (post) => {
+    await mutate((db) => {
+      const list = (db.socialPosts ||= []);
+      const i = list.findIndex((p) => p.id === post.id);
+      if (i >= 0) list[i] = post;
+      else list.push(post);
+    });
+  },
+  deleteSocialPost: async (id) => {
+    await mutate((db) => {
+      db.socialPosts = (db.socialPosts ?? []).filter((p) => p.id !== id);
+    });
+  },
 };
 
 /** Older db.json files predate the programme: start them with the sample week. */

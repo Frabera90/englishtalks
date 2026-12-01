@@ -68,4 +68,105 @@ export const SOCIAL_SAMPLES: SocialPost[] = [
     caption:
       "Scriviamo in inglese come scriviamo in italiano: premesse, formule, «la presente per comunicare».\n\nIl risultato è grammaticalmente quasi giusto, ma suona freddo e lontano. E chi legge deve anche pensare a una soluzione al posto nostro.\n\nQuattro cose cambiano tutto:\n→ vai subito al punto\n→ usa le espressioni che usano loro (make a call, non partecipate to a meeting)\n→ proponi tu le alternative\n→ con chi conosci, il tono è cordiale\n\nNelle slide la versione prima e dopo, con le modifiche spiegate.\n\nQual è la formula italiana che ti porti dietro anche in inglese?",
   },
+  {
+    ...base,
+    id: "esempio-come-suoni",
+    day: 4,
+    platform: "instagram",
+    format: "come-suoni",
+    hook: "Lo dici per essere gentile. *Loro sentono un'altra cosa.*",
+    content: {
+      wrong: "I'm agree with you.",
+      right: "I agree with you.",
+      heard: "Una frase che suona come un errore da principiante. *Il messaggio arriva, la tua autorevolezza no.*",
+      why: "Agree è già un verbo: non vuole am. Con “I totally agree” o “Fair point” suoni anche più naturale.",
+      more: [
+        { wrong: "It depends from the budget.", right: "It depends on the budget." },
+        { wrong: "Can you explain me the plan?", right: "Can you explain the plan to me?" },
+        { wrong: "We discussed about the price.", right: "We discussed the price." },
+      ],
+    },
+    caption:
+      "Gli errori che facciamo tutti non cambiano il significato. Cambiano come ci percepiscono.\n\n«I'm agree» è il più comune: lo capiscono, ma suona da principiante. E in una riunione è un peccato.\n\nQuale di questi ti scappa ancora?\n\n#inglesealavoro #businessenglish #erroringlese #inglese",
+  },
+  {
+    ...base,
+    id: "esempio-termometro",
+    day: 5,
+    platform: "linkedin",
+    format: "termometro",
+    hook: "Non sei d'accordo. *Sei modi per dirlo.*",
+    content: {
+      move: "Non essere d'accordo",
+      phrases: [
+        { en: "Nah, I don't buy it.", it: "Mah, non mi convince. Solo con chi conosci bene." },
+        { en: "I'm not *so sure* about that.", it: "Non ne sono così sicuro. Leggero e amichevole." },
+        { en: "I see your point, *but*…", it: "Capisco, però… Riconosci l'altro, poi dici la tua." },
+        { en: "I'm not sure I *agree*.", it: "Non sono sicuro di essere d'accordo. Va bene ovunque." },
+        { en: "I'd see it *slightly differently*.", it: "La vedrei in modo un po' diverso. Morbido, da riunione." },
+        { en: "With respect, I'd *question* that.", it: "Con rispetto, avrei dei dubbi. Formale, da usare con cura." },
+      ],
+    },
+    caption:
+      "Dire «no» in inglese, sul lavoro, è una questione di temperatura.\n\nNoi italiani tendiamo a due estremi: troppo diretti («I don't agree») o così cauti che nessuno capisce che non siamo d'accordo.\n\nNel carosello: sei frasi, dalla chiacchiera tra colleghi alla riunione con il cliente.\n\nQuale usi di più? E quale ti manca?",
+  },
+  {
+    ...base,
+    id: "esempio-rispondi-tu",
+    day: 6,
+    platform: "instagram",
+    format: "rispondi-tu",
+    hook: "Il cliente ti fa una domanda e *non sai la risposta.*",
+    content: {
+      situation: "Sei in call con un cliente inglese. Ti chiede un dato che non hai sotto mano. *Non vuoi inventare, non vuoi sembrare impreparato.*",
+      question: "Cosa dici?",
+      options: [
+        "I don't know.",
+        "Good question. Let me check and get back to you today.",
+        "Sorry, I am not able to answer to this question now.",
+      ],
+      answer: 1,
+      why: "Riconosci la domanda, prendi tempo e dai una scadenza. Suoni affidabile anche senza la risposta.",
+    },
+    caption:
+      "A, B o C? Scrivilo nei commenti prima di guardare l'ultima slide.\n\nNon sapere una risposta in inglese non è il problema. Il problema è come lo dici.\n\n#inglesealavoro #businessenglish #inglese #lavoro",
+  },
+  {
+    ...base,
+    id: "esempio-parola-trappola",
+    day: 7,
+    platform: "instagram",
+    format: "parola-trappola",
+    hook: "La scriviamo in ogni email. *Quasi sempre nel modo sbagliato.*",
+    content: {
+      word: "Eventually",
+      looksLike: "eventualmente",
+      means: "*alla fine,* prima o poi",
+      wrongExample: "Eventually, call me tomorrow.",
+      rightExample: "We *eventually* signed the contract.",
+      instead: "if needed",
+    },
+    caption:
+      "«Eventually» non vuol dire «eventualmente». Vuol dire «alla fine».\n\nQuindi «Eventually, call me» suona come «Alla fine, chiamami». Strano, no?\n\nPer «eventualmente» usa «if needed», «if necessary» o «possibly».\n\nSalvala: la prossima email ti ringrazia.\n\n#falsiamici #inglese #businessenglish #inglesealavoro",
+  },
+  {
+    ...base,
+    id: "esempio-trenta-secondi",
+    day: 1,
+    platform: "linkedin",
+    format: "trenta-secondi",
+    hook: "30 secondi per *presentarti a un evento.*",
+    content: {
+      moment: "Un evento di networking, qualcuno ti chiede: “So, what do you do?”",
+      script: [
+        "Hi, I'm Giulia. *Nice to meet you.*",
+        "I work in logistics. Basically, I make sure things arrive *where they should, when they should.*",
+        "Right now I'm working on a project to cut our delivery times in Europe.",
+        "What about you? *What brings you here tonight?*",
+      ],
+      steal: ["Basically, I make sure…", "Right now I'm working on…", "What brings you here?"],
+    },
+    caption:
+      "«So, what do you do?» È la domanda più semplice. Ed è quella in cui ci blocchiamo di più.\n\nIl problema è che rispondiamo con la qualifica («I'm a supply chain specialist») e la conversazione muore lì.\n\nUn copione che funziona: chi sei, cosa fai in parole semplici, su cosa stai lavorando ora, una domanda per l'altro. Trenta secondi.\n\nCome ti presenti tu?",
+  },
 ];

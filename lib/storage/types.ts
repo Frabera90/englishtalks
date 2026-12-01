@@ -1,4 +1,5 @@
 import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
+import type { SocialPost } from "@/lib/social/types";
 
 /** Everything the app needs from persistence. Two adapters: local JSON file and Supabase. */
 export interface Store {
@@ -17,4 +18,9 @@ export interface Store {
   getWeekPack(id: string): Promise<WeekPack | undefined>;
   saveWeekPack(pack: WeekPack): Promise<void>;
   updateWeekPack(id: string, patch: (p: WeekPack) => void): Promise<WeekPack>;
+  /** Posts of one ISO week, or the most recent ones when week is omitted (used as the engine's memory). */
+  listSocialPosts(week?: string, limit?: number): Promise<SocialPost[]>;
+  getSocialPost(id: string): Promise<SocialPost | undefined>;
+  saveSocialPost(post: SocialPost): Promise<void>;
+  deleteSocialPost(id: string): Promise<void>;
 }

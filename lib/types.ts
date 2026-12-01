@@ -175,6 +175,7 @@ export interface Database {
   calendar: CalendarItem[];
   leads?: Lead[];
   weekPacks?: WeekPack[];
+  socialPosts?: import("@/lib/social/types").SocialPost[];
 }
 
 // ── The programme (seasons → weeks). Curriculum lives in data/curriculum.ts;

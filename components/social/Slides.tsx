@@ -127,6 +127,10 @@ function Comma({ color, size, style, flip }: { color: "green" | "lime" | "coral"
 }
 const commaFor = (t: Bg): "green" | "lime" | "coral" | "lilac" => (t.dark ? "lime" : t.bg === LIME ? "green" : t.bg === CORAL ? "green" : t.bg === LILAC ? "green" : "coral");
 
+function BigLetter({ t }: { t: Bg }) {
+  return <span aria-hidden style={{ position: "absolute", right: -30, bottom: -120, fontFamily: SERIF, fontStyle: "italic", fontWeight: 800, fontSize: 640, lineHeight: 1, color: t.bg === LILAC ? PAPER : LILAC, fontVariationSettings: '"SOFT" 100, "opsz" 144', zIndex: 0 }}>?</span>;
+}
+
 /* ---------- frame: same header and margins everywhere ---------- */
 
 function Frame({ t, corner, children, band }: { t: Bg; corner: ReactNode; children: ReactNode; band?: ReactNode }) {
@@ -316,11 +320,238 @@ export function slidesFor(post: SocialPost): ReactNode[] {
     ];
   }
 
-  // Formats not designed yet: one slide so the Studio still shows something.
+  /* Come suoni: what you say, what they hear, what to say instead. */
+  if (post.format === "come-suoni") {
+    const c = post.content;
+    const total = 6;
+    return [
+      <Frame key="cover" t={CORAL_BG} corner={tag(f.name, INK)}>
+        <Comma color="green" size={420} style={{ right: -130, bottom: -150 }} />
+        <p style={{ ...headline(fit(post.hook, [[50, 146], [90, 120]], 100), INK), marginTop: 90, maxWidth: 860, position: "relative" }}><Em value={post.hook} mark="swash" markColor={PAPER} /></p>
+        <p style={{ ...text(32, INK, { fontWeight: 700 }), marginTop: "auto" }}>Cosa dici, cosa sentono, cosa dire <span>→</span></p>
+      </Frame>,
+      <Frame key="say" t={PAPER_BG} corner={num(2, total, INK)}>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 36 }}>
+          {tag("Tu dici", INK)}
+          <p style={headline(fit(c.wrong, [[16, 176], [30, 146]], 120), INK, { textDecoration: "underline wavy", textDecorationColor: CORAL, textDecorationThickness: 8, textUnderlineOffset: 26 })}>“{smart(c.wrong.replace(/\*/g, ""))}”</p>
+        </div>
+      </Frame>,
+      <Frame key="hear" t={INK_BG} corner={num(3, total, PAPER)}>
+        <Comma color="lime" size={300} style={{ right: -60, top: 40 }} />
+        <div style={{ marginTop: 200, display: "flex", flexDirection: "column", gap: 36, maxWidth: 820, position: "relative" }}>
+          {tag("Loro sentono", LIME)}
+          <p style={headline(fit(c.heard, [[60, 104], [110, 86]], 72), PAPER, { fontWeight: 700, lineHeight: 1.02 })}><Em value={c.heard} color={LIME} /></p>
+        </div>
+      </Frame>,
+      <Frame key="right" t={LIME_BG} corner={num(4, total, INK)}>
+        <div style={{ marginTop: 170, display: "flex", flexDirection: "column", gap: 36, maxWidth: 920 }}>
+          {tag("Si dice", INK)}
+          <p style={headline(fit(c.right, [[16, 176], [30, 146]], 120), INK)}><Em value={`*${smart(c.right.replace(/\*/g, ""))}*`} mark="swash" markColor={INK} /></p>
+        </div>
+        <p style={{ ...text(fit(c.why, [[110, 44]], 40), INK, { fontWeight: 600 }), marginTop: "auto", maxWidth: 760 }}><Em value={c.why} /></p>
+      </Frame>,
+      <Frame key="family" t={LILAC_BG} corner={num(5, total, INK)}>
+        <div style={{ marginTop: 110 }}>{tag("Stessa famiglia", INK)}</div>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column" }}>
+          {c.more.map((m, i) => (
+            <div key={m.wrong} style={{ padding: "34px 0", borderTop: i ? `3px solid ${INK}` : "none", display: "flex", flexDirection: "column", gap: 12 }}>
+              <p style={text(34, INK, { textDecoration: "line-through", textDecorationColor: CORAL, textDecorationThickness: 4, opacity: 0.75 })}>{smart(m.wrong)}</p>
+              <p style={headline(fit(m.right, [[24, 84], [40, 70]], 60), INK)}>{smart(m.right)}</p>
+            </div>
+          ))}
+        </div>
+      </Frame>,
+      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+    ];
+  }
+
+  /* Il termometro: six ways to make the same move, from relaxed to formal. */
+  if (post.format === "termometro") {
+    const c = post.content;
+    const ps = c.phrases.slice(0, 6);
+    const pairs = [ps.slice(0, 2), ps.slice(2, 4), ps.slice(4, 6)];
+    const total = 3 + pairs.length;
+    const pairBg = [PAPER_BG, LILAC_BG, INK_BG];
+    const where = ["Tra colleghi", "Sul lavoro", "Con il capo o un cliente"];
+    return [
+      <Frame key="cover" t={LIME_BG} corner={tag(f.name, INK)}>
+        <p style={{ ...headline(fit(post.hook, [[50, 146], [90, 120]], 100), INK), marginTop: 90, maxWidth: 760, position: "relative" }}><Em value={post.hook} mark="swash" markColor={INK} /></p>
+        {/* the thermometer: a hand-drawn scale on the right edge */}
+        <svg width="150" height="760" viewBox="0 0 150 760" aria-hidden style={{ position: "absolute", right: -10, bottom: 0 }}>
+          <path d="M70 20 C 74 220, 66 480, 72 660" stroke={INK} strokeWidth="12" strokeLinecap="round" fill="none" />
+          {[0, 1, 2, 3, 4, 5].map((k) => <path key={k} d={`M${44 + (k % 2) * 6} ${80 + k * 105} L ${98 - (k % 2) * 4} ${76 + k * 105}`} stroke={INK} strokeWidth="9" strokeLinecap="round" />)}
+          <circle cx="72" cy="700" r="52" fill={CORAL} />
+        </svg>
+        <p style={{ ...text(32, INK, { fontWeight: 700 }), marginTop: "auto" }}>{smart(c.move)} · da informale a formale <span>→</span></p>
+      </Frame>,
+      <Frame key="scale" t={INK_BG} corner={num(2, total, PAPER)}>
+        <div style={{ marginTop: 60, display: "flex", justifyContent: "space-between" }}>
+          {tag("Formale", LIME)}
+        </div>
+        <div style={{ marginTop: 24, marginBottom: 24, flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", borderLeft: `6px solid ${LIME}`, paddingLeft: 36 }}>
+          {[...ps].reverse().map((p) => (
+            <p key={p.en} style={headline(fit(p.en, [[24, 62], [40, 52]], 44), PAPER, { fontWeight: 700 })}>{smart(p.en.replace(/\*/g, ""))}</p>
+          ))}
+        </div>
+        {tag("Informale", LIME)}
+      </Frame>,
+      ...pairs.map((pair, i) => {
+        const t = pairBg[i];
+        return (
+          <Frame key={i} t={t} corner={num(3 + i, total, t.fg)}>
+            <div style={{ marginTop: 100 }}>{tag(`${where[i]} · ${i * 2 + 1}–${i * 2 + 2} di 6`, t.dark ? LIME : INK)}</div>
+            <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 70 }}>
+              {pair.map((p, k) => (
+                <div key={p.en} style={{ display: "flex", flexDirection: "column", gap: 16, alignSelf: k ? "flex-end" : "flex-start", maxWidth: 860, textAlign: k ? "right" : "left" }}>
+                  <p style={headline(fit(p.en, [[22, 116], [40, 96]], 80), t.fg)}><Em value={p.en} color={t.dark ? LIME : undefined} /></p>
+                  <p style={text(36, t.fg, { opacity: 0.85 })}>{smart(p.it)}</p>
+                </div>
+              ))}
+            </div>
+          </Frame>
+        );
+      }),
+      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+    ];
+  }
+
+  /* Rispondi tu: a situation, three options, the answer at the end. */
+  if (post.format === "rispondi-tu") {
+    const c = post.content;
+    const total = 5;
+    const letters = ["A", "B", "C"];
+    return [
+      <Frame key="cover" t={LILAC_BG} corner={tag(f.name, INK)}>
+        <BigLetter t={LILAC_BG} />
+        <p style={{ ...headline(fit(post.hook, [[50, 146], [90, 120]], 100), INK), marginTop: 90, maxWidth: 820, position: "relative" }}><Em value={post.hook} mark="sparks" markColor={CORAL} /></p>
+        <p style={{ ...text(32, INK, { fontWeight: 700 }), marginTop: "auto", position: "relative" }}>A, B o C? La risposta è nell&apos;ultima slide <span>→</span></p>
+      </Frame>,
+      <Frame key="situation" t={PAPER_BG} corner={num(2, total, INK)}>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 40, maxWidth: 880 }}>
+          {tag("La situazione", INK)}
+          <p style={headline(fit(c.situation, [[110, 80], [170, 68]], 58), INK, { fontWeight: 700, lineHeight: 1.05 })}><Em value={c.situation} /></p>
+          <p style={text(44, INK, { fontWeight: 700 })}>{smart(c.question)}</p>
+        </div>
+      </Frame>,
+      <Frame key="options" t={INK_BG} corner={num(3, total, PAPER)}>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 56 }}>
+          {c.options.slice(0, 3).map((o, i) => (
+            <div key={i} style={{ display: "flex", gap: 34, alignItems: "baseline" }}>
+              <span style={headline(120, LIME, { fontStyle: "italic", width: 96, flexShrink: 0 })}>{letters[i]}</span>
+              <p style={headline(fit(o, [[30, 70], [60, 58]], 50), PAPER, { fontWeight: 700, lineHeight: 1.06 })}>“{smart(o)}”</p>
+            </div>
+          ))}
+        </div>
+        <p style={text(36, PAPER, { fontWeight: 700 })}>Scrivi nei commenti la tua lettera.</p>
+      </Frame>,
+      <Frame key="answer" t={LIME_BG} corner={num(4, total, INK)}>
+        <div style={{ marginTop: 100, display: "flex", alignItems: "flex-end", gap: 40 }}>
+          <p style={headline(330, INK, { fontStyle: "italic", lineHeight: 0.8 })}>
+            <span style={{ position: "relative", display: "inline-block" }}>{letters[c.answer] ?? "A"}<MarkSvg mark="circle" color={CORAL} /></span>
+          </p>
+          <p style={{ ...text(40, INK, { fontWeight: 800 }), marginBottom: 30 }}>è la risposta<br />più naturale.</p>
+        </div>
+        <p style={{ ...headline(fit(c.options[c.answer] ?? "", [[30, 80], [60, 66]], 56), INK, { fontWeight: 700 }), marginTop: 110, maxWidth: 900 }}>“{smart(c.options[c.answer] ?? "")}”</p>
+        <p style={{ ...text(fit(c.why, [[120, 42]], 38), INK, { fontWeight: 600 }), marginTop: "auto", maxWidth: 780 }}><Em value={c.why} /></p>
+      </Frame>,
+      <Closing key="cta" post={post} page={total} total={total} head="Avevi indovinato? *Parliamone.*" />,
+    ];
+  }
+
+  /* Parola trappola: a false friend, unmasked. */
+  if (post.format === "parola-trappola") {
+    const c = post.content;
+    const total = 6;
+    return [
+      <Frame key="cover" t={INK_BG} corner={tag(f.name, LIME)}>
+        <p style={{ ...headline(fit(post.hook, [[60, 66]], 56), PAPER, { fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.015em" }), marginTop: 80, maxWidth: 760 }}><Em value={post.hook} /></p>
+        <p style={{ ...headline(fit(c.word, [[8, 280], [12, 220]], 170), LIME, { fontStyle: "italic", fontWeight: 760 }), marginTop: "auto", marginBottom: 50 }}>
+          <span style={{ position: "relative", display: "inline-block" }}>{smart(c.word)}<MarkSvg mark="sparks" color={PAPER} /></span>
+        </p>
+        <p style={text(32, PAPER, { fontWeight: 700 })}>Sembra facile. Non lo è <span style={{ color: LIME }}>→</span></p>
+      </Frame>,
+      <Frame key="looks" t={PAPER_BG} corner={num(2, total, INK)}>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 36 }}>
+          {tag(`Sembra che “${smart(c.word)}” voglia dire`, INK)}
+          <p style={{ ...headline(fit(c.looksLike, [[20, 150], [40, 118]], 96), INK), position: "relative", alignSelf: "flex-start" }}>
+            {smart(c.looksLike)}
+            <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden style={{ position: "absolute", left: "-3%", width: "106%", top: "36%", height: "0.4em", overflow: "visible" }}>
+              <path d="M6 44 C 120 30, 260 18, 394 10" fill="none" stroke={CORAL} strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 14 }} />
+            </svg>
+          </p>
+        </div>
+      </Frame>,
+      <Frame key="means" t={LILAC_BG} corner={num(3, total, INK)}>
+        <Comma color="green" size={280} style={{ right: -70, bottom: -110 }} />
+        <div style={{ marginTop: 180, display: "flex", flexDirection: "column", gap: 36, maxWidth: 860, position: "relative" }}>
+          {tag("Invece vuol dire", INK)}
+          <p style={headline(fit(c.means, [[20, 150], [40, 118]], 96), INK)}><Em value={c.means} mark="swash" markColor={INK} /></p>
+        </div>
+      </Frame>,
+      <Frame key="examples" t={PAPER_BG} corner={num(4, total, INK)}>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 70 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {tag("Come lo usiamo noi", INK)}
+            <p style={text(46, INK, { fontWeight: 600, textDecoration: "line-through", textDecorationColor: CORAL, textDecorationThickness: 5 })}>{smart(c.wrongExample)}</p>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {tag("Come lo usano loro", INK)}
+            <p style={headline(fit(c.rightExample, [[40, 92], [70, 76]], 64), INK)}><Em value={c.rightExample} mark="swash" markColor={LIME} /></p>
+          </div>
+        </div>
+      </Frame>,
+      <Frame key="instead" t={LIME_BG} corner={num(5, total, INK)}>
+        <div style={{ marginTop: 160, display: "flex", flexDirection: "column", gap: 30 }}>
+          {tag(`Se intendi “${smart(c.looksLike)}”, usa`, INK)}
+          <p style={headline(fit(c.instead, [[10, 250], [18, 190]], 140), INK, { fontStyle: "italic", fontWeight: 760 })}>
+            <span style={{ position: "relative", display: "inline-block" }}>{smart(c.instead)}<MarkSvg mark="circle" color={INK} /></span>
+          </p>
+        </div>
+      </Frame>,
+      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+    ];
+  }
+
+  /* 30 secondi per…: the script to say, then the phrases to keep. */
+  if (post.format === "trenta-secondi") {
+    const c = post.content;
+    const lines = c.script.slice(0, 6);
+    const chunks = [lines.slice(0, Math.ceil(lines.length / 2)), lines.slice(Math.ceil(lines.length / 2))].filter((x) => x.length);
+    const total = 2 + chunks.length + 1;
+    return [
+      <Frame key="cover" t={LILAC_BG} corner={tag(f.name, INK)}>
+        <span aria-hidden style={{ position: "absolute", right: -40, bottom: -90, fontFamily: SERIF, fontWeight: 900, fontSize: 520, lineHeight: 1, color: PAPER, fontVariationSettings: '"SOFT" 100, "opsz" 144', zIndex: 0 }}>30″</span>
+        <p style={{ ...headline(fit(post.hook, [[50, 146], [90, 120]], 100), INK), marginTop: 90, maxWidth: 860, position: "relative" }}><Em value={post.hook} mark="swash" markColor={INK} /></p>
+        <p style={{ ...text(32, INK, { fontWeight: 700 }), marginTop: "auto", position: "relative" }}>Il copione, pronto da dire <span>→</span></p>
+      </Frame>,
+      ...chunks.map((chunk, i) => (
+        <Frame key={i} t={INK_BG} corner={num(2 + i, total, PAPER)}>
+          <div style={{ marginTop: 100 }}>{tag(i === 0 ? smart(c.moment) : "E poi", LIME)}</div>
+          <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 64 }}>
+            {chunk.map((l, k) => (
+              <p key={k} style={headline(fit(l, [[40, 92], [70, 78], [100, 66]], 58), PAPER, { fontWeight: 680, lineHeight: 1.06, letterSpacing: "-0.02em" })}><Em value={l} color={LIME} /></p>
+            ))}
+          </div>
+        </Frame>
+      )),
+      <Frame key="steal" t={LIME_BG} corner={num(total - 1, total, INK)}>
+        <div style={{ marginTop: 110 }}>{tag("Le frasi da rubare", INK)}</div>
+        <div style={{ marginTop: "auto", marginBottom: "auto", display: "flex", flexDirection: "column", gap: 56 }}>
+          {c.steal.slice(0, 3).map((p, i) => (
+            <p key={p} style={headline(fit(p, [[24, 92], [44, 76]], 64), INK)}><Em value={i === 0 ? `*${p.replace(/\*/g, "")}*` : p} mark={i === 0 ? "swash" : undefined} markColor={INK} /></p>
+          ))}
+        </div>
+      </Frame>,
+      <Closing key="cta" post={post} page={total} total={total} head="Provalo nella *prossima conversazione.*" />,
+    ];
+  }
+
+  // Unknown format (older data): one slide so the Studio still shows something.
+  const fallback = post as SocialPost;
   return [
     <Frame key="todo" t={PAPER_BG} corner={tag(f.name, INK)}>
-      <p style={{ ...headline(110, INK), marginTop: 120 }}><Em value={post.hook} /></p>
-      <p style={{ ...text(36, INK, { opacity: 0.7 }), marginTop: 30 }}>Grafica di questa rubrica in arrivo.</p>
+      <p style={{ ...headline(110, INK), marginTop: 120 }}><Em value={fallback.hook} /></p>
+      <p style={{ ...text(36, INK, { opacity: 0.7 }), marginTop: 30 }}>Rubrica sconosciuta.</p>
     </Frame>,
   ];
 }

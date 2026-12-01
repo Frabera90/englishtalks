@@ -21,3 +21,7 @@ export const listWeekPacks = () => store.listWeekPacks();
 export const getWeekPack = (id: string) => store.getWeekPack(id);
 export const saveWeekPack = (p: Parameters<typeof store.saveWeekPack>[0]) => store.saveWeekPack(p);
 export const updateWeekPack = (id: string, patch: Parameters<typeof store.updateWeekPack>[1]) => store.updateWeekPack(id, patch);
+export const listSocialPosts = (week?: string, limit?: number) => store.listSocialPosts(week, limit);
+export const getSocialPost = (id: string) => store.getSocialPost(id);
+export const saveSocialPost = (p: Parameters<typeof store.saveSocialPost>[0]) => store.saveSocialPost(p);
+export const deleteSocialPost = (id: string) => store.deleteSocialPost(id);

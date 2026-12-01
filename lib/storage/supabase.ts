@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
+import type { SocialPost } from "@/lib/social/types";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
@@ -196,5 +197,20 @@ export const supabaseStore: Store = {
   async listLeads() {
     const rows = check(await supabase().from("leads").select("doc").order("created_at", { ascending: false }));
     return (rows as { doc: Lead }[]).map((r) => r.doc);
+  },
+  async listSocialPosts(week, limit = 200) {
+    let q = supabase().from("social_posts").select("doc").order("updated_at", { ascending: false }).limit(limit);
+    if (week) q = q.eq("week", week);
+    return (check(await q) as { doc: SocialPost }[]).map((r) => r.doc);
+  },
+  async getSocialPost(id) {
+    const row = check(await supabase().from("social_posts").select("doc").eq("id", id).maybeSingle());
+    return (row as { doc: SocialPost } | null)?.doc;
+  },
+  async saveSocialPost(post) {
+    check(await supabase().from("social_posts").upsert({ id: post.id, week: post.week, updated_at: post.updatedAt, doc: post }));
+  },
+  async deleteSocialPost(id) {
+    check(await supabase().from("social_posts").delete().eq("id", id));
   },
 };
