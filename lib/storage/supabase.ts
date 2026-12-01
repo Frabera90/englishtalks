@@ -9,13 +9,30 @@ import { seed } from "@/data/seed";
 // Topics are stored as a JSON document plus a few indexed columns; calendar items as rows.
 // Uses the service role key: call it only from the server (route handlers, server components).
 
+const cleanEnv = (v: string | undefined) => (v ?? "").trim().replace(/^["']|["']$/g, "").trim();
+
+/**
+ * Accepts the project URL in the forms people actually paste: with or without https://,
+ * with a trailing /rest/v1, or the dashboard link (supabase.com/dashboard/project/<ref>).
+ */
+export function supabaseUrl() {
+  let v = cleanEnv(process.env.SUPABASE_URL);
+  const dash = /supabase\.com\/dashboard\/project\/([a-z0-9]+)/i.exec(v);
+  if (dash) return `https://${dash[1]}.supabase.co`;
+  v = v.replace(/^NEXT_PUBLIC_SUPABASE_URL=/, "");
+  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+  v = v.replace(/\/(rest|auth)\/v1.*$/i, "").replace(/\/+$/, "");
+  if (/^https:\/\/[a-z0-9]+$/i.test(v)) v = `${v}.supabase.co`; // just the project ref
+  return v;
+}
+
 export function isSupabaseConfigured() {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return Boolean(process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
 }
 
 let client: SupabaseClient | null = null;
 export function supabase() {
-  client ??= createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  client ??= createClient(supabaseUrl(), cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY), {
     auth: { persistSession: false },
   });
   return client;
