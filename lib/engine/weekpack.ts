@@ -125,7 +125,7 @@ THE AUDIO is the heart of the week's homework, so it is long (see LEVEL for word
 Mark the change of moment inside the lines naturally (e.g. "So… about what you said yesterday"), never with narration. Lines vary in length (2 to 40 words); real people interrupt, agree, joke.`;
     const { data } = await callJSON({ system: SYSTEM, prompt, schema: EpisodeOnly, maxTokens: 8000 });
     const pack: WeekPack = existing
-      ? { ...existing, status: "draft", updatedAt: new Date().toISOString(), episode: data.episode }
+      ? { ...existing, isSample: false, status: "draft", updatedAt: new Date().toISOString(), episode: { ...data.episode, audioUrl: undefined, timings: undefined } }
       : {
           id, season: season.id, week: week.n, level, status: "draft", updatedAt: new Date().toISOString(),
           episode: data.episode,
@@ -160,7 +160,7 @@ Return:
   "modelAnswers": [ exactly 3, one per question in the same order: a natural spoken answer at the pack's level, 70–110 words, first person, that uses 2–3 phrases from the kit word for word; it sounds like a real colleague talking, not an essay ]
 }`;
   const { data } = await callJSON({ system: SYSTEM, prompt, schema: MaterialsOnly, maxTokens: 9000 });
-  const pack: WeekPack = { ...existing, ...data, status: "draft", updatedAt: new Date().toISOString(), recaps: existing.recaps ?? [] };
+  const pack: WeekPack = { ...existing, ...data, isSample: false, status: "draft", updatedAt: new Date().toISOString(), recaps: existing.recaps ?? [] };
   // Answers must point at a real option.
   pack.exercises = pack.exercises.filter((e) => e.answer < e.options.length);
   await saveWeekPack(pack);
