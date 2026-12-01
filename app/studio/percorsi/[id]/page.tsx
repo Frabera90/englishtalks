@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getWeekPack } from "@/lib/store";
 import { parsePackId } from "@/lib/engine/weekpack";
 import { isClaudeConfigured } from "@/lib/engine/claude";
+import { isTtsConfigured } from "@/lib/engine/tts";
 import { WeekWorkspace } from "@/components/week/WeekWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function WeekPage({ params }: { params: Promise<{ id: strin
       id={id}
       initial={pack ?? null}
       engineReady={isClaudeConfigured()}
+      ttsReady={isTtsConfigured()}
       info={{ season: `Stagione ${seasonIndex} · ${parsed.season.title}`, week: parsed.week.n, move: parsed.week.move, topic: parsed.week.topic, episode: parsed.week.episode, level: parsed.level }}
     />
   );

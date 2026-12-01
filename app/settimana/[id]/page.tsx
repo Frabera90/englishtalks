@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWeekPack } from "@/lib/store";
 import { parsePackId } from "@/lib/engine/weekpack";
-import { SAMPLE_WEEK } from "@/data/weekSample";
+import { SAMPLE_WEEKS } from "@/data/weekSample";
 import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock } from "@/components/week/WeekBlocks";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
   const { id } = await params;
   const parsed = parsePackId(id);
   if (!parsed) notFound();
-  const pack = (await getWeekPack(id).catch(() => undefined)) ?? (id === SAMPLE_WEEK.id ? SAMPLE_WEEK : undefined);
+  const pack = (await getWeekPack(id).catch(() => undefined)) ?? SAMPLE_WEEKS.find((w) => w.id === id);
   if (!pack || (pack.status !== "reviewed" && !pack.isSample)) notFound();
   const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
 
@@ -33,7 +33,14 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
         <Link href="/" aria-label="English Talks">
           <Image src="/brand/logo.png" alt="English Talks" width={824} height={430} className="h-10 w-auto" />
         </Link>
-        <span className="rounded-full bg-lime px-3 py-1 text-[12px] font-extrabold">{parsed.level}</span>
+        <nav aria-label="Livello" className="flex gap-1 rounded-full bg-paper-2 p-1 text-[12px] font-extrabold">
+          {(["B1", "B2"] as const).map((l) => {
+            const target = id.replace(/-b[12]$/, `-${l.toLowerCase()}`);
+            return l === parsed.level
+              ? <span key={l} aria-current="page" className="rounded-full bg-lime px-3 py-1">{l}</span>
+              : <a key={l} href={`/settimana/${target}`} className="rounded-full px-3 py-1 text-muted hover:text-ink">{l}</a>;
+          })}
+        </nav>
       </header>
       <main className="mx-auto max-w-5xl px-5 pb-20 md:px-8">
         <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">

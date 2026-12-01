@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
-import { SAMPLE_WEEK } from "@/data/weekSample";
+import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
 
@@ -65,9 +65,9 @@ let packsSeeded: Promise<void> | null = null;
 /** Table created by 003_week_packs.sql; starts with the hand-written sample week. */
 function ensurePackSeed() {
   packsSeeded ??= (async () => {
-    const { count } = await supabase().from("week_packs").select("id", { count: "exact", head: true });
-    if (count) return;
-    check(await supabase().from("week_packs").insert(packRow(SAMPLE_WEEK)));
+    const rows = check(await supabase().from("week_packs").select("id").in("id", SAMPLE_WEEKS.map((w) => w.id))) as { id: string }[];
+    const missing = SAMPLE_WEEKS.filter((w) => !rows.some((r) => r.id === w.id));
+    if (missing.length) check(await supabase().from("week_packs").insert(missing.map(packRow)));
   })();
   return packsSeeded;
 }

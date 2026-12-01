@@ -2,7 +2,7 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import type { CalendarItem, Database, Lead, Topic, WeekPack } from "@/lib/types";
-import { SAMPLE_WEEK } from "@/data/weekSample";
+import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
 
@@ -146,5 +146,7 @@ export const localStore: Store = {
 
 /** Older db.json files predate the programme: start them with the sample week. */
 function packsOf(db: Database): WeekPack[] {
-  return db.weekPacks ?? [structuredClone(SAMPLE_WEEK)];
+  const list = db.weekPacks ?? [];
+  for (const sample of SAMPLE_WEEKS) if (!list.some((p) => p.id === sample.id)) list.push(structuredClone(sample));
+  return list;
 }

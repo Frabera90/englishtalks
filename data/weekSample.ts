@@ -84,3 +84,85 @@ export const SAMPLE_WEEK: WeekPack = {
   ],
   recaps: [],
 };
+
+// Same week at B1: shorter sentences, simpler phrases, same theme and move.
+export const SAMPLE_WEEK_B1: WeekPack = {
+  id: "s1-w3-b1",
+  season: "s1",
+  week: 3,
+  level: "B1",
+  status: "reviewed",
+  isSample: true,
+  updatedAt: "2026-12-01T12:00:00.000Z",
+  episode: {
+    title: "Is AI making us lazy at work?",
+    summary: "Chiara usa l'AI per tutto, Tom ha qualche dubbio. Non sono d'accordo, ma restano gentili.",
+    hostName: "Chiara",
+    guestName: "Tom",
+    lines: [
+      { speaker: "host", text: "Tom, I have a confession. This morning, AI wrote my email to the team." },
+      { speaker: "guest", text: "Really? Did you read it before you sent it?" },
+      { speaker: "host", text: "Yes, most of it. I think AI is great. It does the boring jobs for me." },
+      { speaker: "guest", text: "I see your point, but I'm not sure. Some people stop thinking." },
+      { speaker: "host", text: "That's true, but people copied old emails before AI too." },
+      { speaker: "guest", text: "Fair enough. But when AI makes a mistake, it sounds very sure. That's a problem." },
+      { speaker: "host", text: "Okay, you're right about that. So do you never use it?" },
+      { speaker: "guest", text: "No, I use it every day. But I write first. Then I ask AI to check my ideas." },
+      { speaker: "host", text: "Oh, nice. So AI is like a coach, not a writer." },
+      { speaker: "guest", text: "Exactly. If AI does everything, I'm fast, but I don't learn." },
+      { speaker: "host", text: "Hmm, I don't completely agree. My boss wants results, not learning." },
+      { speaker: "guest", text: "Maybe. But next year she wants people who can explain their ideas." },
+      { speaker: "host", text: "Okay. Tomorrow I write the first email myself." },
+      { speaker: "guest", text: "Great. And then you can ask the AI." },
+    ],
+  },
+  kit: {
+    phrases: [
+      { en: "I see your point, but…", it: "Capisco cosa intendi, però…", use: "Prima mostri che hai ascoltato, poi dici la tua." },
+      { en: "I'm not sure.", it: "Non sono sicuro.", use: "Il modo più semplice e gentile per non essere d'accordo." },
+      { en: "That's true, but…", it: "È vero, però…", use: "Dai ragione su una parte e aggiungi la tua idea." },
+      { en: "Fair enough.", it: "Va bene, giusto.", use: "Accetti un punto, tra colleghi." },
+      { en: "You're right about that.", it: "Su questo hai ragione.", use: "Ammetti un punto preciso." },
+      { en: "I don't completely agree.", it: "Non sono del tutto d'accordo.", use: "Disaccordo morbido, va bene anche con il capo." },
+      { en: "Maybe, but…", it: "Forse, però…", use: "Per rispondere con calma a un'obiezione." },
+      { en: "What do you think?", it: "Tu cosa ne pensi?", use: "Riporti la parola all'altro: la discussione resta tranquilla." },
+    ],
+    words: [
+      { en: "a boring job", it: "un compito noioso" },
+      { en: "to make a mistake", it: "fare un errore" },
+      { en: "to check", it: "controllare" },
+      { en: "a coach", it: "un allenatore, qualcuno che ti aiuta" },
+      { en: "results", it: "risultati" },
+    ],
+    mistakes: [
+      { wrong: "I'm agree.", right: "I agree.", why: "\"Agree\" è un verbo: niente \"am\"." },
+      { wrong: "I don't agree with you at 100%.", right: "I don't completely agree.", why: "\"Al 100%\" non si traduce parola per parola." },
+      { wrong: "You are wrong.", right: "I see it a bit differently.", why: "Al lavoro \"you are wrong\" suona aggressivo." },
+    ],
+  },
+  exercises: [
+    { type: "multiple_choice", question: "Your colleague says: \"AI can write all our reports.\" What's a polite reply?", options: ["You are wrong.", "I see your point, but I'm not sure.", "I'm agree, but no."], answer: 1, explanation: "Mostri che hai ascoltato, poi esprimi il dubbio." },
+    { type: "multiple_choice", question: "Complete: \"That's ___, but it depends on the client.\"", options: ["true", "agree", "sure of"], answer: 0, explanation: "\"That's true, but…\": dai ragione a una parte e aggiungi la tua idea." },
+    { type: "true_false", question: "In the audio, Tom never uses AI.", options: ["True", "False"], answer: 1, explanation: "La usa ogni giorno, ma scrive lui per primo." },
+    { type: "multiple_choice", question: "Which sentence is correct?", options: ["I'm agree with you.", "I agree with you.", "I am agreeing you."], answer: 1, explanation: "\"Agree\" è un verbo: I agree." },
+  ],
+  questions: [
+    "What's one thing you do with AI at work, and one thing you never do?",
+    "Does AI make you faster? Give an example.",
+    "A colleague's report was written by AI. Do you want to know? Why?",
+  ],
+  tutorGuide: [
+    { minute: "00–10", title: "Riscaldamento", instructions: "Ognuno risponde alla domanda 1 con una o due frasi. Nessuna correzione. Parla lentamente e dai l'esempio per primo." },
+    { minute: "10–25", title: "A coppie", instructions: "A è a favore dell'AI, B ha dubbi. 5 minuti, poi si scambiano. Scrivi in chat le frasi del kit da usare: I see your point, but… / That's true, but… / I'm not sure." },
+    { minute: "25–45", title: "Tutti insieme", instructions: "Domande 2 e 3. Regola: ognuno dice almeno una volta \"I see your point, but…\". Se qualcuno si blocca, offri l'inizio della frase e lascia finire a lui." },
+    { minute: "45–55", title: "Al lavoro", instructions: "Scheda ruoli \"Il report per il cliente\". Hot seat a turno, 60 secondi a testa (al B1 bastano). Dopo ogni turno un commento e \"try again, slower\"." },
+    { minute: "55–60", title: "Correzioni", instructions: "3 errori della sessione scritti in chat con la versione giusta. Ricorda che venerdì arriva il riepilogo." },
+  ],
+  roleCards: [
+    { role: "Il collega entusiasta", brief: "Vuoi far scrivere all'AI il report per il cliente: è più veloce. Insisti sul tempo risparmiato." },
+    { role: "Tu", brief: "Non sei d'accordo: il cliente vuole capire le scelte. Rispondi con gentilezza e proponi di scrivere tu la prima versione." },
+  ],
+  recaps: [],
+};
+
+export const SAMPLE_WEEKS: WeekPack[] = [SAMPLE_WEEK, SAMPLE_WEEK_B1];

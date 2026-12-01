@@ -6,7 +6,7 @@ import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock } from "./WeekBl
 
 interface Info { season: string; week: number; move: string; topic: string; episode: string; level: string }
 
-export function WeekWorkspace({ id, initial, engineReady, info }: { id: string; initial: WeekPack | null; engineReady: boolean; info: Info }) {
+export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id: string; initial: WeekPack | null; engineReady: boolean; ttsReady: boolean; info: Info }) {
   const [pack, setPack] = useState<WeekPack | null>(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +29,7 @@ export function WeekWorkspace({ id, initial, engineReady, info }: { id: string; 
   }
 
   const generate = () => call("generate", `/api/weeks/${id}/generate`, { method: "POST", body: "{}" });
+  const voices = () => call("audio", `/api/weeks/${id}/audio`, { method: "POST", body: "{}" });
   const setStatus = (status: "draft" | "reviewed") => call("status", `/api/weeks/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 
   return (
@@ -62,6 +63,13 @@ export function WeekWorkspace({ id, initial, engineReady, info }: { id: string; 
         <div className="mt-12 space-y-14">
           <Section n="1" title="L'audio della settimana" note="Ascolto prima della sessione. Le voci vere si generano con ElevenLabs; qui c'è l'anteprima con la voce del browser.">
             <EpisodeBlock pack={pack} />
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button className="btn btn-ghost" disabled={!ttsReady || busy !== null} onClick={voices}
+                title={ttsReady ? undefined : "Servono ELEVENLABS_API_KEY e gli ID delle due voci"}>
+                {busy === "audio" ? "Registro le voci… (1–2 minuti)" : pack.episode.audioUrl ? "Rigenera le voci vere" : "Genera le voci vere"}
+              </button>
+              {!ttsReady && <span className="text-[13px] text-muted">Per le voci vere servono la chiave ElevenLabs e gli ID delle due voci nelle impostazioni.</span>}
+            </div>
           </Section>
           <Section n="2" title="Il kit">
             <KitBlock pack={pack} />
