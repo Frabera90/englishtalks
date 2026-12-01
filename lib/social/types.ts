@@ -1,0 +1,76 @@
+// The content machine for Instagram and LinkedIn: every post belongs to a named format ("rubrica")
+// with a fixed mechanic. The engine writes the content; the renderer turns it into slides.
+
+export type Platform = "instagram" | "linkedin";
+export type PostStatus = "draft" | "approved" | "published";
+
+export type MomentoContent = {
+  trigger: string; // the line you hear, in English
+  situation: string; // it: what is going on and what you want
+  answers: { level: "Sicura" | "Naturale" | "Da madrelingua"; en: string; note: string }[]; // exactly 3
+  formula: string; // it: the reusable rule
+};
+export type IntendonoContent = {
+  items: { phrase: string; means: string }[]; // 5–6, means in Italian
+};
+export type PrimaDopoContent = {
+  context: string; // it
+  before: string; // the Italian-English version
+  after: string; // the native version
+  changes: { from: string; to: string; why: string }[]; // 3–4; from appears in before, to appears in after
+};
+export type ComeSuoniContent = {
+  wrong: string;
+  right: string;
+  heard: string; // it: what the listener hears or thinks
+  why: string; // it
+  more: { wrong: string; right: string }[]; // 3 more of the same family
+};
+export type TermometroContent = {
+  move: string; // it: the conversation move (e.g. "Non essere d'accordo")
+  phrases: { en: string; it: string }[]; // 6, from most informal to most formal
+};
+export type RispondiTuContent = {
+  situation: string; // it
+  question: string; // en or it
+  options: string[]; // 3, English
+  answer: number;
+  why: string; // it
+};
+export type TrappolaContent = {
+  word: string;
+  looksLike: string; // it: what Italians think it means
+  means: string; // it: what it really means
+  wrongExample: string;
+  rightExample: string;
+  instead: string; // the word to use for the Italian meaning
+};
+export type TrentaSecondiContent = {
+  moment: string; // it
+  script: string[]; // 4–6 short lines, English, ~30 seconds spoken
+  steal: string[]; // 3 phrases to keep
+};
+
+export type FormatContent =
+  | { format: "momento"; content: MomentoContent }
+  | { format: "cosa-intendono"; content: IntendonoContent }
+  | { format: "prima-dopo"; content: PrimaDopoContent }
+  | { format: "come-suoni"; content: ComeSuoniContent }
+  | { format: "termometro"; content: TermometroContent }
+  | { format: "rispondi-tu"; content: RispondiTuContent }
+  | { format: "parola-trappola"; content: TrappolaContent }
+  | { format: "trenta-secondi"; content: TrentaSecondiContent };
+
+export type FormatId = FormatContent["format"];
+
+export type SocialPost = FormatContent & {
+  id: string;
+  week: string; // ISO week, e.g. 2026-W49
+  day: number; // 1 = Monday … 7 = Sunday
+  platform: Platform;
+  hook: string; // the cover line, Italian
+  caption: string; // Instagram caption or LinkedIn post text, Italian
+  status: PostStatus;
+  isSample?: boolean;
+  updatedAt: string;
+};
