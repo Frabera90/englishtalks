@@ -9,7 +9,7 @@ import { Photo } from "@/components/site/Photo";
 export const metadata = {
   title: "English Talks — Hai buone idee. Impara a dirle in inglese.",
   description:
-    "Hai buone idee: impara a dirle in inglese. Moduli per le situazioni di lavoro (colloqui, riunioni, feedback, presentazioni, networking) e Open Talks su AI, design e cultura. Gruppi online di massimo 5 persone con un tutor, livello B1–B2.",
+    "Ti alleni per i momenti di lavoro che contano (colloqui, riunioni, presentazioni) in un piccolo gruppo online dove puoi sbagliare senza vergognarti. Massimo 5 persone, sempre le stesse, con un tutor. Livello B1–B2.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -186,14 +186,30 @@ const AUDIENCE: { tint: Tint; icon: keyof typeof Icon; title: string; body: stri
   { tint: "coral", icon: "globe", title: "Vuoi parlare di ciò che ti interessa", body: "AI, design, nuovi modi di lavorare, cultura: vuoi dire la tua in inglese su temi che ti appassionano, senza impegno.", href: "#open-talks", cta: "Open Talks" },
 ];
 
+const WHY_GROUP = [
+  { title: "Un pubblico che diventa tuo", body: "Le stesse 5 persone per 4 settimane, tutte del tuo livello. Prima ti incoraggiano, poi ti fanno le domande difficili: come nella situazione vera, ma senza rischi." },
+  { title: "Provi, ascolti, riprovi", body: "Non si chiacchiera e basta. Rispondi, ricevi un commento preciso e ripeti subito, meglio. È così che una risposta diventa tua." },
+  { title: "Errori da italiani, soluzioni su misura", body: "I tutor conoscono gli errori che facciamo noi, da “I work here since…” al tradurre parola per parola, e i modi in cui suoniamo troppo lunghi o troppo formali." },
+];
+
+const SESSION_FLOW = [
+  { t: "00'", title: "Riscaldamento", body: "Ti presenti in 30 secondi. Nessuna pressione: serve solo a sciogliersi." },
+  { t: "10'", title: "A coppie", body: "Uno fa il selezionatore, l'altro risponde a “Tell me about yourself”. Poi vi scambiate." },
+  { t: "25'", title: "Hot seat", body: "A turno davanti al gruppo: 90 secondi, una domanda a sorpresa, un commento del tutor. E si riprova." },
+  { t: "45'", title: "Correzioni", body: "Gli errori emersi oggi, e come li direbbe un madrelingua." },
+  { t: "55'", title: "Registrazione", body: "Registri la tua risposta migliore. La riascolterai all'ultima settimana, per sentire la differenza." },
+];
+
 const JOURNEY = [
   { icon: Icon.briefcase, tile: "bg-lime", title: "Scegli la situazione", body: "Il modulo che ti serve adesso: colloqui, riunioni, feedback, presentazioni o networking." },
   { icon: Icon.people, tile: "bg-lilac", title: "Entri nel tuo gruppo", body: "Massimo 5 persone del tuo livello, sempre le stesse, con lo stesso tutor per tutto il modulo." },
   { icon: Icon.calendar, tile: "bg-lime", title: "Una sessione a settimana", body: "4 incontri online da 60 minuti. Ognuno con materiale prima e recap personale dopo." },
-  { icon: Icon.spark, tile: "bg-lilac", title: "La prova finale", body: "L'ultima sessione è una simulazione reale, con feedback su cosa fai bene e cosa allenare." },
+  { icon: Icon.spark, tile: "bg-lilac", title: "La prova finale", body: "Simulazione vera e feedback personale. E senti la differenza tra la tua prima e la tua ultima registrazione." },
 ];
 
 const FAQ = [
+  { q: "Ho paura di fare brutta figura davanti agli altri.", a: "È normalissimo, ed è proprio il punto. Il gruppo è piccolo, sempre lo stesso, e tutti hanno il tuo livello: nessuno è lì per giudicarti, tutti sono lì per lo stesso motivo. Si parte da esercizi semplici e si alza l'asticella un passo alla volta." },
+  { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici. Qui ti alleni per una situazione precisa, con persone vere che fanno da pubblico, e ripeti finché la risposta non è tua." },
   { q: "Devo fare tutti i moduli?", a: "No. Ogni modulo funziona da solo: scegli quello che ti serve adesso. Se poi vuoi continuare, i moduli in sequenza formano il percorso completo English for Work." },
   { q: "C'è un ordine da seguire?", a: "No. Ti consigliamo di partire dalla situazione che ti preoccupa di più o che hai più vicina, ad esempio un colloquio." },
   { q: "Come vengono formati i gruppi?", a: "Per livello e per disponibilità oraria. Massimo 5 persone, che restano le stesse per tutte le 4 sessioni del modulo." },
@@ -215,17 +231,17 @@ export default function Landing() {
               Good ideas deserve good <Underlined><em>conversations.</em></Underlined>
             </h1>
             <p className="mt-7 max-w-lg text-[19px] font-semibold leading-snug md:text-[21px]">
-              Hai buone idee. Qui impari a dirle in inglese.
+              Hai buone idee. In inglese non devono perdersi.
             </p>
             <p className="mt-2 max-w-lg text-[16px] leading-snug text-ink-2 md:text-[17px]">
-              Nelle situazioni di lavoro che contano e nelle conversazioni che ti interessano, in piccoli gruppi online con un tutor.
+              Ti alleni per i momenti di lavoro che contano, come colloqui, riunioni e presentazioni, in un piccolo gruppo dove puoi sbagliare senza vergognarti.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#moduli" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Scegli il tuo modulo <span aria-hidden>→</span></a>
               <a href="#open-talks" className="text-[14px] font-bold link-lime">Oppure prova una conversazione da €{SESSION_PRICE_EUR}</a>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
-              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Massimo 5 persone</li>
+              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Max 5 persone, sempre le stesse</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.clock}</span>60 minuti online</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.bars}</span>Livello B1–B2</li>
             </ul>
@@ -247,10 +263,10 @@ export default function Landing() {
               Capisci l&apos;inglese, leggi le email, segui le call. Ma quando tocca a te parlare, cerchi le parole, semplifichi quello che pensi e alla fine dici meno di quello che sai.
             </p>
             <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-2">
-              Non è un problema di grammatica: è mancanza di pratica nelle situazioni vere. Ed è proprio quella che alleniamo qui.
+              Così, proprio quando conta, sembri meno bravo di quello che sei. Non ti manca la grammatica: ti manca allenarti davanti a qualcuno, nelle situazioni vere, finché non ti viene naturale.
             </p>
             <p className="mt-4 max-w-md text-[13px] text-muted">
-              Secondo l&apos;EF English Proficiency Index 2025, il parlato è la competenza più debole degli italiani.
+              Anche nell&apos;EF English Proficiency Index 2026 il parlato resta la competenza più debole degli italiani.
             </p>
           </div>
           <div className="relative">
@@ -258,6 +274,28 @@ export default function Landing() {
             <div className="relative overflow-hidden rounded-[48px_120px_48px_120px]">
               <Image src="/brand/videocall.webp" alt="Tre persone sorridono in una videochiamata su un portatile" width={1400} height={933} className="h-auto w-full" sizes="(min-width: 768px) 55vw, 100vw" />
             </div>
+          </div>
+        </section>
+
+        {/* Why the group */}
+        <section id="perche-il-gruppo" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
+          <div className="relative overflow-hidden rounded-[30px] bg-ink px-6 py-10 text-paper md:px-12 md:py-14">
+            <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-4 -top-8 h-auto w-20 md:w-28" />
+            <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">Perché in gruppo</p>
+            <h2 className="display max-w-2xl pr-16 text-[38px] leading-[1.02] text-paper md:text-[56px]">Mistakes welcome <em className="text-lime">here.</em></h2>
+            <p className="mt-4 max-w-xl text-[17px] font-semibold text-paper md:text-[19px]">Sbagli qui, così non sbagli là.</p>
+            <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+              {WHY_GROUP.map((w, i) => (
+                <div key={w.title} className="border-t border-paper/20 pt-5">
+                  <p className="display mb-3 text-[15px] text-lime">0{i + 1}</p>
+                  <h3 className="display mb-2 text-[24px] leading-[1.1] text-paper">{w.title}</h3>
+                  <p className="text-[14.5px] leading-relaxed text-paper/80">{w.body}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-10 max-w-2xl border-l-[3px] border-lime pl-4 text-[14.5px] leading-relaxed text-paper/85">
+              Esercitarti da solo con un&apos;app è utile, ma non ti allena a parlare davanti a persone vere. Ed è lì che ci si blocca.
+            </p>
           </div>
         </section>
 
@@ -343,9 +381,9 @@ export default function Landing() {
               { slug: "prima", tint: "lilac" as Tint, tag: "Prima · 48 ore prima", title: "Arrivi preparato", alt: "Una persona sul divano ascolta un audio con le cuffiette e prende appunti",
                 items: ["Le 8–10 frasi chiave della situazione", "Un breve dialogo audio al tuo livello", "Le domande che ti faremo in sessione"] },
               { slug: "", tint: "lime" as Tint, tag: "Durante · 60 minuti", title: "Parli, tanto", alt: "",
-                items: ["Riscaldamento sul tema", "Role play a coppie che ruotano", "Discussione di gruppo guidata dal tutor", "10 minuti di correzioni"] },
+                items: ["Riscaldamento senza pressione", "Role play a coppie", "Hot seat davanti al gruppo, e si riprova", "Correzioni e registrazione finale"] },
               { slug: "dopo", tint: "coral" as Tint, tag: "Dopo · entro 24 ore", title: "Sai cosa migliorare", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
-                items: ["Un recap personale: cosa hai detto bene", "Le tue 3 correzioni principali", "Un piccolo esercizio per la settimana, come un vocale di 60 secondi"] },
+                items: ["Un recap personale: cosa hai detto bene", "Le tue 3 correzioni principali", "Un piccolo esercizio per la settimana, come un vocale di 60 secondi", "La tua registrazione, da confrontare con l'ultima settimana"] },
             ].map((c) => (
               <article key={c.tag} className="flex flex-col rounded-[28px] border border-line bg-card p-3">
                 {c.slug ? (
@@ -364,6 +402,23 @@ export default function Landing() {
                 </div>
               </article>
             ))}
+          </div>
+
+          {/* One hour, minute by minute */}
+          <div className="mt-14">
+            <p className="mb-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">Job Interviews, sessione 1</p>
+            <h3 className="display mb-8 text-[32px] leading-[1.05] md:text-[40px]">Un&apos;ora, minuto per minuto.</h3>
+            <ol className="grid gap-0 border-t-2 border-ink lg:grid-cols-5">
+              {SESSION_FLOW.map((f, i) => (
+                <li key={f.t} className={`flex gap-5 border-b border-line py-5 lg:block lg:border-b-0 lg:px-5 lg:first:pl-0 ${i < SESSION_FLOW.length - 1 ? "lg:border-r" : ""}`}>
+                  <span className={`display inline-grid h-12 min-w-[64px] shrink-0 place-items-center rounded-[12px_24px_12px_24px] text-[22px] leading-none lg:mb-4 ${i === 2 ? "bg-lime" : "bg-[#efecff]"}`}>{f.t}</span>
+                  <div>
+                    <p className="mb-1 text-[16px] font-extrabold">{f.title}</p>
+                    <p className="text-[13.5px] leading-relaxed text-ink-2">{f.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
 
           {/* Example from Job Interviews */}
