@@ -17,8 +17,8 @@ export const SOCIAL_SAMPLES: SocialPost[] = [
       situation: "Sei indietro, ma non di molto. Vuoi essere onesto senza sembrare in ritardo o impreparato. *In italiano sapresti esattamente cosa dire.*",
       answers: [
         { level: "Sicura", en: "Not yet. I'll send it *tomorrow.*", note: "Corretta e chiara, ma secca: sembra che ti stiano interrogando e tu ti stia difendendo." },
-        { level: "Naturale", en: "*Almost there.* I'm finishing the last part, you'll have it by tomorrow.", note: "Dai un'idea di avanzamento e una scadenza. Suona come qualcuno che ha la situazione sotto controllo." },
-        { level: "Da madrelingua", en: "Good progress. I'm just *tightening the numbers.* You'll have it *first thing tomorrow.*", note: "“Tightening” e “first thing tomorrow” trasformano il ritardo in una scelta di qualità." },
+        { level: "Naturale", en: "I'm finishing the last part. You'll have it *by tomorrow.*", note: "Dai un'idea di avanzamento e una scadenza. Suona come qualcuno che ha la situazione sotto controllo." },
+        { level: "Da madrelingua", en: "Good progress. I'm just tightening the numbers. You'll have it *first thing.*", note: "“Tightening the numbers” e “first thing” trasformano il ritardo in una scelta di qualità." },
       ],
       formula: "A che punto sei, cosa manca, *quando arriva.* Nessuna scusa.",
     },

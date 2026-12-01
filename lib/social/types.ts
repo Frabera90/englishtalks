@@ -1,17 +1,20 @@
 // The content machine for Instagram and LinkedIn: every post belongs to a named format ("rubrica")
 // with a fixed mechanic. The engine writes the content; the renderer turns it into slides.
 
+/** A hand-drawn mark the renderer attaches to the first *italic* words of a line. */
+export type Mark = "swash" | "circle" | "sparks" | "loop";
+
 export type Platform = "instagram" | "linkedin";
 export type PostStatus = "draft" | "approved" | "published";
 
 export type MomentoContent = {
   trigger: string; // the line you hear, in English
   situation: string; // it: what is going on and what you want
-  answers: { level: "Sicura" | "Naturale" | "Da madrelingua"; en: string; note: string }[]; // exactly 3
+  answers: { level: "Sicura" | "Naturale" | "Da madrelingua"; en: string; note: string; mark?: Mark }[]; // exactly 3
   formula: string; // it: the reusable rule
 };
 export type IntendonoContent = {
-  items: { phrase: string; means: string }[]; // 5–6, means in Italian
+  items: { phrase: string; means: string; mark?: Mark }[]; // 5–6, means in Italian
 };
 export type PrimaDopoContent = {
   context: string; // it
