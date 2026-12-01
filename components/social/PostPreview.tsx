@@ -34,7 +34,7 @@ function ReelCard({ post, onVoice, voiceBusy }: { post: SocialPost; onVoice?: ()
   const [copied, setCopied] = useState(false);
   const f = formatById(post.format);
   return (
-    <article className="rounded-[22px] border border-line bg-card p-5 md:p-6">
+    <article className="min-w-0 rounded-[22px] border border-line bg-card p-5 md:p-6">
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-ink px-3 py-1 text-[12px] font-extrabold text-paper">Instagram · reel</span>
         <span className="rounded-full bg-paper-2 px-3 py-1 text-[12px] font-extrabold">{f.name}</span>
@@ -96,7 +96,7 @@ function CarouselCard({ post }: { post: SocialPost }) {
   }
 
   return (
-    <article className="rounded-[22px] border border-line bg-card p-5 md:p-6">
+    <article className="min-w-0 rounded-[22px] border border-line bg-card p-5 md:p-6">
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-ink px-3 py-1 text-[12px] font-extrabold text-paper">{post.platform === "linkedin" ? "LinkedIn" : "Instagram"}</span>
         <span className="rounded-full bg-paper-2 px-3 py-1 text-[12px] font-extrabold">{f.name}</span>
