@@ -35,11 +35,18 @@ async function renderTimed(name: string, lines: { voiceId: string; text: string 
   // Start time of each line in seconds. mp3_44100_128 is constant bitrate: 16,000 bytes per second.
   const timings: number[] = [];
   let bytes = 0;
-  for (const line of lines) {
+  // Long episodes have 40–55 lines: render 3 at a time (within ElevenLabs' concurrency limits), keep the order.
+  const rendered: Buffer[] = new Array(lines.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (next < lines.length) {
+      const i = next++;
+      rendered[i] = lines[i].text.trim() ? await speak(lines[i].text, lines[i].voiceId) : Buffer.alloc(0);
+    }
+  }));
+  for (const part of rendered) {
     timings.push(Math.round((bytes / 16000) * 100) / 100);
-    if (!line.text.trim()) continue;
-    const part = await speak(line.text, line.voiceId);
-    parts.push(part);
+    if (part.length) parts.push(part);
     bytes += part.length;
   }
   const file = `${name}-${Date.now()}.mp3`;

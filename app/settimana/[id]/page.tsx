@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { getWeekPack } from "@/lib/store";
 import { parsePackId } from "@/lib/engine/weekpack";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
-import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock, VoiceNoteBlock } from "@/components/week/WeekBlocks";
+import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock } from "@/components/week/WeekBlocks";
+import { SpeakBlock } from "@/components/week/SpeakBlock";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "La tua settimana · English Talks", robots: { index: false, follow: false } };
@@ -21,10 +22,11 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
   const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
 
   const steps = [
-    { n: "1", title: "Ascolta", when: "Lunedì · 10–15 minuti", body: <EpisodeBlock pack={pack} /> },
+    { n: "1", title: "Ascolta", when: "Lunedì · 10 minuti", body: <EpisodeBlock pack={pack} /> },
     { n: "2", title: "Le parole che ti servono", when: "5 minuti", body: <KitBlock pack={pack} /> },
     { n: "3", title: "Esercitati", when: "5 minuti", body: <ExercisesBlock pack={pack} /> },
-    { n: "4", title: "Le domande di giovedì", when: "Pensaci prima · 5 minuti", body: <div className="space-y-4"><QuestionsBlock pack={pack} /><VoiceNoteBlock pack={pack} /></div> },
+    { n: "4", title: "Le domande di giovedì", when: "Pensaci prima · 2 minuti", body: <QuestionsBlock pack={pack} /> },
+    { n: "5", title: "Parla tu", when: "5 minuti · con feedback", body: <SpeakBlock pack={pack} /> },
     ...(pack.reading ? [{ n: "+", title: "Se hai tempo: leggi", when: "Facoltativo · 5–10 minuti", body: <ReadingBlock pack={pack} /> }] : []),
   ];
 

@@ -2,7 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { WeekPack } from "@/lib/types";
-import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock, VoiceNoteBlock } from "./WeekBlocks";
+import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock } from "./WeekBlocks";
+import { SpeakBlock } from "./SpeakBlock";
 
 interface Info { season: string; week: number; move: string; topic: string; episode: string; level: string; territory: string }
 
@@ -56,17 +57,17 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
         )}
       </div>
       {!engineReady && !pack && <p className="mt-3 text-[13px] text-muted">Per generare serve la chiave di Claude (ANTHROPIC_API_KEY) nelle impostazioni.</p>}
-      {busy === "generate" && <p className="mt-3 text-[13px] text-muted">Ci vuole circa un minuto.</p>}
+      {busy === "generate" && <p className="mt-3 text-[13px] text-muted">Ci vogliono 2–3 minuti.</p>}
       {error && <p className="mt-3 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">{error}</p>}
 
       {pack && (
         <div className="mt-12 space-y-14">
-          <Section n="1" title="L'audio della settimana" note="Ascolto prima della sessione. Le voci vere si generano con ElevenLabs; qui c'è l'anteprima con la voce del browser.">
+          <Section n="1" title="L'audio della settimana" note={pack.episode.audioUrl ? "Ascolto prima della sessione, con le voci vere." : "Ascolto prima della sessione. Finché non generi le voci vere, qui c'è l'anteprima con la voce del browser."}>
             <EpisodeBlock pack={pack} />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button className="btn btn-ghost" disabled={!ttsReady || busy !== null} onClick={voices}
                 title={ttsReady ? undefined : "Servono ELEVENLABS_API_KEY e gli ID delle due voci"}>
-                {busy === "audio" ? "Registro le voci… (1–2 minuti)" : pack.episode.audioUrl ? "Rigenera le voci vere" : "Genera le voci vere"}
+                {busy === "audio" ? "Registro le voci… (2–4 minuti)" : pack.episode.audioUrl ? "Rigenera le voci vere" : "Genera le voci vere"}
               </button>
               {!ttsReady && <span className="text-[13px] text-muted">Per le voci vere servono la chiave ElevenLabs e gli ID delle due voci nelle impostazioni.</span>}
             </div>
@@ -77,8 +78,8 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
           <Section n="3" title="Esercizi">
             <ExercisesBlock pack={pack} />
           </Section>
-          <Section n="4" title="Le domande della sessione" note="Il partecipante le vede in anticipo, con la traccia del vocale facoltativo.">
-            <div className="space-y-4"><QuestionsBlock pack={pack} /><VoiceNoteBlock pack={pack} /></div>
+          <Section n="4" title="Le domande della sessione" note="Il partecipante le vede in anticipo e può rispondere a voce, con un feedback immediato. Puoi provarlo anche da qui.">
+            <div className="space-y-4"><QuestionsBlock pack={pack} /><SpeakBlock pack={pack} /></div>
           </Section>
           {pack.reading && (
             <Section n="4b" title="Lettura facoltativa">

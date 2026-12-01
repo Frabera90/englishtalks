@@ -162,9 +162,9 @@ const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; topics:
 
 const WEEK = [
   { when: "Lunedì", title: "Ascolti", tint: "lilac" as Tint, photo: "prima", alt: "Una persona sul divano ascolta un audio con le cuffiette e prende appunti",
-    body: "Un audio di 10 minuti: due persone discutono il tema della settimana e usano la mossa che alleni. Al tuo livello, con trascrizione." },
+    body: "Un audio di circa 8 minuti: due persone discutono il tema della settimana e usano la mossa che alleni. Al tuo livello, con trascrizione." },
   { when: "Prima della sessione", title: "Ti prepari", tint: "lime" as Tint, photo: "",  alt: "",
-    body: "Il kit: le frasi per la mossa, le parole del tema, gli errori tipici degli italiani, qualche esercizio e le 3 domande che ti faremo." },
+    body: "Il kit: le frasi per la mossa, le parole del tema, gli errori tipici degli italiani, qualche esercizio, le 3 domande che ti faremo e una prova a voce con feedback immediato." },
   { when: "Giovedì · 60 minuti", title: "Parli", tint: "lime" as Tint, photo: "videocall", alt: "Una sessione in videochiamata con tre partecipanti",
     body: "Con il tuo gruppo di massimo 5 persone e il tutor. Arrivi sapendo cosa dire, quindi parli davvero." },
   { when: "Venerdì", title: "Rivedi", tint: "coral" as Tint, photo: "dopo", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
@@ -188,7 +188,7 @@ const WHY_GROUP = [
 const FAQ = [
   { q: "Ho paura di fare brutta figura davanti agli altri.", a: "È normalissimo, ed è proprio il punto. Il gruppo è piccolo, sempre lo stesso, e tutti hanno il tuo livello: nessuno è lì per giudicarti. Arrivi preparato, si parte da esercizi semplici e si alza l'asticella un passo alla volta." },
   { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici, con persone diverse ogni volta. Qui segui un percorso: ogni settimana prepari un tema di lavoro e lo alleni con lo stesso gruppo, e alla fine senti la differenza tra la tua prima e la tua ultima registrazione." },
-  { q: "Quanto tempo serve a settimana?", a: "Circa 30 minuti di preparazione, quando vuoi (audio, frasi, qualche esercizio, le domande), più l'ora dal vivo. Se hai tempo, una lettura breve e un vocale di 60 secondi, facoltativi." },
+  { q: "Quanto tempo serve a settimana?", a: "Circa 30 minuti di preparazione, quando vuoi (audio, frasi, qualche esercizio, le domande), più l'ora dal vivo. Se hai tempo, una lettura breve e un esercizio di speaking: rispondi a voce a una domanda e ricevi subito un feedback privato." },
   { q: "Si parla solo di lavoro?", a: "Il lavoro è il centro, ma si parla di tutta la vita professionale: carriera, soldi e costo della vita, tecnologia e AI, equilibrio, il mondo fuori dall'Italia. Temi che fanno discutere con curiosità, senza politica." },
   { q: "Da quale stagione parto?", a: "Dalla Stagione 1, l'unica già aperta. Il tuo gruppo poi prosegue con la 2 e la 3, che sono in preparazione." },
   { q: "E se salto una settimana?", a: "Hai comunque l'audio, il kit e le domande, e il gruppo ti ritrova la settimana dopo. Se c'è posto, puoi recuperare la sessione con un altro gruppo." },

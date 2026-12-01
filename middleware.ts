@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authEnabled, SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
-// The public site (/) and its two public endpoints stay open; the Studio and every
+// The public site (/) and its public endpoints stay open; the Studio and every
 // other API route need a valid session.
 const PUBLIC_API = ["/api/leads", "/api/auth/login"];
+// The participant's speaking practice, from the public weekly page.
+const PUBLIC_API_PATTERNS = [/^\/api\/weeks\/[a-z0-9-]+\/speak$/];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PUBLIC_API.some((p) => pathname === p)) return NextResponse.next();
+  if (PUBLIC_API.some((p) => pathname === p) || PUBLIC_API_PATTERNS.some((r) => r.test(pathname))) return NextResponse.next();
 
   if (!authEnabled()) {
     // Local development without a password: open. In production: closed until configured.

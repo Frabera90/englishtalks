@@ -12,7 +12,7 @@ import type { PackLevel, Recap, WeekPack } from "@/lib/types";
 const SYSTEM = `You write the weekly materials of English Talks: small, fixed groups (max 5) of Italian professionals aged 25–45, level B1–B2, who practise speaking English about work and the professional world with a tutor.
 What we sell: "In Italian you know what to say. Here you learn to say it in English too." The core fear is being judged and sounding less competent in English.
 
-METHOD — every week has one theme and one conversation move. Participants listen to a short dialogue (the week's audio), study a phrase kit, then speak for 60 minutes with their group.
+METHOD — every week has one theme and one conversation move. Participants listen to the week's audio (a 7–9 minute dialogue), study a phrase kit, then speak for 60 minutes with their group.
 
 VOICE
 - Warm, smart, a little witty. Never a textbook, never corporate jargon. Realistic workplace situations an Italian professional would recognise.
@@ -25,8 +25,8 @@ OUTPUT
 - Reply with ONLY one JSON object inside a \`\`\`json code block, matching the requested shape exactly.`;
 
 const LEVEL: Record<PackLevel, string> = {
-  B1: "CEFR B1: short sentences (average ≤ 12 words), present/past simple, present perfect, common phrasal verbs, no idioms without context. Dialogue 12–14 lines.",
-  B2: "CEFR B2: natural sentences, some idioms in context, hedging. Dialogue 14–16 lines.",
+  B1: "CEFR B1: short sentences (average ≤ 12 words), present/past simple, present perfect, common phrasal verbs, no idioms without context. Audio dialogue 850–1,000 words in 40–55 lines (about 7 minutes at a calm pace).",
+  B2: "CEFR B2: natural sentences, some idioms in context, hedging. Audio dialogue 1,150–1,350 words in 40–55 lines (about 8 minutes).",
 };
 
 const PackSchema = z.object({
@@ -35,7 +35,7 @@ const PackSchema = z.object({
     summary: z.string(),
     hostName: z.string(),
     guestName: z.string(),
-    lines: z.array(z.object({ speaker: z.enum(["host", "guest"]), text: z.string() })).min(10),
+    lines: z.array(z.object({ speaker: z.enum(["host", "guest"]), text: z.string() })).min(30),
   }),
   kit: z.object({
     phrases: z.array(z.object({ en: z.string(), it: z.string(), use: z.string() })).min(6),
@@ -94,6 +94,11 @@ LEVEL: ${LEVEL[level]}
 Return:
 {
   "episode": { "title": "English", "summary": "one line in Italian", "hostName": "first name", "guestName": "first name", "lines": [{ "speaker": "host"|"guest", "text": "…" }] },
+  // THE AUDIO is the heart of the week's homework, so it is long (see LEVEL for words and lines) and built in three moments, like a real story:
+  //   1. the situation: how the conversation starts, who they are, what is at stake;
+  //   2. the real conversation: they push each other, change topic a little, tell a short anecdote each, use the move many times (8–12) in different forms;
+  //   3. a later moment (lunch, the next day, a call): the situation moves on and they come back to the theme with a final twist.
+  //   Mark the change of moment inside the lines naturally (e.g. "So… about what you said yesterday"), never with narration. Lines vary in length (2 to 40 words); real people interrupt, agree, joke.
   "kit": {
     "phrases": [{ "en": "phrase for the move", "it": "traduzione naturale", "use": "quando usarla, in italiano, una riga" }],   // 8–10, include the sample phrases
     "words": [{ "en": "theme word or chunk", "it": "traduzione" }],   // 5
@@ -107,7 +112,7 @@ Return:
   "voicePrompt": "in Italian, one line: what to say in a 60-second voice note before the session, using two phrases from the kit"
 }`;
 
-  const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema, maxTokens: 12000 });
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema, maxTokens: 16000 });
   const existing = await getWeekPack(id);
   const pack: WeekPack = {
     id,
