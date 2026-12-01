@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getWeekPack } from "@/lib/store";
 import { parsePackId } from "@/lib/engine/weekpack";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
-import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock } from "@/components/week/WeekBlocks";
+import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock, VoiceNoteBlock } from "@/components/week/WeekBlocks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "La tua settimana · English Talks", robots: { index: false, follow: false } };
@@ -21,10 +21,11 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
   const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
 
   const steps = [
-    { n: "1", title: "Ascolta", when: "Lunedì", body: <EpisodeBlock pack={pack} /> },
-    { n: "2", title: "Le parole che ti servono", when: "Prima della sessione", body: <KitBlock pack={pack} /> },
-    { n: "3", title: "Esercitati", when: "10 minuti", body: <ExercisesBlock pack={pack} /> },
-    { n: "4", title: "Le domande di giovedì", when: "Pensaci prima", body: <QuestionsBlock pack={pack} /> },
+    { n: "1", title: "Ascolta", when: "Lunedì · 10–15 minuti", body: <EpisodeBlock pack={pack} /> },
+    { n: "2", title: "Le parole che ti servono", when: "5 minuti", body: <KitBlock pack={pack} /> },
+    { n: "3", title: "Esercitati", when: "5 minuti", body: <ExercisesBlock pack={pack} /> },
+    { n: "4", title: "Le domande di giovedì", when: "Pensaci prima · 5 minuti", body: <div className="space-y-4"><QuestionsBlock pack={pack} /><VoiceNoteBlock pack={pack} /></div> },
+    ...(pack.reading ? [{ n: "+", title: "Se hai tempo: leggi", when: "Facoltativo · 5–10 minuti", body: <ReadingBlock pack={pack} /> }] : []),
   ];
 
   return (
@@ -44,12 +45,12 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
       </header>
       <main className="mx-auto max-w-5xl px-5 pb-20 md:px-8">
         <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
-          Stagione {seasonIndex} · {parsed.season.title} · Settimana {parsed.week.n} di 8
+          Stagione {seasonIndex} · {parsed.season.title} · Settimana {parsed.week.n} di 8 · {parsed.week.territory}
         </p>
         <h1 className="display mt-2 text-[40px] leading-[1.02] md:text-[58px]">{parsed.week.topic}</h1>
         <p className="mt-4 max-w-2xl text-[17px]">
           Questa settimana alleni una mossa: <strong>{parsed.week.move.toLowerCase()}</strong>. Ascolta l&apos;audio, ripassa le frasi
-          e arriva giovedì con qualcosa da dire.
+          e arriva giovedì con qualcosa da dire. Circa 30 minuti in tutto, più gli extra se hai tempo.
         </p>
         {pack.isSample && <p className="mt-3 text-[13px] text-muted">Settimana di esempio: l&apos;audio qui è un&apos;anteprima con la voce del browser.</p>}
 

@@ -50,6 +50,7 @@ export default async function ProgrammePage() {
             {s.weeks.map((w) => (
               <li key={w.n} className="flex flex-col rounded-2xl border border-line bg-card p-4">
                 <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">Settimana {w.n} · {w.move}</p>
+                <p className="mt-1 text-[11.5px] font-bold text-ink-2">{w.territory}</p>
                 <p className="display mt-1 mb-4 text-[18px] leading-snug">{w.topic}</p>
                 <div className="mt-auto flex gap-2">
                   {LEVELS.map((l) => {
@@ -59,7 +60,7 @@ export default async function ProgrammePage() {
                     const cls = !p ? "border-line-2 text-muted" : p.status === "reviewed" ? "border-ink bg-lime" : "border-ink bg-[#efecff]";
                     return (
                       <Link key={l} href={`/studio/percorsi/${id}`} className={`flex-1 rounded-xl border px-3 py-2 text-[12.5px] transition-transform hover:-translate-y-0.5 ${cls}`}>
-                        <strong>{l}</strong> · {state}
+                        <span className="whitespace-nowrap"><strong>{l}</strong> · {state}</span>
                       </Link>
                     );
                   })}

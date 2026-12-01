@@ -219,6 +219,10 @@ export interface WeekPack {
   };
   exercises: Exercise[];
   questions: string[]; // the session's 3 questions, shared in advance
+  /** Optional homework: a short text we write on the theme (B1 300–400 words, B2 500–600). */
+  reading?: { title: string; text: string; glossary: { en: string; it: string }[] };
+  /** Optional homework: what to say in a 60-second voice note before the session. */
+  voicePrompt?: string;
   tutorGuide: { minute: string; title: string; instructions: string }[];
   roleCards: { role: string; brief: string }[];
   recaps: Recap[];

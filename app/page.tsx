@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { OPEN_TOPICS, STREAMS, BOOKABLES, SESSION_PRICE_EUR, SUBSCRIPTION_EUR, type Tint } from "@/data/sessions";
-import { SEASONS, LAUNCH_SEASON } from "@/data/curriculum";
+import { OPEN_TOPICS, BOOKABLES, SESSION_PRICE_EUR, SUBSCRIPTION_EUR, type Tint } from "@/data/sessions";
+import { SEASONS, LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
@@ -8,7 +8,7 @@ import { Photo } from "@/components/site/Photo";
 export const metadata = {
   title: "English Talks — In italiano sai cosa dire. Qui impari a dirlo anche in inglese.",
   description:
-    "Ogni settimana un tema di lavoro, un piccolo gruppo fisso e un tutor. Ascolti, ti prepari, parli, ricevi il tuo riepilogo. Stagioni da 8 settimane, livello B1–B2, online.",
+    "Il club online dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di soldi, di tecnologia, di vita. Si arriva preparati, si parla con un tutor, si riceve un riepilogo personale. Livello B1–B2.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -129,12 +129,13 @@ function Nav() {
           <Image src="/brand/logo.png" alt="English Talks" width={824} height={430} priority className="h-11 w-auto md:h-12" />
         </a>
         <nav aria-label="Principale" className="hidden gap-7 text-[14px] font-semibold lg:flex">
+          <a href="#club" className="hover:link-lime">Il club</a>
           <a href="#come-funziona" className="hover:link-lime">Come funziona</a>
+          <a href="#temi" className="hover:link-lime">Di cosa si parla</a>
           <a href="#percorso" className="hover:link-lime">Il percorso</a>
-          <a href="#open-talks" className="hover:link-lime">Prova</a>
-          <a href="#faq" className="hover:link-lime">Prezzi e domande</a>
+          <a href="#faq" className="hover:link-lime">Prezzi</a>
         </nav>
-        <a href="#percorso" className="btn btn-primary">Riserva un posto</a>
+        <a href="#percorso" className="btn btn-primary">Entra nel club</a>
       </div>
     </header>
   );
@@ -147,7 +148,16 @@ function Dot({ className = "bg-lime ring-1 ring-ink/20" }: { className?: string 
 const AUDIENCE: { tint: Tint; title: string; body: string }[] = [
   { tint: "lime", title: "Lavori in inglese, ma parli poco", body: "Capisci call ed email, ma in riunione intervieni poco e dici meno di quello che pensi." },
   { tint: "lilac", title: "Stai per cambiare lavoro", body: "Colloqui, aziende internazionali, magari l'estero: ti serve sentirti sicuro quando parli di te." },
-  { tint: "coral", title: "Vuoi smettere di sentirti a metà", body: "In italiano sei brillante, in inglese ti senti più piccolo. Vuoi che le due versioni si somiglino." },
+  { tint: "coral", title: "Ti piace confrontarti", body: "Lavoro, soldi, tecnologia, equilibrio: hai le tue idee e vuoi discuterle anche in inglese, con persone curiose come te." },
+];
+
+const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; topics: string[] }[] = [
+  { name: "Lavoro", tint: "lime", topics: ["Too many meetings?", "What makes a good boss?", "Office, hybrid or remote?"] },
+  { name: "Carriera e crescita", tint: "lilac", topics: ["Changing jobs at 35", "Freelance or employee?", "Tell me about yourself"] },
+  { name: "Soldi e costo della vita", tint: "coral", topics: ["Let's talk about your salary", "What does it cost to live in your city?", "Side projects: passion or pressure?"] },
+  { name: "Tech e AI", tint: "lime", topics: ["Is AI making us lazy at work?", "Should AI be part of job interviews?", "Always on Slack?"] },
+  { name: "Benessere ed equilibrio", tint: "lilac", topics: ["Should we answer emails at night?", "The four-day week", "What does success mean to you?"] },
+  { name: "Mondo e cultura", tint: "coral", topics: ["Working abroad: would you go?", "A place that changed me", "Why do we love nostalgia?"] },
 ];
 
 const WEEK = [
@@ -178,8 +188,9 @@ const WHY_GROUP = [
 const FAQ = [
   { q: "Ho paura di fare brutta figura davanti agli altri.", a: "È normalissimo, ed è proprio il punto. Il gruppo è piccolo, sempre lo stesso, e tutti hanno il tuo livello: nessuno è lì per giudicarti. Arrivi preparato, si parte da esercizi semplici e si alza l'asticella un passo alla volta." },
   { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici, con persone diverse ogni volta. Qui segui un percorso: ogni settimana prepari un tema di lavoro e lo alleni con lo stesso gruppo, e alla fine senti la differenza tra la tua prima e la tua ultima registrazione." },
-  { q: "Quanto tempo serve a settimana?", a: "Circa un'ora e mezza: 10 minuti di audio, 15–20 minuti con il kit e gli esercizi, quando vuoi, e un'ora di sessione dal vivo." },
-  { q: "Da quale stagione parto?", a: "Si parte dalla Stagione 1, l'unica già aperta. Le Stagioni 2 e 3 sono in preparazione: se ti interessano, lasciaci la mail e ti avvisiamo." },
+  { q: "Quanto tempo serve a settimana?", a: "Circa 30 minuti di preparazione, quando vuoi (audio, frasi, qualche esercizio, le domande), più l'ora dal vivo. Se hai tempo, una lettura breve e un vocale di 60 secondi, facoltativi." },
+  { q: "Si parla solo di lavoro?", a: "Il lavoro è il centro, ma si parla di tutta la vita professionale: carriera, soldi e costo della vita, tecnologia e AI, equilibrio, il mondo fuori dall'Italia. Temi che fanno discutere con curiosità, senza politica." },
+  { q: "Da quale stagione parto?", a: "Dalla Stagione 1, l'unica già aperta. Il tuo gruppo poi prosegue con la 2 e la 3, che sono in preparazione." },
   { q: "E se salto una settimana?", a: "Hai comunque l'audio, il kit e le domande, e il gruppo ti ritrova la settimana dopo. Se c'è posto, puoi recuperare la sessione con un altro gruppo." },
   { q: "Come vengono formati i gruppi?", a: "Per livello e per disponibilità oraria. Da 3 a 5 persone, che restano le stesse per tutta la stagione." },
   { q: "Che livello serve?", a: "B1–B2: capisci l'inglese ma ti blocchi quando lo parli. Non è adatto a chi parte da zero, perché si parla dal primo minuto." },
@@ -202,10 +213,10 @@ export default function Landing() {
               In italiano sai cosa dire. Qui impari a dirlo anche in inglese.
             </p>
             <p className="mt-3 max-w-lg text-[16px] leading-snug text-ink-2 md:text-[17px]">
-              Ogni settimana un tema di lavoro, un piccolo gruppo fisso e un tutor, finché parlare in inglese non ti viene naturale.
+              Il club dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="#percorso" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Scopri il percorso <span aria-hidden>→</span></a>
+              <a href="#percorso" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Entra nel club <span aria-hidden>→</span></a>
               <a href="#open-talks" className="text-[14px] font-bold link-lime">Oppure prova una sessione aperta da €{SESSION_PRICE_EUR}</a>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
@@ -241,6 +252,38 @@ export default function Landing() {
             <Image src="/brand/comma-coral.png" alt="" width={500} height={670} aria-hidden className="absolute -left-8 top-6 h-auto w-28 sm:w-36 lg:-left-16 lg:w-44" />
             <div className="relative overflow-hidden rounded-[48px_120px_48px_120px]">
               <Image src="/brand/videocall.webp" alt="Tre persone sorridono in una videochiamata su un portatile" width={1400} height={933} className="h-auto w-full" sizes="(min-width: 1024px) 55vw, 100vw" />
+            </div>
+          </div>
+        </section>
+
+        {/* Why the group */}
+        <section id="club" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
+          <div className="relative overflow-hidden rounded-[30px] bg-ink px-6 py-10 text-paper md:px-12 md:py-14">
+            <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-4 -top-8 h-auto w-20 md:w-28" />
+            <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">Un club, non un corso</p>
+            <h2 className="display max-w-2xl pr-16 text-[38px] leading-[1.02] text-paper md:text-[56px]">Mistakes welcome <em className="text-lime">here.</em></h2>
+            <p className="mt-4 max-w-xl text-[17px] font-semibold text-paper md:text-[19px]">Sbagli qui, così non sbagli là.</p>
+            <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+              {WHY_GROUP.map((w, i) => (
+                <div key={w.title} className="border-t border-paper/20 pt-5">
+                  <p className="display mb-3 text-[15px] text-lime">0{i + 1}</p>
+                  <h3 className="display mb-2 text-[24px] leading-[1.1] text-paper">{w.title}</h3>
+                  <p className="text-[14.5px] leading-relaxed text-paper/80">{w.body}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-10 grid gap-6 border-t border-paper/20 pt-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+              <p className="max-w-md border-l-[3px] border-lime pl-4 text-[14.5px] leading-relaxed text-paper/85">
+                L&apos;AI può spiegarti la grammatica e farti esercitare da solo. Un gruppo di persone vere con cui confrontarti, sentirti a tuo agio e crescere insieme, no.
+              </p>
+              <div>
+                <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">Oltre l&apos;ora settimanale</p>
+                <ul className="flex flex-wrap gap-2">
+                  {["La chat del tuo gruppo", "Ci si presenta a inizio stagione", "Il talk finale di ogni stagione", "Open Talks: un incontro al mese con gli altri gruppi", "Presto: aperitivi dal vivo"].map((c) => (
+                    <li key={c} className="rounded-full border border-paper/30 px-3.5 py-1.5 text-[13px] text-paper">{c}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -296,6 +339,12 @@ export default function Landing() {
               </li>
             ))}
           </ol>
+          <div className="mt-5 flex flex-col gap-3 rounded-[22px] bg-[#efecff] px-6 py-5 md:flex-row md:items-center md:gap-8">
+            <p className="display shrink-0 text-[28px] leading-none">≈ 30 min</p>
+            <p className="text-[14.5px] leading-relaxed text-ink-2">
+              <strong className="text-ink">di preparazione a settimana</strong>, più l&apos;ora dal vivo. Se hai tempo, due extra facoltativi: una lettura breve sul tema, scritta per il tuo livello, e un vocale di 60 secondi da mandare al tutor.
+            </p>
+          </div>
 
           {/* One hour, minute by minute */}
           <div className="mt-16">
@@ -358,37 +407,38 @@ export default function Landing() {
           </p>
         </section>
 
-        {/* Why the group */}
-        <section id="perche-il-gruppo" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
-          <div className="relative overflow-hidden rounded-[30px] bg-ink px-6 py-10 text-paper md:px-12 md:py-14">
-            <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-4 -top-8 h-auto w-20 md:w-28" />
-            <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">Perché in gruppo</p>
-            <h2 className="display max-w-2xl pr-16 text-[38px] leading-[1.02] text-paper md:text-[56px]">Mistakes welcome <em className="text-lime">here.</em></h2>
-            <p className="mt-4 max-w-xl text-[17px] font-semibold text-paper md:text-[19px]">Sbagli qui, così non sbagli là.</p>
-            <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
-              {WHY_GROUP.map((w, i) => (
-                <div key={w.title} className="border-t border-paper/20 pt-5">
-                  <p className="display mb-3 text-[15px] text-lime">0{i + 1}</p>
-                  <h3 className="display mb-2 text-[24px] leading-[1.1] text-paper">{w.title}</h3>
-                  <p className="text-[14.5px] leading-relaxed text-paper/80">{w.body}</p>
-                </div>
-              ))}
+        {/* What we talk about */}
+        <section id="temi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+          <div className="mb-8 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
+            <div>
+              <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-muted">Di cosa si parla</p>
+              <h2 className="display text-[40px] md:text-[56px]">Work, and <Underlined>everything around it.</Underlined></h2>
             </div>
-            <p className="mt-10 max-w-2xl border-l-[3px] border-lime pl-4 text-[14.5px] leading-relaxed text-paper/85">
-              Esercitarti da solo con un&apos;app è utile, ma non ti allena a parlare davanti a persone vere. Ed è lì che ci si blocca.
+            <p className="max-w-md text-[16px] text-ink-2">
+              Non solo riunioni e colloqui: i temi vengono da tutta la vita professionale. Ogni stagione li tocca tutti, con argomenti che fanno discutere con curiosità, senza politica e senza schieramenti.
             </p>
           </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {TERRITORY_TILES.map((t) => (
+              <li key={t.name} className={`rounded-[22px] p-6 ${TINT[t.tint].card}`}>
+                <h3 className="display mb-3 text-[24px] leading-tight">{t.name}</h3>
+                <ul className="space-y-1.5 text-[14px] italic text-ink-2">
+                  {t.topics.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* The path: seasons */}
         <section id="percorso" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
           <div className="mb-8 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
             <div>
-              <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-muted">Il percorso</p>
+              <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-muted">Il percorso del club</p>
               <h2 className="display text-[40px] md:text-[56px]">Three seasons. <Underlined>One you.</Underlined></h2>
             </div>
             <p className="max-w-md text-[16px] text-ink-2">
-              Ogni stagione dura 8 settimane, con lo stesso gruppo dall&apos;inizio alla fine. Nella prima e nell&apos;ultima settimana registri la stessa prova: così senti quanto sei cambiato.
+              Tre stagioni da 8 settimane, circa sei mesi. Il tuo gruppo resta insieme da una stagione all&apos;altra. Ogni settimana alleni una mossa di conversazione; nella prima e nell&apos;ultima registri la stessa prova, così senti quanto sei cambiato.
             </p>
           </div>
 
@@ -409,13 +459,14 @@ export default function Landing() {
                     <span>
                       <span className="block text-[14px] font-extrabold leading-snug">{w.move}</span>
                       <span className="block text-[13px] italic leading-snug text-ink-2">{w.topic}</span>
+                      <span className="mt-0.5 block text-[11px] font-bold uppercase tracking-[0.06em] text-ink/50">{w.territory}</span>
                     </span>
                   </li>
                 ))}
               </ol>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
                 <p><span className="display text-[30px]">€{SUBSCRIPTION_EUR}</span> <span className="text-[14px] font-bold">/ mese</span> <span className="text-[12px] text-muted">indicativi</span></p>
-                <BookButton session={bookable("season-s1")} label="Riserva un posto" />
+                <BookButton session={bookable("season-s1")} label="Entra nel club" />
               </div>
             </div>
           </article>
@@ -449,11 +500,8 @@ export default function Landing() {
               <span className="mb-4 inline-block rounded-full bg-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Una volta al mese · €{SESSION_PRICE_EUR}</span>
               <h2 className="display mb-3 text-[40px] md:text-[52px]">Try it first.</h2>
               <p className="mb-4 text-[16px] leading-relaxed text-ink-2">
-                Gli <strong>Open Talks</strong> sono sessioni aperte a tutti, con lo stesso metodo: un breve audio prima, poi un&apos;ora di conversazione con un tutor. Il modo più semplice per capire se fa per te, prima di entrare in un gruppo.
+                Gli <strong>Open Talks</strong> sono l&apos;appuntamento mensile della community: aperti a tutti, con lo stesso metodo, un breve audio prima e un&apos;ora di conversazione con un tutor. Il modo più semplice per capire se il club fa per te, e per i membri l&apos;occasione di conoscere gli altri gruppi.
               </p>
-              <ul className="mb-5 flex flex-wrap gap-2">
-                {STREAMS.map((st) => <li key={st} className="rounded-full border-[1.5px] border-ink/80 px-3 py-1 text-[12px] font-extrabold">{st}</li>)}
-              </ul>
               <ul className="divide-y divide-ink/10 rounded-[20px] bg-white/80">
                 {OPEN_TOPICS.map((t) => (
                   <li key={t.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -483,21 +531,34 @@ export default function Landing() {
 
         {/* Prices + FAQ */}
         <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
-          <h2 className="display mb-8 text-[40px] md:text-[52px]">Prezzi e <Underlined>domande.</Underlined></h2>
+          <h2 className="display mb-8 text-[40px] md:text-[52px]">Formati, prezzi e <Underlined>domande.</Underlined></h2>
           <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.4fr]">
             <div className="grid gap-4">
               <div className="relative overflow-hidden rounded-[22px] bg-[#eefadd] p-6">
                 <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -bottom-10 -right-5 h-auto w-16" />
-                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Il percorso</span>
+                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Il club</span>
                 <p className="relative mt-4"><span className="display text-[56px] leading-none">€{SUBSCRIPTION_EUR}</span> <span className="text-[15px] font-bold">/ mese</span></p>
                 <ul className="relative mt-3 space-y-1 text-[13.5px] text-ink-2">
-                  {["4 sessioni dal vivo con il tuo gruppo", "Ogni settimana: audio, kit ed esercizi", "Il tuo riepilogo personale dopo ogni sessione"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  {["4 sessioni dal vivo con il tuo gruppo fisso", "Ogni settimana: audio, kit, esercizi e lettura", "Il tuo riepilogo personale dopo ogni sessione", "Open Talks e community inclusi"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
                 </ul>
                 <p className="relative mt-3 text-[12.5px] text-ink-2">Una stagione dura 2 mesi.</p>
               </div>
-              <div className="relative overflow-hidden rounded-[22px] bg-[#ffe9e4] p-6">
-                <span className="rounded-full bg-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Open Talk</span>
-                <p className="mt-4"><span className="display text-[44px] leading-none">€{SESSION_PRICE_EUR}</span> <span className="text-[15px] font-bold">/ sessione</span></p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="relative overflow-hidden rounded-[22px] bg-[#ffe9e4] p-6">
+                  <span className="rounded-full bg-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Open Talk</span>
+                  <p className="mt-4"><span className="display text-[40px] leading-none">€{SESSION_PRICE_EUR}</span> <span className="text-[14px] font-bold">/ sessione</span></p>
+                  <p className="mt-2 text-[13px] text-ink-2">Una al mese, aperta a tutti.</p>
+                </div>
+                <div className="flex flex-col rounded-[22px] border border-line bg-card p-6">
+                  <span className="self-start rounded-full bg-paper-2 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted">In arrivo</span>
+                  <p className="display mt-4 text-[22px] leading-tight">Sprint di 2 settimane</p>
+                  <p className="mt-1 mb-4 text-[13px] text-ink-2">Per un colloquio o una presentazione vicina.</p>
+                  <div className="mt-auto"><BookButton session={bookable("sprint")} label="Avvisami" className="btn btn-ghost" /></div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 rounded-[22px] bg-[#efecff] p-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[14px]"><strong>Per aziende:</strong> il club per il tuo team, con temi del vostro settore.</p>
+                <BookButton session={bookable("company")} label="Scrivici" className="btn btn-ghost shrink-0" />
               </div>
               <p className="px-1 text-[12.5px] text-muted">Prezzi indicativi per il primo ciclo, confermati prima di qualsiasi pagamento.</p>
             </div>
@@ -520,7 +581,7 @@ export default function Landing() {
         <section className="mx-auto max-w-6xl px-5 py-6 md:px-8">
           <div className="relative flex flex-col items-start gap-6 overflow-hidden rounded-[28px] bg-ink px-8 py-10 text-paper md:flex-row md:items-center md:justify-between md:px-12">
             <h2 className="display text-[34px] text-paper md:text-[40px]">Have something interesting to say?<br /><em className="text-lime">Say it in English.</em></h2>
-            <a href="#percorso" className="btn btn-lime relative z-10 !px-6 !py-3.5 text-[15px] md:mr-20">Riserva un posto <span aria-hidden>→</span></a>
+            <a href="#percorso" className="btn btn-lime relative z-10 !px-6 !py-3.5 text-[15px] md:mr-20">Entra nel club <span aria-hidden>→</span></a>
             <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -right-3 -top-8 hidden h-auto w-24 md:block" />
           </div>
         </section>
@@ -541,10 +602,11 @@ export default function Landing() {
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10 md:px-8">
         <Image src="/brand/logo.png" alt="English Talks" width={824} height={430} className="h-10 w-auto" />
         <nav aria-label="Footer" className="flex flex-wrap gap-6 text-[13px] font-semibold">
+          <a href="#club" className="hover:link-lime">Il club</a>
           <a href="#come-funziona" className="hover:link-lime">Come funziona</a>
+          <a href="#temi" className="hover:link-lime">Di cosa si parla</a>
           <a href="#percorso" className="hover:link-lime">Il percorso</a>
-          <a href="#open-talks" className="hover:link-lime">Prova</a>
-          <a href="#faq" className="hover:link-lime">Prezzi e domande</a>
+          <a href="#faq" className="hover:link-lime">Prezzi</a>
         </nav>
         <p className="text-[12px] text-muted">© {new Date().getFullYear()} English Talks</p>
       </footer>

@@ -18,6 +18,8 @@ VOICE
 - Warm, smart, a little witty. Never a textbook, never corporate jargon. Realistic workplace situations an Italian professional would recognise.
 - Dialogues: two named characters with distinct views, natural turn-taking, the move used visibly 4–6 times. No facts, statistics, companies or quotes presented as real.
 - Italian text (translations, notes, instructions for the tutor) in natural Italian, short sentences.
+- Themes come from professional life and everything around it (work, careers, money and cost of living, tech and AI, wellbeing, the wider world). Keep them curious and open; avoid party politics, religion and anything that divides people into camps.
+- Homework is light on purpose: about 30 minutes a week, plus optional extras.
 
 OUTPUT
 - Reply with ONLY one JSON object inside a \`\`\`json code block, matching the requested shape exactly.`;
@@ -54,6 +56,12 @@ const PackSchema = z.object({
   questions: z.array(z.string()).length(3),
   tutorGuide: z.array(z.object({ minute: z.string(), title: z.string(), instructions: z.string() })).min(4),
   roleCards: z.array(z.object({ role: z.string(), brief: z.string() })).min(2),
+  reading: z.object({
+    title: z.string(),
+    text: z.string().min(400),
+    glossary: z.array(z.object({ en: z.string(), it: z.string() })).min(3),
+  }),
+  voicePrompt: z.string(),
 });
 
 export function parsePackId(id: string) {
@@ -76,6 +84,7 @@ export async function generateWeekPack(id: string): Promise<WeekPack> {
 SEASON ${season.id.toUpperCase()} · "${season.title}" (${season.it}) — by the end: ${season.promise}
 WEEK ${week.n} of 8
 THEME: ${week.topic}
+TERRITORY: ${week.territory}
 MOVE OF THE WEEK: ${week.moveEn} (${week.move})
 AUDIO IDEA: ${week.episode}
 SAMPLE PHRASES FOR THE MOVE: ${week.phrases.join(" | ")}
@@ -93,10 +102,12 @@ Return:
   "exercises": [ 4 items: "multiple_choice" (3 options) or "true_false" (options ["True","False"]); "answer" = index of the right option; "explanation" in Italian; at least one checks the audio, at least two practise the move ],
   "questions": [ exactly 3 open questions for the session, in English, about the theme, that invite disagreement or stories ],
   "tutorGuide": [ 5 steps with "minute" ("00–10", "10–25", "25–45", "45–55", "55–60"), "title" (Italian), "instructions" (Italian, concrete: what to say, the rule of the step, what to watch for). Shape: warm-up with no corrections; pairs with assigned positions; whole group where everyone must use the move at least once; a work scene (hot seat, 90 seconds each, "say it again, shorter"); corrections ],
-  "roleCards": [ 2 cards for the work scene: "role" (Italian), "brief" (Italian, 1–2 sentences, a realistic situation that requires the move) ]
+  "roleCards": [ 2 cards for the work scene: "role" (Italian), "brief" (Italian, 1–2 sentences, a realistic situation that requires the move) ],
+  "reading": { "title": "English", "text": "an original short piece we write ourselves on the theme (an opinion column or a short story from working life), ${level === "B1" ? "300–400" : "500–600"} words, paragraphs separated by blank lines, that uses the move at least twice; no real statistics, companies or quotes", "glossary": [ 4–6 { "en", "it" } items from the text ] },
+  "voicePrompt": "in Italian, one line: what to say in a 60-second voice note before the session, using two phrases from the kit"
 }`;
 
-  const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema, maxTokens: 9000 });
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema, maxTokens: 12000 });
   const existing = await getWeekPack(id);
   const pack: WeekPack = {
     id,

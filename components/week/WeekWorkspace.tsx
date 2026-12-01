@@ -2,9 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { WeekPack } from "@/lib/types";
-import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock } from "./WeekBlocks";
+import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock, VoiceNoteBlock } from "./WeekBlocks";
 
-interface Info { season: string; week: number; move: string; topic: string; episode: string; level: string }
+interface Info { season: string; week: number; move: string; topic: string; episode: string; level: string; territory: string }
 
 export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id: string; initial: WeekPack | null; engineReady: boolean; ttsReady: boolean; info: Info }) {
   const [pack, setPack] = useState<WeekPack | null>(initial);
@@ -35,7 +35,7 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
   return (
     <div className="animate-rise">
       <Link href="/studio/percorsi" className="text-[13px] text-muted hover:text-ink">← Il programma</Link>
-      <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">{info.season} · Settimana {info.week} · {info.level}</p>
+      <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">{info.season} · Settimana {info.week} · {info.level} · {info.territory}</p>
       <h1 className="display mt-2 text-[40px] leading-[1.02] md:text-[52px]">{info.topic}</h1>
       <p className="mt-3 text-[16px]"><strong>Mossa:</strong> {info.move} · <span className="text-ink-2">{info.episode}</span></p>
 
@@ -77,9 +77,14 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
           <Section n="3" title="Esercizi">
             <ExercisesBlock pack={pack} />
           </Section>
-          <Section n="4" title="Le domande della sessione" note="Il partecipante le vede in anticipo.">
-            <QuestionsBlock pack={pack} />
+          <Section n="4" title="Le domande della sessione" note="Il partecipante le vede in anticipo, con la traccia del vocale facoltativo.">
+            <div className="space-y-4"><QuestionsBlock pack={pack} /><VoiceNoteBlock pack={pack} /></div>
           </Section>
+          {pack.reading && (
+            <Section n="4b" title="Lettura facoltativa">
+              <ReadingBlock pack={pack} />
+            </Section>
+          )}
           <Section n="5" title="Guida del tutor" note="Solo per il tutor: non compare nella pagina del partecipante.">
             <ol className="grid border-t-2 border-ink lg:grid-cols-5">
               {pack.tutorGuide.map((g, i) => (

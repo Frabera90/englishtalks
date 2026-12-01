@@ -19,7 +19,7 @@ export default async function WeekPage({ params }: { params: Promise<{ id: strin
       initial={pack ?? null}
       engineReady={isClaudeConfigured()}
       ttsReady={isTtsConfigured()}
-      info={{ season: `Stagione ${seasonIndex} · ${parsed.season.title}`, week: parsed.week.n, move: parsed.week.move, topic: parsed.week.topic, episode: parsed.week.episode, level: parsed.level }}
+      info={{ season: `Stagione ${seasonIndex} · ${parsed.season.title}`, week: parsed.week.n, move: parsed.week.move, topic: parsed.week.topic, episode: parsed.week.episode, level: parsed.level, territory: parsed.week.territory }}
     />
   );
 }

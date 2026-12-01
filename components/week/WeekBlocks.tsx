@@ -107,3 +107,38 @@ export function QuestionsBlock({ pack }: { pack: WeekPack }) {
     </ol>
   );
 }
+
+export function ReadingBlock({ pack }: { pack: WeekPack }) {
+  if (!pack.reading) return null;
+  const words = pack.reading.text.split(/\s+/).length;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <article className="rounded-[22px] border border-line bg-card p-6 md:p-8">
+        <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{words} parole · circa {Math.max(3, Math.round(words / 90))} minuti</p>
+        <h3 className="display mb-5 text-[26px] leading-tight">{pack.reading.title}</h3>
+        <div className="space-y-4 font-serif text-[16.5px] leading-[1.75]">
+          {pack.reading.text.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}
+        </div>
+      </article>
+      <aside className="content-start rounded-[22px] bg-[#efecff] p-5 md:p-6">
+        <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Glossario</p>
+        <ul className="space-y-2 text-[14px]">
+          {pack.reading.glossary.map((g) => <li key={g.en}><strong>{g.en}</strong> <span className="text-ink-2">· {g.it}</span></li>)}
+        </ul>
+      </aside>
+    </div>
+  );
+}
+
+export function VoiceNoteBlock({ pack }: { pack: WeekPack }) {
+  if (!pack.voicePrompt) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-[22px] bg-[#eefadd] p-5 sm:flex-row sm:items-center md:p-6">
+      <span aria-hidden className="display grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime text-[16px]">60″</span>
+      <div>
+        <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Facoltativo · 60 secondi</p>
+        <p className="text-[15.5px] leading-snug">{pack.voicePrompt}</p>
+      </div>
+    </div>
+  );
+}
