@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { CalendarItem, Lead, Topic } from "@/lib/types";
+import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
+import { SAMPLE_WEEK } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
 
@@ -57,6 +58,19 @@ const fromRow = (r: CalendarRow): CalendarItem => ({
   externalId: r.external_id ?? undefined,
 });
 const topicRow = (t: Topic) => ({ id: t.id, area: t.area, week: t.week, created_at: t.createdAt, doc: t });
+
+const packRow = (p: WeekPack) => ({ id: p.id, season: p.season, week: p.week, level: p.level, updated_at: p.updatedAt, doc: p });
+
+let packsSeeded: Promise<void> | null = null;
+/** Table created by 003_week_packs.sql; starts with the hand-written sample week. */
+function ensurePackSeed() {
+  packsSeeded ??= (async () => {
+    const { count } = await supabase().from("week_packs").select("id", { count: "exact", head: true });
+    if (count) return;
+    check(await supabase().from("week_packs").insert(packRow(SAMPLE_WEEK)));
+  })();
+  return packsSeeded;
+}
 
 let seeded: Promise<void> | null = null;
 /** On an empty database, load the sample week once so the Studio isn't blank. */
@@ -132,6 +146,35 @@ export const supabaseStore: Store = {
   },
   async addLead(lead) {
     check(await supabase().from("leads").insert({ id: lead.id, kind: lead.kind, email: lead.email, created_at: lead.createdAt, doc: lead }));
+  },
+  async listWeekPacks() {
+    await ensurePackSeed();
+    const rows = check(await supabase().from("week_packs").select("doc").order("id"));
+    return (rows as { doc: WeekPack }[]).map((r) => r.doc);
+  },
+  async getWeekPack(id) {
+    await ensurePackSeed();
+    const row = check(await supabase().from("week_packs").select("doc").eq("id", id).maybeSingle());
+    return (row as { doc: WeekPack } | null)?.doc;
+  },
+  async saveWeekPack(pack) {
+    check(await supabase().from("week_packs").upsert(packRow(pack)));
+  },
+  async updateWeekPack(id, patch) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const row = check(await supabase().from("week_packs").select("doc, updated_at").eq("id", id).maybeSingle()) as
+        | { doc: WeekPack; updated_at: string }
+        | null;
+      if (!row) throw new Error(`Week ${id} not found`);
+      const doc = row.doc;
+      patch(doc);
+      doc.updatedAt = new Date().toISOString();
+      const updated = check(
+        await supabase().from("week_packs").update(packRow(doc)).eq("id", id).eq("updated_at", row.updated_at).select("id"),
+      ) as { id: string }[];
+      if (updated.length) return doc;
+    }
+    throw new Error("Aggiornamento concorrente: riprova.");
   },
   async listLeads() {
     const rows = check(await supabase().from("leads").select("doc").order("created_at", { ascending: false }));

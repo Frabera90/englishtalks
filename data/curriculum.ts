@@ -1,0 +1,95 @@
+// The English Talks programme: three seasons of eight weeks.
+// Every week = one theme from professional life + one conversation move.
+// This file is the single source for the landing page, the Studio and the programme doc.
+
+export type SeasonId = "s1" | "s2" | "s3";
+
+export interface CurriculumWeek {
+  n: number; // 1..8
+  move: string; // the conversation move, in Italian
+  moveEn: string;
+  topic: string; // English title of the week's theme
+  episode: string; // what the week's audio is about, in Italian
+  phrases: string[]; // sample key phrases (the full kit is generated)
+}
+
+export interface Season {
+  id: SeasonId;
+  title: string; // English
+  it: string; // Italian subtitle
+  promise: string; // what you can do at the end
+  status: "launch" | "soon";
+  slug: string; // photo in /public/photos
+  tint: "lime" | "lilac" | "coral";
+  weeks: CurriculumWeek[];
+}
+
+export const SEASONS: Season[] = [
+  {
+    id: "s1",
+    title: "You at work",
+    it: "Parlare di te e dire la tua",
+    promise: "Ti presenti, dici cosa pensi e non sei d'accordo senza bloccarti.",
+    status: "launch",
+    slug: "colloqui",
+    tint: "lime",
+    weeks: [
+      { n: 1, move: "Presentarti", moveEn: "Introducing yourself", topic: "So, what do you actually do?", episode: "Due persone si conoscono a un evento e spiegano il proprio lavoro in modo interessante.", phrases: ["I work in…", "I'm responsible for…", "What I enjoy most is…", "These days I'm focusing on…"] },
+      { n: 2, move: "Dare la tua opinione", moveEn: "Giving your opinion", topic: "Remote, hybrid or back to the office?", episode: "Due colleghi confrontano come lavorano meglio.", phrases: ["In my view…", "For me, the main thing is…", "I'd say that…", "It really depends on…"] },
+      { n: 3, move: "Non essere d'accordo con garbo", moveEn: "Disagreeing politely", topic: "Is AI making us lazy at work?", episode: "Un'entusiasta dell'AI e uno scettico discutono.", phrases: ["I see your point, but…", "I'm not sure I agree.", "That's true, although…", "Let me play devil's advocate."] },
+      { n: 4, move: "Fare buone domande", moveEn: "Asking good questions", topic: "What makes a good boss?", episode: "Un'intervista in cui chi ascolta porta la conversazione più a fondo.", phrases: ["What do you mean by…?", "Could you give me an example?", "How did that feel?", "What would you do differently?"] },
+      { n: 5, move: "Raccontare una storia", moveEn: "Telling a story", topic: "A mistake that taught me something", episode: "Una manager racconta un errore e cosa ha imparato.", phrases: ["It all started when…", "At first, I thought…", "Then suddenly…", "Looking back, I realised…"] },
+      { n: 6, move: "Spiegare in modo semplice", moveEn: "Explaining simply", topic: "Explain your job to a ten-year-old", episode: "Due amici provano a spiegarsi i rispettivi lavori senza gergo.", phrases: ["Basically…", "Think of it like…", "In other words…", "The simplest way to put it is…"] },
+      { n: 7, move: "Proporre e convincere", moveEn: "Proposing and persuading", topic: "The four-day week: should we try it?", episode: "Una dipendente propone la settimana corta al suo capo.", phrases: ["What if we…?", "The main benefit would be…", "I understand the concern, but…", "Why don't we try it for a month?"] },
+      { n: 8, move: "Il talk finale", moveEn: "Your final talk", topic: "Three minutes, one idea", episode: "Un esempio di talk breve, ben costruito.", phrases: ["Today I want to talk about…", "Here's why it matters.", "Let me give you an example.", "So, what can we do?"] },
+    ],
+  },
+  {
+    id: "s2",
+    title: "Working with others",
+    it: "Riunioni, feedback e persone",
+    promise: "Intervieni in riunione, dai feedback e dici di no con garbo.",
+    status: "soon",
+    slug: "riunioni",
+    tint: "lilac",
+    weeks: [
+      { n: 1, move: "Intervenire in una call", moveEn: "Jumping in", topic: "Sorry, can I jump in?", episode: "Una riunione online in cui qualcuno parla sempre e qualcuno mai.", phrases: ["Sorry to interrupt, but…", "Can I add something?", "Just to build on that…", "Going back to what Anna said…"] },
+      { n: 2, move: "Dare aggiornamenti", moveEn: "Giving updates", topic: "Quick update: where are we?", episode: "Uno stand-up di team: aggiornamenti chiari e brevi.", phrases: ["Quick update on…", "So far we've…", "The next step is…", "We're a bit behind on…"] },
+      { n: 3, move: "Chiedere chiarimenti", moveEn: "Checking understanding", topic: "Sorry, could you say that again?", episode: "Una call con un cliente che parla veloce e usa sigle.", phrases: ["Sorry, could you repeat that?", "Just to make sure I understood…", "What do you mean by…?", "So, if I've got this right…"] },
+      { n: 4, move: "Dare feedback", moveEn: "Giving feedback", topic: "Can I give you some feedback?", episode: "Una responsabile dà un feedback difficile in modo costruttivo.", phrases: ["Can I share some feedback?", "What worked really well was…", "One thing I'd change is…", "How do you see it?"] },
+      { n: 5, move: "Ricevere feedback", moveEn: "Taking feedback", topic: "Thanks, that's useful", episode: "Un collega riceve una critica e risponde senza mettersi sulla difensiva.", phrases: ["Thanks, that's helpful.", "Could you tell me more about…?", "I see what you mean.", "Next time I'll…"] },
+      { n: 6, move: "Dire di no", moveEn: "Saying no", topic: "I'd love to, but…", episode: "Un manager chiede l'ennesimo extra e la collega dice di no con garbo.", phrases: ["I'd love to help, but…", "I can't take that on right now.", "What I can do is…", "Could we look at priorities?"] },
+      { n: 7, move: "Negoziare", moveEn: "Negotiating", topic: "Let's find a middle ground", episode: "Fornitore e cliente trattano su tempi e budget.", phrases: ["What if we…?", "That might work if…", "Could you meet us halfway?", "Let's agree on…"] },
+      { n: 8, move: "Simulazione di riunione", moveEn: "The meeting", topic: "The meeting", episode: "Una riunione completa che usa tutte le mosse della stagione.", phrases: ["Let's get started.", "Does everyone agree?", "Let's move on to…", "To sum up…"] },
+    ],
+  },
+  {
+    id: "s3",
+    title: "Getting noticed",
+    it: "Presentare, convincere, colloqui",
+    promise: "Presenti un'idea, reggi le domande e affronti un colloquio.",
+    status: "soon",
+    slug: "presentazioni",
+    tint: "coral",
+    weeks: [
+      { n: 1, move: "Presentare un'idea", moveEn: "Pitching an idea", topic: "I have an idea", episode: "Una collega presenta un'idea al team in due minuti.", phrases: ["I'd like to propose…", "The problem is…", "My idea is…", "What do you think?"] },
+      { n: 2, move: "Spiegare dei dati", moveEn: "Talking about numbers", topic: "What the numbers say", episode: "Un analista spiega un grafico a chi non è del mestiere.", phrases: ["As you can see…", "The key number here is…", "This went up by…", "What this means is…"] },
+      { n: 3, move: "Reggere le domande", moveEn: "Handling questions", topic: "Good question", episode: "Dopo una presentazione arrivano domande difficili.", phrases: ["That's a good question.", "Let me make sure I understand…", "I don't have that number now, but…", "I'll get back to you on that."] },
+      { n: 4, move: "Networking e small talk", moveEn: "Small talk", topic: "So, how do you know the host?", episode: "Un evento di lavoro: rompere il ghiaccio e chiudere bene.", phrases: ["How do you know…?", "What brings you here?", "How did you get into that?", "It was great talking to you."] },
+      { n: 5, move: "Colloquio: presentarti", moveEn: "Interview: about you", topic: "Tell me about yourself", episode: "Due versioni della stessa risposta a un colloquio: una debole, una forte.", phrases: ["I'm currently working as…", "Over the past few years…", "What I'm proudest of is…", "That's why I'm interested in this role."] },
+      { n: 6, move: "Colloquio: domande difficili", moveEn: "Interview: tough questions", topic: "What's your biggest weakness?", episode: "Domande scomode e risposte oneste ma efficaci.", phrases: ["To be honest…", "Something I'm working on is…", "The reason I'm looking for a change is…", "In terms of salary…"] },
+      { n: 7, move: "Convincere", moveEn: "Persuading", topic: "Why should we choose you?", episode: "Una freelance convince un potenziale cliente.", phrases: ["What makes us different is…", "For example…", "The result would be…", "Shall we set up a call?"] },
+      { n: 8, move: "Il talk finale", moveEn: "Your final talk", topic: "Your story, in three minutes", episode: "Un talk personale: chi sei, cosa hai imparato, dove vai.", phrases: ["Three years ago…", "What changed was…", "What I learned is…", "Next, I want to…"] },
+    ],
+  },
+];
+
+export const LAUNCH_SEASON = SEASONS[0];
+
+export function seasonById(id: string) {
+  return SEASONS.find((s) => s.id === id);
+}
+
+export function weekKey(season: SeasonId, n: number, level: "B1" | "B2") {
+  return `${season}-w${n}-${level.toLowerCase()}`;
+}

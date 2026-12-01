@@ -1,7 +1,8 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { CalendarItem, Database, Lead, Topic } from "@/lib/types";
+import type { CalendarItem, Database, Lead, Topic, WeekPack } from "@/lib/types";
+import { SAMPLE_WEEK } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
 
@@ -122,4 +123,28 @@ export const localStore: Store = {
     });
   },
   listLeads: async () => [...((await read()).leads ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  listWeekPacks: async () => packsOf(await read()),
+  getWeekPack: async (id) => packsOf(await read()).find((p) => p.id === id),
+  saveWeekPack: async (pack) => {
+    await mutate((db) => {
+      const list = (db.weekPacks = packsOf(db));
+      const i = list.findIndex((p) => p.id === pack.id);
+      if (i >= 0) list[i] = pack;
+      else list.push(pack);
+    });
+  },
+  updateWeekPack: (id, patch) =>
+    mutate((db) => {
+      const list = (db.weekPacks = packsOf(db));
+      const pack = list.find((p) => p.id === id);
+      if (!pack) throw new Error(`Week ${id} not found`);
+      patch(pack);
+      pack.updatedAt = new Date().toISOString();
+      return pack;
+    }),
 };
+
+/** Older db.json files predate the programme: start them with the sample week. */
+function packsOf(db: Database): WeekPack[] {
+  return db.weekPacks ?? [structuredClone(SAMPLE_WEEK)];
+}

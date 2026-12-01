@@ -1,0 +1,109 @@
+"use client";
+import { useState } from "react";
+import type { WeekPack } from "@/lib/types";
+import { PodcastPlayer } from "@/components/topic/PodcastPlayer";
+
+// Blocks shared by the Studio week workspace and the participant's weekly page.
+
+export function EpisodeBlock({ pack }: { pack: WeekPack }) {
+  return (
+    <div>
+      <p className="mb-1 text-[14px] text-ink-2">{pack.episode.summary}</p>
+      <PodcastPlayer podcast={pack.episode} />
+    </div>
+  );
+}
+
+export function KitBlock({ pack }: { pack: WeekPack }) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="rounded-[22px] border border-line bg-card p-5 md:p-6">
+        <p className="mb-4 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">Le frasi della settimana</p>
+        <ul className="divide-y divide-line">
+          {pack.kit.phrases.map((p) => (
+            <li key={p.en} className="grid gap-1 py-3 sm:grid-cols-[1fr_1fr] sm:gap-4">
+              <div>
+                <p className="display text-[18px] leading-snug">{p.en}</p>
+                <p className="text-[13px] text-muted">{p.it}</p>
+              </div>
+              <p className="text-[13.5px] leading-snug text-ink-2">{p.use}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="grid content-start gap-6">
+        <div className="rounded-[22px] bg-[#efecff] p-5 md:p-6">
+          <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Parole del tema</p>
+          <ul className="space-y-2 text-[14px]">
+            {pack.kit.words.map((w) => (
+              <li key={w.en}><strong>{w.en}</strong> <span className="text-ink-2">· {w.it}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-[22px] bg-[#ffe9e4] p-5 md:p-6">
+          <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Errori da italiani</p>
+          <ul className="space-y-3 text-[14px]">
+            {pack.kit.mistakes.map((m) => (
+              <li key={m.wrong}>
+                <p><span className="text-ink/50 line-through">{m.wrong}</span> → <strong>{m.right}</strong></p>
+                <p className="text-[13px] text-ink-2">{m.why}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ExercisesBlock({ pack }: { pack: WeekPack }) {
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const done = Object.keys(answers).length;
+  const correct = pack.exercises.filter((e, i) => answers[i] === e.answer).length;
+  return (
+    <div>
+      {done > 0 && (
+        <p className="mb-3 text-[13px] text-muted" aria-live="polite">
+          {correct}/{done} corrette <button className="ml-2 underline" onClick={() => setAnswers({})}>Ricomincia</button>
+        </p>
+      )}
+      <ol className="grid gap-4 md:grid-cols-2">
+        {pack.exercises.map((ex, i) => {
+          const picked = answers[i];
+          const answered = picked !== undefined;
+          return (
+            <li key={i} className="rounded-[22px] border border-line bg-card p-5">
+              <p className="mb-4 text-[15.5px] font-semibold leading-snug">{ex.question}</p>
+              <div className="flex flex-col gap-2">
+                {ex.options.map((o, oi) => {
+                  const isRight = oi === ex.answer;
+                  const state = !answered ? "border-line-2 hover:border-ink" : isRight ? "border-ok bg-ok-soft" : oi === picked ? "border-bad bg-bad-soft" : "border-line opacity-60";
+                  return (
+                    <button key={oi} disabled={answered} onClick={() => setAnswers((a) => ({ ...a, [i]: oi }))}
+                      className={`rounded-xl border px-3 py-2 text-left text-[14px] transition-colors ${state}`}>
+                      {o}
+                    </button>
+                  );
+                })}
+              </div>
+              {answered && <p className="mt-3 text-[13px] text-ink-2"><strong>{picked === ex.answer ? "Esatto." : "Non proprio."}</strong> {ex.explanation}</p>}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+export function QuestionsBlock({ pack }: { pack: WeekPack }) {
+  return (
+    <ol className="grid gap-3 md:grid-cols-3">
+      {pack.questions.map((q, i) => (
+        <li key={q} className="rounded-[22px] bg-ink p-5 text-paper">
+          <p className="display mb-2 text-[15px] text-lime">0{i + 1}</p>
+          <p className="display text-[19px] leading-snug text-paper">{q}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}

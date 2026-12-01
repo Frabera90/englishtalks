@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { SEASONS, weekKey } from "@/data/curriculum";
+import { listWeekPacks } from "@/lib/store";
+import { PageHeader } from "@/components/ui";
+import type { WeekPack } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const LEVELS = ["B1", "B2"] as const;
+
+export default async function ProgrammePage() {
+  let packs: WeekPack[] = [];
+  let error: string | null = null;
+  try {
+    packs = await listWeekPacks();
+  } catch (e) {
+    error = e instanceof Error ? e.message : String(e);
+  }
+  const byId = new Map(packs.map((p) => [p.id, p]));
+  const launch = SEASONS.filter((s) => s.status === "launch");
+  const total = launch.length * 8 * LEVELS.length;
+  const ready = launch.flatMap((s) => s.weeks.flatMap((w) => LEVELS.map((l) => byId.get(weekKey(s.id, w.n, l))))).filter((p) => p?.status === "reviewed").length;
+
+  return (
+    <div className="animate-rise">
+      <PageHeader eyebrow="Il programma" title={<>Tre stagioni, <em>otto settimane</em> l&apos;una.</>}>
+        <p className="max-w-xl text-[15px] text-ink-2">
+          Ogni settimana ha un tema e una mossa di conversazione. Per ognuna, a ogni livello, lo Studio produce il pacchetto completo:
+          audio, frasi, esercizi, domande, guida del tutor e schede dei ruoli.
+        </p>
+        <p className="mt-3 text-[14px] font-bold">Pronte per il lancio: {ready} di {total} settimane riviste.</p>
+      </PageHeader>
+
+      {error && (
+        <p className="mb-8 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">
+          Non riesco a leggere le settimane: {error}. Se usi Supabase, esegui la migrazione <code>003_week_packs.sql</code>.
+        </p>
+      )}
+
+      {SEASONS.map((s, si) => (
+        <section key={s.id} className="mt-12">
+          <div className="mb-4 flex flex-wrap items-baseline gap-3">
+            <h2 className="display text-[28px]">Stagione {si + 1} · {s.title}</h2>
+            <span className="text-[14px] text-ink-2">{s.it}</span>
+            <span className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] ${s.status === "launch" ? "bg-lime" : "bg-paper-2 text-muted"}`}>
+              {s.status === "launch" ? "Lancio" : "In preparazione"}
+            </span>
+          </div>
+          <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {s.weeks.map((w) => (
+              <li key={w.n} className="flex flex-col rounded-2xl border border-line bg-card p-4">
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">Settimana {w.n} · {w.move}</p>
+                <p className="display mt-1 mb-4 text-[18px] leading-snug">{w.topic}</p>
+                <div className="mt-auto flex gap-2">
+                  {LEVELS.map((l) => {
+                    const id = weekKey(s.id, w.n, l);
+                    const p = byId.get(id);
+                    const state = !p ? "Da creare" : p.status === "reviewed" ? "Rivista" : "Bozza";
+                    const cls = !p ? "border-line-2 text-muted" : p.status === "reviewed" ? "border-ink bg-lime" : "border-ink bg-[#efecff]";
+                    return (
+                      <Link key={l} href={`/studio/percorsi/${id}`} className={`flex-1 rounded-xl border px-3 py-2 text-[12.5px] transition-transform hover:-translate-y-0.5 ${cls}`}>
+                        <strong>{l}</strong> · {state}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}

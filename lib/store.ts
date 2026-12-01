@@ -17,3 +17,7 @@ export const updateCalendarItem = (id: string, patch: Parameters<typeof store.up
 export const deleteCalendarItem = (id: string) => store.deleteCalendarItem(id);
 export const addLead = (lead: Parameters<typeof store.addLead>[0]) => store.addLead(lead);
 export const listLeads = () => store.listLeads();
+export const listWeekPacks = () => store.listWeekPacks();
+export const getWeekPack = (id: string) => store.getWeekPack(id);
+export const saveWeekPack = (p: Parameters<typeof store.saveWeekPack>[0]) => store.saveWeekPack(p);
+export const updateWeekPack = (id: string, patch: Parameters<typeof store.updateWeekPack>[1]) => store.updateWeekPack(id, patch);

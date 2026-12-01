@@ -1,0 +1,153 @@
+import "server-only";
+import { z } from "zod";
+import { callJSON } from "./claude";
+import { seasonById } from "@/data/curriculum";
+import { getWeekPack, saveWeekPack, updateWeekPack } from "@/lib/store";
+import type { PackLevel, Recap, WeekPack } from "@/lib/types";
+
+// Generates one week of the programme: the week's audio script, the phrase kit,
+// exercises, session questions, the tutor's minute-by-minute guide and role cards.
+// Also drafts a participant's recap from the tutor's notes.
+
+const SYSTEM = `You write the weekly materials of English Talks: small, fixed groups (max 5) of Italian professionals aged 25–45, level B1–B2, who practise speaking English about work and the professional world with a tutor.
+What we sell: "In Italian you know what to say. Here you learn to say it in English too." The core fear is being judged and sounding less competent in English.
+
+METHOD — every week has one theme and one conversation move. Participants listen to a short dialogue (the week's audio), study a phrase kit, then speak for 60 minutes with their group.
+
+VOICE
+- Warm, smart, a little witty. Never a textbook, never corporate jargon. Realistic workplace situations an Italian professional would recognise.
+- Dialogues: two named characters with distinct views, natural turn-taking, the move used visibly 4–6 times. No facts, statistics, companies or quotes presented as real.
+- Italian text (translations, notes, instructions for the tutor) in natural Italian, short sentences.
+
+OUTPUT
+- Reply with ONLY one JSON object inside a \`\`\`json code block, matching the requested shape exactly.`;
+
+const LEVEL: Record<PackLevel, string> = {
+  B1: "CEFR B1: short sentences (average ≤ 12 words), present/past simple, present perfect, common phrasal verbs, no idioms without context. Dialogue 12–14 lines.",
+  B2: "CEFR B2: natural sentences, some idioms in context, hedging. Dialogue 14–16 lines.",
+};
+
+const PackSchema = z.object({
+  episode: z.object({
+    title: z.string(),
+    summary: z.string(),
+    hostName: z.string(),
+    guestName: z.string(),
+    lines: z.array(z.object({ speaker: z.enum(["host", "guest"]), text: z.string() })).min(10),
+  }),
+  kit: z.object({
+    phrases: z.array(z.object({ en: z.string(), it: z.string(), use: z.string() })).min(6),
+    words: z.array(z.object({ en: z.string(), it: z.string() })).min(4),
+    mistakes: z.array(z.object({ wrong: z.string(), right: z.string(), why: z.string() })).min(3),
+  }),
+  exercises: z
+    .array(
+      z.object({
+        type: z.enum(["multiple_choice", "true_false"]),
+        question: z.string(),
+        options: z.array(z.string()).min(2),
+        answer: z.number().int().min(0),
+        explanation: z.string(),
+      }),
+    )
+    .min(3),
+  questions: z.array(z.string()).length(3),
+  tutorGuide: z.array(z.object({ minute: z.string(), title: z.string(), instructions: z.string() })).min(4),
+  roleCards: z.array(z.object({ role: z.string(), brief: z.string() })).min(2),
+});
+
+export function parsePackId(id: string) {
+  const m = /^(s[123])-w([1-8])-(b1|b2)$/.exec(id);
+  if (!m) return null;
+  const season = seasonById(m[1]);
+  const week = season?.weeks.find((w) => w.n === Number(m[2]));
+  if (!season || !week) return null;
+  return { season, week, level: m[3].toUpperCase() as PackLevel };
+}
+
+export async function generateWeekPack(id: string): Promise<WeekPack> {
+  const parsed = parsePackId(id);
+  if (!parsed) throw new Error(`Settimana non valida: ${id}`);
+  const { season, week, level } = parsed;
+  const prev = season.weeks.filter((w) => w.n < week.n).map((w) => w.move).join(", ") || "none";
+
+  const prompt = `Write the full pack for this week.
+
+SEASON ${season.id.toUpperCase()} · "${season.title}" (${season.it}) — by the end: ${season.promise}
+WEEK ${week.n} of 8
+THEME: ${week.topic}
+MOVE OF THE WEEK: ${week.moveEn} (${week.move})
+AUDIO IDEA: ${week.episode}
+SAMPLE PHRASES FOR THE MOVE: ${week.phrases.join(" | ")}
+MOVES ALREADY PRACTISED THIS SEASON: ${prev}
+LEVEL: ${LEVEL[level]}
+
+Return:
+{
+  "episode": { "title": "English", "summary": "one line in Italian", "hostName": "first name", "guestName": "first name", "lines": [{ "speaker": "host"|"guest", "text": "…" }] },
+  "kit": {
+    "phrases": [{ "en": "phrase for the move", "it": "traduzione naturale", "use": "quando usarla, in italiano, una riga" }],   // 8–10, include the sample phrases
+    "words": [{ "en": "theme word or chunk", "it": "traduzione" }],   // 5
+    "mistakes": [{ "wrong": "typical Italian mistake for this move or theme", "right": "correct version", "why": "spiegazione in italiano, una riga" }]   // 3–4
+  },
+  "exercises": [ 4 items: "multiple_choice" (3 options) or "true_false" (options ["True","False"]); "answer" = index of the right option; "explanation" in Italian; at least one checks the audio, at least two practise the move ],
+  "questions": [ exactly 3 open questions for the session, in English, about the theme, that invite disagreement or stories ],
+  "tutorGuide": [ 5 steps with "minute" ("00–10", "10–25", "25–45", "45–55", "55–60"), "title" (Italian), "instructions" (Italian, concrete: what to say, the rule of the step, what to watch for). Shape: warm-up with no corrections; pairs with assigned positions; whole group where everyone must use the move at least once; a work scene (hot seat, 90 seconds each, "say it again, shorter"); corrections ],
+  "roleCards": [ 2 cards for the work scene: "role" (Italian), "brief" (Italian, 1–2 sentences, a realistic situation that requires the move) ]
+}`;
+
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema, maxTokens: 9000 });
+  const existing = await getWeekPack(id);
+  const pack: WeekPack = {
+    id,
+    season: season.id,
+    week: week.n,
+    level,
+    status: "draft",
+    updatedAt: new Date().toISOString(),
+    ...data,
+    recaps: existing?.recaps ?? [],
+  };
+  // Answers must point at a real option.
+  pack.exercises = pack.exercises.filter((e) => e.answer < e.options.length);
+  await saveWeekPack(pack);
+  return pack;
+}
+
+const RecapSchema = z.object({
+  wentWell: z.array(z.string()).min(1).max(3),
+  corrections: z.array(z.object({ said: z.string(), better: z.string(), why: z.string() })).min(1).max(3),
+  task: z.string(),
+});
+
+export async function draftRecap(id: string, participant: string, notes: string): Promise<WeekPack> {
+  const pack = await getWeekPack(id);
+  if (!pack) throw new Error(`Settimana ${id} non trovata`);
+  const parsed = parsePackId(id);
+  const prompt = `Draft the personal recap for ${participant} after this week's session.
+
+THEME: ${parsed?.week.topic ?? pack.episode.title}
+MOVE OF THE WEEK: ${parsed?.week.moveEn ?? ""}
+LEVEL: ${pack.level}
+TUTOR'S NOTES (the only facts you may use; do not invent anything they did not say):
+${notes}
+
+Return:
+{
+  "wentWell": [ 1–3 specific things they did well, in Italian, second person, warm but concrete ],
+  "corrections": [ 1–3 items: "said" = what they said (English, from the notes), "better" = a natural version, "why" = in Italian, one line ],
+  "task": "one small task for the week, in Italian, doable in 5 minutes (e.g. a 60-second voice note using two phrases from the kit)"
+}`;
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema: RecapSchema, maxTokens: 1500 });
+  const recap: Recap = {
+    id: crypto.randomUUID(),
+    participant,
+    notes,
+    draft: data,
+    status: "draft",
+    createdAt: new Date().toISOString(),
+  };
+  return updateWeekPack(id, (p) => {
+    p.recaps = [recap, ...(p.recaps ?? [])];
+  });
+}

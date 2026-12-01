@@ -23,7 +23,7 @@ Al primo avvio `data/db.json` viene creato dai contenuti di esempio della settim
 
 ## Messa online (Vercel + Supabase)
 
-1. **Supabase**: SQL editor → esegui `supabase/migrations/001_init.sql` e poi `002_leads.sql`.
+1. **Supabase**: SQL editor → esegui `supabase/migrations/001_init.sql` e poi `002_leads.sql` e `003_week_packs.sql`.
 2. **Vercel**: importa il repository da GitHub (framework Next.js, nessuna modifica alle impostazioni).
 3. In Vercel → Settings → Environment Variables imposta:
 
@@ -83,3 +83,10 @@ data/seed.ts           contenuti di esempio
 1. Creare il progetto Supabase, eseguire la migration, deploy su Vercel; login del team
 2. Pubblicazione: Buffer o API dirette, invio newsletter con Brevo, job programmato
 3. Sito pubblico: landing, percorso per l'utente, prenotazione sessioni con Stripe
+
+## Il programma (stagioni e settimane)
+
+- `data/curriculum.ts`: le 3 stagioni da 8 settimane (tema + mossa di conversazione). È l'unica fonte per landing, Studio e documento.
+- Studio → **Percorsi**: per ogni settimana e livello (B1, B2) genera il pacchetto completo (audio, kit di frasi, errori tipici, esercizi, domande, guida del tutor, schede ruolo) e prepara i riepiloghi personali dagli appunti del tutor.
+- `/settimana/<id>` (es. `/settimana/s1-w3-b2`): la pagina che riceve il partecipante. Visibile solo quando la settimana è segnata come rivista.
+- Su Supabase serve la migrazione `supabase/migrations/003_week_packs.sql`.

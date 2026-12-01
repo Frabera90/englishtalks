@@ -174,4 +174,52 @@ export interface Database {
   topics: Topic[];
   calendar: CalendarItem[];
   leads?: Lead[];
+  weekPacks?: WeekPack[];
+}
+
+// ── The programme (seasons → weeks). Curriculum lives in data/curriculum.ts;
+// a WeekPack is everything produced for one week at one level.
+
+export type PackLevel = "B1" | "B2";
+export type PackStatus = "draft" | "reviewed";
+
+export interface Recap {
+  id: string;
+  participant: string;
+  notes: string; // the tutor's raw notes
+  draft?: {
+    wentWell: string[];
+    corrections: { said: string; better: string; why: string }[];
+    task: string;
+  };
+  status: "draft" | "approved";
+  createdAt: string;
+}
+
+export interface WeekPack {
+  id: string; // e.g. s1-w3-b2 (see weekKey)
+  season: "s1" | "s2" | "s3";
+  week: number;
+  level: PackLevel;
+  status: PackStatus;
+  isSample?: boolean;
+  updatedAt: string;
+  episode: {
+    title: string;
+    summary: string; // one line in Italian
+    hostName: string;
+    guestName: string;
+    lines: PodcastLine[];
+    audioUrl?: string;
+  };
+  kit: {
+    phrases: { en: string; it: string; use: string }[]; // the move
+    words: { en: string; it: string }[]; // the theme
+    mistakes: { wrong: string; right: string; why: string }[]; // typical Italian errors
+  };
+  exercises: Exercise[];
+  questions: string[]; // the session's 3 questions, shared in advance
+  tutorGuide: { minute: string; title: string; instructions: string }[];
+  roleCards: { role: string; brief: string }[];
+  recaps: Recap[];
 }

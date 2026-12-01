@@ -1,0 +1,71 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getWeekPack } from "@/lib/store";
+import { parsePackId } from "@/lib/engine/weekpack";
+import { SAMPLE_WEEK } from "@/data/weekSample";
+import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock } from "@/components/week/WeekBlocks";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "La tua settimana · English Talks", robots: { index: false, follow: false } };
+
+// The participant's page for one week: listen, learn the phrases, practise, read the questions.
+// Shown only once the week has been reviewed (or for the hand-written sample).
+
+export default async function ParticipantWeek({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const parsed = parsePackId(id);
+  if (!parsed) notFound();
+  const pack = (await getWeekPack(id).catch(() => undefined)) ?? (id === SAMPLE_WEEK.id ? SAMPLE_WEEK : undefined);
+  if (!pack || (pack.status !== "reviewed" && !pack.isSample)) notFound();
+  const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
+
+  const steps = [
+    { n: "1", title: "Ascolta", when: "Lunedì", body: <EpisodeBlock pack={pack} /> },
+    { n: "2", title: "Le parole che ti servono", when: "Prima della sessione", body: <KitBlock pack={pack} /> },
+    { n: "3", title: "Esercitati", when: "10 minuti", body: <ExercisesBlock pack={pack} /> },
+    { n: "4", title: "Le domande di giovedì", when: "Pensaci prima", body: <QuestionsBlock pack={pack} /> },
+  ];
+
+  return (
+    <div className="min-h-screen">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 md:px-8">
+        <Link href="/" aria-label="English Talks">
+          <Image src="/brand/logo.png" alt="English Talks" width={824} height={430} className="h-10 w-auto" />
+        </Link>
+        <span className="rounded-full bg-lime px-3 py-1 text-[12px] font-extrabold">{parsed.level}</span>
+      </header>
+      <main className="mx-auto max-w-5xl px-5 pb-20 md:px-8">
+        <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
+          Stagione {seasonIndex} · {parsed.season.title} · Settimana {parsed.week.n} di 8
+        </p>
+        <h1 className="display mt-2 text-[40px] leading-[1.02] md:text-[58px]">{parsed.week.topic}</h1>
+        <p className="mt-4 max-w-2xl text-[17px]">
+          Questa settimana alleni una mossa: <strong>{parsed.week.move.toLowerCase()}</strong>. Ascolta l&apos;audio, ripassa le frasi
+          e arriva giovedì con qualcosa da dire.
+        </p>
+        {pack.isSample && <p className="mt-3 text-[13px] text-muted">Settimana di esempio: l&apos;audio qui è un&apos;anteprima con la voce del browser.</p>}
+
+        <div className="mt-12 space-y-14">
+          {steps.map((s) => (
+            <section key={s.n}>
+              <div className="mb-5 flex flex-wrap items-baseline gap-3 border-t-2 border-ink pt-5">
+                <span className="display grid h-10 w-10 place-items-center rounded-[10px_20px_10px_20px] bg-lime text-[18px]">{s.n}</span>
+                <h2 className="display text-[28px]">{s.title}</h2>
+                <span className="text-[13px] text-muted">{s.when}</span>
+              </div>
+              {s.body}
+            </section>
+          ))}
+        </div>
+
+        <section className="mt-16 rounded-[28px] bg-ink px-7 py-9 text-paper md:px-10">
+          <h2 className="display text-[30px] text-paper">See you on Thursday.</h2>
+          <p className="mt-2 max-w-xl text-[15px] text-paper/80">
+            Se vuoi, prima della sessione registra un vocale di 60 secondi con la tua opinione e mandalo al tutor. Dopo la sessione ricevi il tuo riepilogo personale.
+          </p>
+        </section>
+      </main>
+    </div>
+  );
+}
