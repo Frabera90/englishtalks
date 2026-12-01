@@ -5,7 +5,7 @@ export const SESSION_COOKIE = "et_studio";
 const MAX_AGE_DAYS = 30;
 
 function secret() {
-  return process.env.STUDIO_SECRET || process.env.STUDIO_PASSWORD || "";
+  return (process.env.STUDIO_SECRET || process.env.STUDIO_PASSWORD || "").trim();
 }
 
 export function authEnabled() {
@@ -38,8 +38,10 @@ export async function verifySessionToken(token: string | undefined) {
 }
 
 export async function passwordMatches(input: string) {
-  const expected = process.env.STUDIO_PASSWORD;
+  // Spaces or line breaks pasted by mistake into Vercel (or typed) don't count.
+  const expected = process.env.STUDIO_PASSWORD?.trim();
   if (!expected) return false;
+  input = input.trim();
   // Compare HMACs so timing doesn't leak the password length or content.
   return safeEqual(await hmac(`pw:${input}`), await hmac(`pw:${expected}`));
 }
