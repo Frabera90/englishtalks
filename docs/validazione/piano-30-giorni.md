@@ -8,7 +8,7 @@ Regola: niente lavoro su prodotto o tecnologia che non serva a vendere o a conse
 
 ## 1. Cosa vogliamo sapere (l'unica domanda)
 
-> **Ci sono abbastanza italiani che pagano 39 € al mese per parlare inglese ogni settimana con lo stesso piccolo gruppo, e troviamo tutor bravi a un costo che lascia margine?**
+> **Ci sono abbastanza italiani che pagano 39 € al mese per parlare inglese ogni settimana in piccoli gruppi del loro livello, e troviamo tutor bravi a un costo che lascia margine?**
 
 L'Open Talk da 10 € è un segnale intermedio. **La prova vera è la prevendita del "Gruppo fondatori"**: il primo mese di Club pagato in anticipo, con partenza nella settimana del 11 gennaio e soddisfatti o rimborsati dopo la prima sessione.
 
@@ -87,7 +87,7 @@ Solo cose che servono a incassare e a misurare:
 **Offerta**
 - 25 € a sessione di 60 minuti, pagati mensilmente.
 - Zero preparazione: kit, scaletta e domande pronti.
-- Stesso gruppo ogni settimana; reddito ricorrente se i gruppi crescono.
+- Slot fisso ogni settimana con persone dello stesso livello; reddito ricorrente se gli iscritti crescono.
 - Come tutor fondatore, contribuisce a definire il metodo.
 
 **Canali** (in ordine di velocità)
@@ -169,7 +169,7 @@ In 30 giorni un profilo Instagram nuovo raggiunge pochissime persone. **I primi 
 ## 6. L'Open Talk come momento di vendita
 
 L'Open Talk è il prodotto in prova **e** il momento di chiusura della vendita. Scaletta (in aggiunta a `OPEN_TALK_FLOW`):
-- **Minuti 55–60:** un fondatore spiega il Club in 60 secondi: stesso gruppo, ogni giovedì, kit e audio il lunedì, 39 € al mese. Poi l'offerta fondatori, valida fino al 10 gennaio, con prima sessione nella settimana dell'11 gennaio e rimborso se la prima sessione non convince.
+- **Minuti 55–60:** un fondatore spiega il Club in 60 secondi: piccoli gruppi del tuo livello con persone sempre nuove, ogni giovedì, kit e audio il lunedì, 39 € al mese. Poi l'offerta fondatori, valida fino al 10 gennaio, con prima sessione nella settimana dell'11 gennaio e rimborso se la prima sessione non convince.
 - **Entro 2 ore:** email con il link di pagamento, il riepilogo della sessione e un sondaggio di 3 domande:
   1. Quanto ti è servito (1–10)?
   2. Entreresti nel Club?

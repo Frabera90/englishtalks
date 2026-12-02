@@ -8,7 +8,7 @@ import { Photo } from "@/components/site/Photo";
 export const metadata = {
   title: "English Talks — Il club dove il tuo inglese resta vivo, con persone come te.",
   description:
-    "Non un corso, un club: ogni settimana parli inglese online con lo stesso piccolo gruppo di professionisti e un tutor, di lavoro, idee e di tutto ciò che ci gira intorno. Lo tieni allenato, lo migliori e lo condividi con persone come te. Livello B1–B2.",
+    "Non un corso, un club: ogni settimana parli inglese online in piccoli gruppi di professionisti del tuo livello, con un tutor, di lavoro, idee e di tutto ciò che ci gira intorno. Lo tieni allenato, lo migliori e lo condividi con persone sempre nuove. Livello B1–B2.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -167,7 +167,7 @@ const WEEK = [
   { when: "Prima della sessione", title: "Ti prepari", tint: "lime" as Tint, photo: "",  alt: "",
     body: "Il kit: le frasi per la mossa, le parole del tema, gli errori tipici degli italiani, qualche esercizio, le 3 domande che ti faremo e una prova a voce da fare da solo." },
   { when: "Giovedì · 60 minuti", title: "Parli", tint: "lime" as Tint, photo: "videocall", alt: "Una sessione in videochiamata con tre partecipanti",
-    body: "Con il tuo gruppo di massimo 5 persone e il tutor. Arrivi sapendo cosa dire, quindi parli davvero." },
+    body: "In un gruppo di massimo 5 persone del tuo livello, con il tutor. Arrivi sapendo cosa dire, quindi parli davvero." },
   { when: "Venerdì", title: "Rivedi", tint: "coral" as Tint, photo: "dopo", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
     body: "Il tuo riepilogo personale: cosa hai detto bene, le tue 3 correzioni e un piccolo compito. Lunedì esce il nuovo audio." },
 ];
@@ -183,26 +183,26 @@ const SESSION_FLOW = [
 const WHY_GROUP = [
   { title: "Lo tieni allenato", body: "L'inglese che non usi si arrugginisce. Qui hai un appuntamento fisso ogni settimana, un tema da preparare e un gruppo che ti aspetta: è più facile esserci che saltare." },
   { title: "Lo migliori", body: "Non si chiacchiera e basta. Arrivi preparato, provi, il tutor ti dà un commento preciso e riprovi subito. Con gli errori tipici di noi italiani, da “I'm agree” al tradurre parola per parola." },
-  { title: "Lo condividi", body: "Le stesse persone per tutta la stagione: professionisti del tuo livello, curiosi come te. Ci si conosce, ci si incoraggia, si discute davvero. Settimana dopo settimana il gruppo diventa il tuo." },
+  { title: "Lo condividi", body: "Ogni settimana persone diverse del tuo livello: professionisti curiosi come te, con lavori e idee diversi. Esci dalla zona di comfort, ascolti punti di vista nuovi e ti abitui a parlare con chiunque." },
 ];
 
 const COMMUNITY = [
-  { icon: "people" as const, title: "Lo stesso gruppo, stagione dopo stagione", body: "Ci si presenta alla prima sessione e si va avanti insieme, anche da una stagione all'altra." },
-  { icon: "doc" as const, title: "La chat del tuo gruppo", body: "Per scambiarsi un link, un dubbio, un vocale. In inglese, se vi va." },
+  { icon: "people" as const, title: "Gruppi che cambiano", body: "Ogni settimana compagni diversi, sempre del tuo livello: voci, accenti e idee nuove. E se un giorno non puoi, ti unisci a un altro orario." },
+  { icon: "doc" as const, title: "La chat della community", body: "Per ritrovarsi tra una sessione e l'altra: un link, un dubbio, un vocale. In inglese, se vi va." },
   { icon: "globe" as const, title: "Open Talks, ogni mese", body: "Un incontro aperto con i membri di tutti i gruppi e chi vuole provare: facce nuove, temi nuovi." },
   { icon: "spark" as const, title: "Presto, anche dal vivo", body: "Aperitivi in inglese nelle città dove siamo in tanti." },
 ];
 
 const FAQ = [
-  { q: "Ho paura di fare brutta figura davanti agli altri.", a: "È normalissimo, ed è proprio il punto. Il gruppo è piccolo, sempre lo stesso, e tutti hanno il tuo livello: nessuno è lì per giudicarti. Arrivi preparato, si parte da esercizi semplici e si alza l'asticella un passo alla volta." },
-  { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici, con persone diverse ogni volta. Qui hai il tuo gruppo: le stesse persone ogni settimana, un tema da preparare e un tutor che ti corregge. Alla fine senti la differenza tra la tua prima e la tua ultima registrazione, e hai conosciuto persone nuove." },
-  { q: "Conoscerò davvero le altre persone?", a: "Sì, è il punto. Il gruppo resta lo stesso per tutta la stagione e da una stagione all'altra: ci si presenta, c'è la chat del gruppo, ci si ritrova agli Open Talks con gli altri membri. E presto aperitivi in inglese dal vivo." },
+  { q: "Ho paura di fare brutta figura davanti agli altri.", a: "È normalissimo, ed è proprio il punto. Il gruppo è piccolo e tutti hanno il tuo livello: nessuno è lì per giudicarti. Arrivi preparato, si parte da esercizi semplici e si alza l'asticella un passo alla volta." },
+  { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici, con persone diverse ogni volta. Qui ogni settimana prepari un tema e lo alleni in un piccolo gruppo del tuo livello, con un tutor che ti corregge. Alla fine senti la differenza tra la tua prima e la tua ultima registrazione, e hai conosciuto tante persone nuove." },
+  { q: "Conoscerò davvero le altre persone?", a: "Sì, tante, ed è il punto. I gruppi cambiano di settimana in settimana, quindi parli ogni volta con persone diverse; poi c'è la chat della community e gli Open Talks, dove ci si ritrova tutti. E presto aperitivi in inglese dal vivo." },
   { q: "Lo parlavo bene, ma ora l'ho perso un po'. Fa per me?", a: "Sì: tenere vivo l'inglese è uno dei motivi migliori per entrare. Con un'ora a settimana e un gruppo che ti aspetta, torna fluido in fretta e non si arrugginisce più." },
   { q: "Quanto tempo serve a settimana?", a: "Circa 30 minuti di preparazione, quando vuoi (audio, frasi, qualche esercizio, le domande), più l'ora dal vivo. Se hai tempo, una lettura breve e un esercizio di speaking: rispondi a voce a una domanda, riascoltati e confrontati con una risposta modello." },
   { q: "Si parla solo di lavoro?", a: "Il lavoro è il centro, ma si parla di tutta la vita professionale: carriera, soldi e costo della vita, tecnologia e AI, equilibrio, il mondo fuori dall'Italia. Temi che fanno discutere con curiosità, senza politica." },
-  { q: "Da quale stagione parto?", a: "Dalla Stagione 1, l'unica già aperta. Il tuo gruppo poi prosegue con la 2 e la 3, che sono in preparazione." },
-  { q: "E se salto una settimana?", a: "Hai comunque l'audio, il kit e le domande, e il gruppo ti ritrova la settimana dopo. Se c'è posto, puoi recuperare la sessione con un altro gruppo." },
-  { q: "Come vengono formati i gruppi?", a: "Per livello e per disponibilità oraria. Da 3 a 5 persone, che restano le stesse per tutta la stagione." },
+  { q: "Da quale stagione parto?", a: "Dalla Stagione 1, l'unica già aperta. Poi prosegui con la 2 e la 3, che sono in preparazione." },
+  { q: "E se salto una settimana?", a: "Hai comunque l'audio, il kit e le domande, e la settimana dopo entri in un gruppo come sempre. Se c'è posto, puoi recuperare la sessione con un altro gruppo." },
+  { q: "Come vengono formati i gruppi?", a: "Per livello e per orario: da 3 a 5 persone dello stesso livello. I compagni cambiano di settimana in settimana, così ti abitui a voci, accenti e punti di vista sempre nuovi. Il percorso e i materiali restano gli stessi per tutti." },
   { q: "Che livello serve?", a: "B1–B2: capisci l'inglese ma ti blocchi quando lo parli. Non è adatto a chi parte da zero, perché si parla dal primo minuto. Se non sai il tuo livello, fai il test sul sito (pagina /livello): 5 minuti, gratis, ti dice in quale gruppo entrare." },
   { q: "Quando pago?", a: "Ora riservi solo il posto, senza pagare. Ti scriviamo con data, orario e prezzo definitivo: paghi solo dopo la conferma." },
 ];
@@ -223,7 +223,7 @@ export default function Landing() {
               Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te.
             </p>
             <p className="mt-3 max-w-lg text-[16px] leading-snug text-ink-2 md:text-[17px]">
-              Non è un corso: è un club. Ogni settimana ti ritrovi online con lo stesso piccolo gruppo e un tutor, e si parla di lavoro, di idee e di tutto ciò che ci gira intorno. Lo tieni allenato, lo migliori e intanto conosci persone nuove.
+              Non è un corso: è un club. Ogni settimana ti ritrovi online in un piccolo gruppo del tuo livello, con un tutor, e si parla di lavoro, di idee e di tutto ciò che ci gira intorno. I gruppi cambiano: conosci persone nuove, ascolti punti di vista diversi e il tuo inglese si abitua a tutto.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#percorso" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Entra nel club <span aria-hidden>→</span></a>
@@ -231,7 +231,7 @@ export default function Landing() {
             </div>
             <p className="mt-4 text-[14px] text-ink-2">Non sai se sei B1 o B2? <a href="/livello" className="font-bold underline underline-offset-4">Fai il test di livello</a> · 5 minuti, gratis.</p>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
-              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Un gruppo fisso, max 5 persone</li>
+              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Piccoli gruppi, max 5 persone</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.clock}</span>Un&apos;ora a settimana, online</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.bars}</span>Livello B1–B2</li>
             </ul>
@@ -303,7 +303,7 @@ export default function Landing() {
               <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-ink-2">La community</p>
               <h2 className="display text-[40px] leading-[1.02] md:text-[54px]">Find your <Underlined>people.</Underlined></h2>
               <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-2">
-                Il bello del club sono le persone. Professionisti tra i 25 e i 45 anni, con il tuo livello e la tua voglia di confrontarti: lavori diversi, idee diverse, la stessa voglia di parlarne in inglese. Dopo qualche settimana sai chi c&apos;è, ti aspettano, e parlare viene naturale.
+                Il bello del club sono le persone. Professionisti tra i 25 e i 45 anni, con il tuo livello e la tua voglia di confrontarti: lavori diversi, idee diverse, la stessa voglia di parlarne in inglese. Ogni settimana incontri qualcuno di nuovo e ritrovi qualche volto conosciuto: così parlare inglese con chiunque diventa normale.
               </p>
               <ul className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-2">
                 {COMMUNITY.map((c) => (
@@ -470,7 +470,7 @@ export default function Landing() {
               <h2 className="display text-[40px] md:text-[56px]">Three seasons. <Underlined>One you.</Underlined></h2>
             </div>
             <p className="max-w-md text-[16px] text-ink-2">
-              Tre stagioni da 8 settimane, circa sei mesi. Il tuo gruppo resta insieme da una stagione all&apos;altra. Ogni settimana alleni una mossa di conversazione; nella prima e nell&apos;ultima registri la stessa prova, così senti quanto sei cambiato.
+              Tre stagioni da 8 settimane, circa sei mesi. Le stagioni si seguono una dopo l&apos;altra. Ogni settimana alleni una mossa di conversazione; nella prima e nell&apos;ultima registri la stessa prova, così senti quanto sei cambiato.
             </p>
           </div>
 
@@ -574,7 +574,7 @@ export default function Landing() {
                 <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Il club</span>
                 <p className="relative mt-4"><span className="display text-[56px] leading-none">€{SUBSCRIPTION_EUR}</span> <span className="text-[15px] font-bold">/ mese</span></p>
                 <ul className="relative mt-3 space-y-1 text-[13.5px] text-ink-2">
-                  {["4 sessioni dal vivo con il tuo gruppo fisso", "Ogni settimana: audio, kit, esercizi e lettura", "Il tuo riepilogo personale dopo ogni sessione", "Open Talks e community inclusi: chat del gruppo, incontri mensili"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  {["4 sessioni dal vivo in piccoli gruppi del tuo livello", "Ogni settimana: audio, kit, esercizi e lettura", "Il tuo riepilogo personale dopo ogni sessione", "Open Talks e community inclusi: chat e incontri mensili"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
                 </ul>
                 <p className="relative mt-3 text-[12.5px] text-ink-2">Una stagione dura 2 mesi.</p>
               </div>

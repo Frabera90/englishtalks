@@ -9,6 +9,18 @@ import { checkAnswer, norm, type Check } from "@/lib/speakCheck";
 
 type Phase = "idle" | "recording" | "done";
 const MAX_SECONDS = 120;
+const GOAL = 120; // seconds of speaking a day, before Thursday's session
+const LOG_KEY = "et-speak-log";
+type Log = Record<string, number>;
+const dayKey = (d = new Date()) => d.toLocaleDateString("sv-SE");
+function readLog(): Log { try { return JSON.parse(localStorage.getItem(LOG_KEY) || "{}"); } catch { return {}; } }
+function streakOf(log: Log) {
+  const d = new Date();
+  if ((log[dayKey(d)] ?? 0) < GOAL) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while ((log[dayKey(d)] ?? 0) >= GOAL) { n += 1; d.setDate(d.getDate() - 1); }
+  return n;
+}
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 type Rec = { start(): void; stop(): void; abort(): void; continuous: boolean; interimResults: boolean; lang: string;
@@ -44,6 +56,7 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
   const [result, setResult] = useState<{ check: Check; transcript: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canRecognise, setCanRecognise] = useState(true);
+  const [log, setLog] = useState<Log>({});
 
   const media = useRef<MediaRecorder | null>(null);
   const recog = useRef<Rec | null>(null);
@@ -56,6 +69,7 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
   const secondsRef = useRef(0);
 
   useEffect(() => setCanRecognise(Boolean(recognitionCtor())), []);
+  useEffect(() => setLog(readLog()), []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   useEffect(() => () => {
     recording.current = false;
@@ -119,6 +133,9 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
     if (!recording.current) return;
     recording.current = false;
     if (timer.current) clearInterval(timer.current);
+    const next = { ...readLog(), [dayKey()]: (readLog()[dayKey()] ?? 0) + secondsRef.current };
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    setLog(next);
     if (media.current?.state === "recording") media.current.stop();
     recog.current?.stop();
     // Give the recogniser a moment to deliver its last words.
@@ -139,6 +156,8 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
   const model = pack.modelAnswers?.[q];
   const tips = pack.kit.phrases.slice(0, 3);
   const check = result?.check;
+  const today = (log[dayKey()] ?? 0) + (phase === "recording" ? seconds : 0);
+  const streak = streakOf(log);
   const heardNothing = Boolean(result && !norm(result.transcript));
 
   return (
@@ -148,6 +167,15 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
         <p className="mt-1 text-[15px] leading-snug text-ink-2">
           Scegli una domanda e rispondi a voce. Poi riascoltati: vedi quali frasi della settimana hai usato, gli errori tipici da sistemare{pack.modelAnswers ? " e come avrebbe risposto un madrelingua" : ""}.
         </p>
+        <div className="mt-4 rounded-2xl bg-card/70 px-4 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className="text-[14px] font-bold">Il tuo allenamento di oggi: <span className="tabular-nums">{fmt(Math.min(today, 5999))}</span> di 2:00</p>
+            <p className="text-[12.5px] text-ink-2">{today >= GOAL ? "Fatto per oggi. Domani di nuovo!" : streak > 0 ? `${streak} ${streak === 1 ? "giorno" : "giorni"} di fila: non fermarti` : "Due minuti al giorno a voce: giovedì arrivi già sciolto."}</p>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuemin={0} aria-valuemax={GOAL} aria-valuenow={Math.min(today, GOAL)} aria-label="Minuti parlati oggi">
+            <div className="h-full rounded-full bg-lime transition-[width] duration-500" style={{ width: `${Math.min(100, (today / GOAL) * 100)}%` }} />
+          </div>
+        </div>
         <div className="mt-4 grid gap-2 md:grid-cols-3" role="radiogroup" aria-label="Domanda">
           {pack.questions.map((text, i) => (
             <button key={i} role="radio" aria-checked={q === i} disabled={phase === "recording"}

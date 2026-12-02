@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BOOKABLES, OPEN_TOPICS, SESSION_PRICE_EUR } from "@/data/sessions";
 import { BookButton } from "@/components/site/forms";
+import { TalkCard } from "@/components/site/TalkCard";
 
 export function generateStaticParams() {
   return OPEN_TOPICS.map((t) => ({ id: t.id }));
@@ -59,36 +60,7 @@ export default async function OpenTalkPage({ params }: { params: Promise<{ id: s
           </ol>
         </section>
 
-        <section className="mt-12 grid gap-6 md:grid-cols-[1.1fr_1fr]">
-          <div>
-            <h2 className="display mb-1 text-[30px]">Le frasi da rubare</h2>
-            <p className="mb-4 text-[14px] text-muted">Leggile prima: le userai durante la serata.</p>
-            <ul className="space-y-3">
-              {t.phrases.map((p) => (
-                <li key={p.en} className="rounded-[18px] bg-lilac px-5 py-4">
-                  <p className="display text-[20px] leading-snug">{p.en}</p>
-                  <p className="text-[14px] text-ink-2">{p.it}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2 className="display mb-1 text-[30px]">Pensaci prima</h2>
-            <p className="mb-4 text-[14px] text-muted">Non devi preparare risposte: basta un&apos;idea per domanda.</p>
-            <div className="mb-3 rounded-[18px] border border-dashed border-line-2 px-5 py-4">
-              <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">Per rompere il ghiaccio</p>
-              <p className="display mt-1 text-[19px] leading-snug">{t.warmUp}</p>
-            </div>
-            <ol className="space-y-3">
-              {t.questions.map((q, i) => (
-                <li key={q} className="rounded-[18px] bg-ink px-5 py-4 text-paper">
-                  <p className="display text-[14px] text-lime">0{i + 1}</p>
-                  <p className="display text-[19px] leading-snug text-paper">{q}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        <TalkCard id={t.id} title={t.title} warmUp={t.warmUp} phrases={t.phrases} questions={t.questions} />
       </main>
     </div>
   );

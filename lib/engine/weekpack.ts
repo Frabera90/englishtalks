@@ -9,7 +9,7 @@ import type { PackLevel, Recap, WeekPack } from "@/lib/types";
 // exercises, session questions, the tutor's minute-by-minute guide and role cards.
 // Also drafts a participant's recap from the tutor's notes.
 
-const SYSTEM = `You write the weekly materials of English Talks: small, fixed groups (max 5) of Italian professionals aged 25–45, level B1–B2, who practise speaking English about work and the professional world with a tutor.
+const SYSTEM = `You write the weekly materials of English Talks: small groups (max 5, same level, members rotate week to week) of Italian professionals aged 25–45, level B1–B2, who practise speaking English about work and the professional world with a tutor.
 What we sell: "In Italian you know what to say. Here you learn to say it in English too." The core fear is being judged and sounding less competent in English.
 
 METHOD — every week has one theme and one conversation move. Participants listen to the week's audio (a 7–9 minute dialogue), study a phrase kit, then speak for 60 minutes with their group.

@@ -4,11 +4,11 @@ Versione aggiornata al 2 dicembre 2026. Sostituisce il documento "English Talks 
 
 ## La decisione
 
-English Talks è **il club online dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno**. Un club, non un corso. Promessa: "Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te." Frase: "In italiano sai cosa dire. Qui lo dici anche in inglese." Non usiamo mai "imparare": non è un corso. Payoff: "Good ideas deserve good conversations."
+English Talks è **il club online dove ogni settimana parli inglese in un piccolo gruppo del tuo livello: di lavoro, di idee e di tutto ciò che ci gira intorno**. Un club, non un corso. Promessa: "Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te." Frase: "In italiano sai cosa dire. Qui lo dici anche in inglese." Non usiamo mai "imparare": non è un corso. Payoff: "Good ideas deserve good conversations."
 
 | Formato | Cos'è | Prezzo |
 | --- | --- | --- |
-| Il Club | Gruppo fisso di 3–5 persone dello stesso livello (B1 o B2), un'ora a settimana con un tutor, materiali ogni settimana | €39 al mese |
+| Il Club | Piccoli gruppi di 3–5 persone dello stesso livello (B1 o B2), con compagni che cambiano di settimana in settimana, un'ora a settimana con un tutor, materiali ogni settimana | €39 al mese |
 | Open Talks | Una sessione al mese aperta a tutti dal B1: la prova per chi arriva, l'incontro tra gruppi per i membri | €10 |
 | Sprint | 2 settimane intensive per un bisogno vicino (in arrivo) | da definire |
 | Aziende | Lo stesso club per team di colleghi (più avanti) | da definire |
@@ -97,7 +97,7 @@ Nella prima e nell'ultima settimana della stagione ognuno registra la stessa pro
 
 ## Rischi da tenere d'occhio
 
-- Riempire i gruppi: servono 3–5 persone dello stesso livello che partono insieme.
+- Riempire gli orari: servono almeno 3 persone dello stesso livello per ogni slot settimanale; i gruppi si compongono di settimana in settimana.
 - Coerenza dei tutor: la guida minuto per minuto è obbligatoria.
 - Abbandono a metà stagione: abbonamento mensile e riepiloghi personali rendono visibile il progresso.
 - Privacy: consenso esplicito per registrazioni e dati.

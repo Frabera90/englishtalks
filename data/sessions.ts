@@ -1,5 +1,5 @@
 // What the landing page sells.
-//  - The programme: seasons of 8 weeks (data/curriculum.ts), same small group all season,
+//  - The programme: seasons of 8 weeks (data/curriculum.ts), small groups of the same level whose members rotate week to week,
 //    paid month by month.
 //  - Open Talks: one open session a month, to try the method before joining a group.
 // Dates and prices are not final yet: the page says so.
@@ -31,7 +31,7 @@ export const OPEN_TALK_FLOW = [
   { minute: "10–25", title: "In coppia", instructions: "Stanze da due o tre persone con la domanda 1. Chiedi di usare almeno due frasi della scheda. Passa da ogni stanza per un minuto e annota gli errori ricorrenti, senza interrompere." },
   { minute: "25–45", title: "Tutto il gruppo", instructions: "Domande 2 e 3. Chiedi prima a chi ha parlato meno. Quando due persone la pensano in modo diverso, falle rispondere l'una all'altra invece che a te." },
   { minute: "45–55", title: "Una frase a testa", instructions: "Ognuno chiude con la sua idea migliore della serata in una frase, usando una delle frasi della scheda. Applausi veri, anche online." },
-  { minute: "55–60", title: "Correzioni e invito", instructions: "Tre errori comuni della serata, scritti in chat con la versione giusta. Poi l'invito: il test di livello sul sito (pagina /livello, 5 minuti) e il club, con lo stesso metodo ogni settimana in un gruppo fisso." },
+  { minute: "55–60", title: "Correzioni e invito", instructions: "Tre errori comuni della serata, scritti in chat con la versione giusta. Poi l'invito: il test di livello sul sito (pagina /livello, 5 minuti) e il club, con lo stesso metodo ogni settimana in piccoli gruppi del suo livello, con persone sempre nuove." },
 ];
 
 // Open Talks: the monthly community session, open to everyone (B1 and above).
@@ -104,7 +104,7 @@ export const BOOKABLES: Bookable[] = [
   ...SEASONS.map((s, i) => ({
     id: `season-${s.id}`,
     title: `Stagione ${i + 1} · ${s.title}`,
-    eyebrow: s.status === "launch" ? "8 settimane · gruppo fisso" : "In preparazione · ti avvisiamo",
+    eyebrow: s.status === "launch" ? "8 settimane · piccoli gruppi" : "In preparazione · ti avvisiamo",
   })),
   ...OPEN_TOPICS.map((t) => ({ id: t.id, title: t.title, eyebrow: `Open Talk · ${t.stream}`, when: t.when })),
   { id: "sprint", title: "Sprint di 2 settimane", eyebrow: "In arrivo · ti avvisiamo" },
