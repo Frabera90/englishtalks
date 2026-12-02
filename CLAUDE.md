@@ -23,7 +23,7 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 ## Season packs (`lib/engine/weekpack.ts`)
 - One pack per week and level: id `s1-w3-b2`. Generated in **two requests** (`part: "episode"` then `"materials"`) to stay under Vercel's 5-minute limit.
 - Episode: 7–8 min dialogue in three moments; **Season 1 has a fixed cast, Nadia (host) and Tomas (guest)**, bios and arc in `data/curriculum.ts`; each week gets the summaries of the earlier weeks for continuity.
-- Materials: kit (phrases, words, Italian mistakes), 4 exercises, 3 session questions, reading (B1 300–400 / B2 500–600 words), voice prompt, 3 model answers, tutor guide minute by minute, role cards.
+- Materials: kit (phrases, words, Italian mistakes), 9 exercises in four sections (3 ascolto, 3 mossa, 2 errori, 1 parole; `part: "exercises"` regenerates only them, on Sonnet), 3 session questions, reading (B1 300–400 / B2 500–600 words), voice prompt, 3 model answers, tutor guide minute by minute, role cards.
 - Participant tools are **credit-free at runtime**: the animated audio scene (`components/week/TalkingScene.tsx`) and "Parla tu" (`components/week/SpeakBlock.tsx`, browser speech recognition + fixed checks in `lib/speakCheck.ts`). Never add paid AI calls to participant pages.
 
 ## Social machine (`lib/social/*`, `lib/engine/social.ts`, `components/social/*`)
@@ -40,6 +40,7 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Commit messages end with the attribution lines the session asks for. Push to `main` deploys to Vercel.
 
 ## State (2 Dec 2026) and next steps
-- Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". All 16 voices generated with Flash v2.5 (episodes 4–7 min).
+- Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". All 16 voices generated with Flash v2.5 (episodes 4–7 min); exercises upgraded to 9 per week.
 - Social: weeks 2026-W50 → W53 complete (56 posts, 12 reels), all in draft, layout checked (no overflow). All 12 reel voices generated; download each video from the Studio with "Registra e scarica il video".
-- Open: Instagram and LinkedIn pages not created yet; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.
+- Closing slides/reel outros invite to the club concretely ("Allenati dal vivo, con un piccolo gruppo" + what the club is + Open Talk da 10 €), never a vague "conversation".
+- Open: Instagram and LinkedIn pages not created yet; automatic publishing (needs IG business account + Facebook page, LinkedIn page; reels need server-side MP4 rendering to publish unattended, today the MP4 is recorded in the browser); placement test for B1/B2; domain; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.
