@@ -57,41 +57,59 @@ export function KitBlock({ pack }: { pack: WeekPack }) {
   );
 }
 
+const SECTIONS = [
+  { id: "ascolto", title: "Hai capito l'audio?" },
+  { id: "mossa", title: "La mossa della settimana" },
+  { id: "errori", title: "Gli errori da italiani" },
+  { id: "parole", title: "Le parole" },
+] as const;
+
 export function ExercisesBlock({ pack }: { pack: WeekPack }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const done = Object.keys(answers).length;
   const correct = pack.exercises.filter((e, i) => answers[i] === e.answer).length;
+  const total = pack.exercises.length;
+  // Older packs have no sections: show them as one group.
+  const groups = pack.exercises.some((e) => e.section)
+    ? SECTIONS.map((s) => ({ title: s.title, items: pack.exercises.map((e, i) => ({ e, i })).filter((x) => x.e.section === s.id) })).filter((g) => g.items.length)
+    : [{ title: "", items: pack.exercises.map((e, i) => ({ e, i })) }];
   return (
     <div>
-      {done > 0 && (
-        <p className="mb-3 text-[13px] text-muted" aria-live="polite">
-          {correct}/{done} corrette <button className="ml-2 underline" onClick={() => setAnswers({})}>Ricomincia</button>
-        </p>
-      )}
-      <ol className="grid gap-4 md:grid-cols-2">
-        {pack.exercises.map((ex, i) => {
-          const picked = answers[i];
-          const answered = picked !== undefined;
-          return (
-            <li key={i} className="rounded-[22px] border border-line bg-card p-5">
-              <p className="mb-4 text-[15.5px] font-semibold leading-snug">{ex.question}</p>
-              <div className="flex flex-col gap-2">
-                {ex.options.map((o, oi) => {
-                  const isRight = oi === ex.answer;
-                  const state = !answered ? "border-line-2 hover:border-ink" : isRight ? "border-ok bg-ok-soft" : oi === picked ? "border-bad bg-bad-soft" : "border-line opacity-60";
-                  return (
-                    <button key={oi} disabled={answered} onClick={() => setAnswers((a) => ({ ...a, [i]: oi }))}
-                      className={`rounded-xl border px-3 py-2 text-left text-[14px] transition-colors ${state}`}>
-                      {o}
-                    </button>
-                  );
-                })}
-              </div>
-              {answered && <p className="mt-3 text-[13px] text-ink-2"><strong>{picked === ex.answer ? "Esatto." : "Non proprio."}</strong> {ex.explanation}</p>}
-            </li>
-          );
-        })}
-      </ol>
+      <p className="mb-4 text-[13px] text-muted" aria-live="polite">
+        {total} esercizi · circa {Math.max(5, Math.round(total * 1.1))} minuti
+        {done > 0 && <> · {correct}/{done} corrette <button className="ml-2 underline" onClick={() => setAnswers({})}>Ricomincia</button></>}
+      </p>
+      <div className="space-y-7">
+        {groups.map((g) => (
+          <section key={g.title || "all"}>
+            {g.title && <h4 className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">{g.title}</h4>}
+            <ol className="grid gap-4 md:grid-cols-2">
+              {g.items.map(({ e: ex, i }) => {
+                const picked = answers[i];
+                const answered = picked !== undefined;
+                return (
+                  <li key={i} className="rounded-[22px] border border-line bg-card p-5">
+                    <p className="mb-4 text-[15.5px] font-semibold leading-snug">{ex.question}</p>
+                    <div className="flex flex-col gap-2">
+                      {ex.options.map((o, oi) => {
+                        const isRight = oi === ex.answer;
+                        const state = !answered ? "border-line-2 hover:border-ink" : isRight ? "border-ok bg-ok-soft" : oi === picked ? "border-bad bg-bad-soft" : "border-line opacity-60";
+                        return (
+                          <button key={oi} disabled={answered} onClick={() => setAnswers((a) => ({ ...a, [i]: oi }))}
+                            className={`rounded-xl border px-3 py-2 text-left text-[14px] transition-colors ${state}`}>
+                            {o}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {answered && <p className="mt-3 text-[13px] text-ink-2"><strong>{picked === ex.answer ? "Esatto." : "Non proprio."}</strong> {ex.explanation}</p>}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

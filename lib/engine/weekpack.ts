@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { callJSON } from "./claude";
+import { SOCIAL_MODEL, callJSON } from "./claude";
 import { seasonById } from "@/data/curriculum";
 import { getWeekPack, saveWeekPack, updateWeekPack } from "@/lib/store";
 import type { PackLevel, Recap, WeekPack } from "@/lib/types";
@@ -50,6 +50,7 @@ const PackSchema = z.object({
         options: z.array(z.string()).min(2),
         answer: z.number().int().min(0),
         explanation: z.string(),
+        section: z.enum(["ascolto", "mossa", "errori", "parole"]).optional(),
       }),
     )
     .min(3),
@@ -74,7 +75,7 @@ export function parsePackId(id: string) {
   return { season, week, level: m[3].toUpperCase() as PackLevel };
 }
 
-export type GeneratePart = "episode" | "materials";
+export type GeneratePart = "episode" | "materials" | "exercises";
 
 function context(id: string) {
   const parsed = parsePackId(id);
@@ -96,6 +97,13 @@ CAST (always and only these two people, with these exact names — they are the 
 SEASON ARC: ${season.cast.arc}` : ""}`;
   return { ...parsed, brief };
 }
+
+const EX_SPEC = `[ 9 items, about 10 minutes in all, in this order and with "section":
+      3 × "ascolto": understanding of the audio above (who, what, why; one about the final twist); multiple_choice or true_false;
+      3 × "mossa": practise the move — pick the most natural line for a short work situation, spot the line that is too blunt or too formal, complete a sentence with the right phrase of the kit;
+      2 × "errori": pick the correct sentence among versions with the typical Italian mistakes of the kit (calques, prepositions, false friends);
+      1 × "parole": the meaning of a theme word or chunk heard in the audio, in context.
+    "multiple_choice" has 3 options (sometimes 4), "true_false" has options ["True","False"]; vary the position of the right answer; "answer" = its index; "explanation" in Italian, one or two short sentences that teach something, not just "è giusta". Questions in English, short; no trick questions ]`;
 
 const EpisodeOnly = PackSchema.pick({ episode: true });
 const MaterialsOnly = PackSchema.omit({ episode: true });
@@ -148,6 +156,23 @@ Mark the change of moment inside the lines naturally (e.g. "So… about what you
   }
 
   if (!existing?.episode?.lines?.length) throw new Error("Prima serve il copione dell'audio.");
+  if (part === "exercises") {
+    const script = existing.episode.lines.map((l) => `${l.speaker === "host" ? existing.episode.hostName : existing.episode.guestName}: ${l.text}`).join("\n");
+    const prompt = `Rewrite only the exercises of this week's pack.
+
+${brief}
+
+THE AUDIO SCRIPT:
+${script}
+
+THE KIT: phrases ${existing.kit.phrases.map((p) => p.en).join(" | ")}; words ${existing.kit.words.map((w) => w.en).join(" | ")}; typical mistakes ${existing.kit.mistakes.map((m) => `${m.wrong} → ${m.right}`).join(" | ")}
+
+Return: { "exercises": ${EX_SPEC} }`;
+    const { data } = await callJSON({ system: SYSTEM, prompt, schema: PackSchema.pick({ exercises: true }), maxTokens: 5000, model: SOCIAL_MODEL });
+    const pack: WeekPack = { ...existing, exercises: data.exercises.filter((e) => e.answer < e.options.length), updatedAt: new Date().toISOString() };
+    await saveWeekPack(pack);
+    return pack;
+  }
   const script = existing.episode.lines.map((l) => `${l.speaker === "host" ? existing.episode.hostName : existing.episode.guestName}: ${l.text}`).join("\n");
   const prompt = `Write the rest of this week's pack. The audio script is already written: build on it.
 
@@ -163,7 +188,7 @@ Return:
     "words": [{ "en": "theme word or chunk", "it": "traduzione" }],   // 5, preferably heard in the audio
     "mistakes": [{ "wrong": "typical Italian mistake for this move or theme", "right": "correct version", "why": "spiegazione in italiano, una riga" }]   // 3–4
   },
-  "exercises": [ 4 items: "multiple_choice" (3 options) or "true_false" (options ["True","False"]); "answer" = index of the right option; "explanation" in Italian; at least one checks understanding of the audio above, at least two practise the move ],
+  "exercises": ${EX_SPEC},
   "questions": [ exactly 3 open questions for the session, in English, about the theme, that invite disagreement or stories ],
   "tutorGuide": [ 5 steps with "minute" ("00–10", "10–25", "25–45", "45–55", "55–60"), "title" (Italian), "instructions" (Italian, concrete: what to say, the rule of the step, what to watch for). Shape: warm-up with no corrections; pairs with assigned positions; whole group where everyone must use the move at least once; a work scene (hot seat, 90 seconds each, "say it again, shorter"); corrections ],
   "roleCards": [ 2 cards for the work scene: "role" (Italian), "brief" (Italian, 1–2 sentences, a realistic situation that requires the move) ],

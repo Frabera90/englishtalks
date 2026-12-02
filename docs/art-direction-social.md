@@ -45,4 +45,4 @@ Not every colour in every carousel.
 | Tiny text | Instantly readable on a phone |
 | Generic template icons | Proprietary graphic language |
 | English-school copy | Curious, intelligent, ironic tone |
-| Generic sales CTAs | Natural invitations to conversation ("Parliamone nella prossima conversazione") |
+| Generic sales CTAs | A clear, concrete invitation to the club ("Allenati dal vivo, con un piccolo gruppo" + what the club is + Open Talk da 10 €) |

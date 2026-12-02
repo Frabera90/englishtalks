@@ -22,9 +22,9 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
   const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
 
   const steps = [
-    { n: "1", title: "Ascolta", when: "Lunedì · 10 minuti", body: <EpisodeBlock pack={pack} /> },
+    { n: "1", title: "Ascolta", when: "Lunedì · 7 minuti", body: <EpisodeBlock pack={pack} /> },
     { n: "2", title: "Le parole che ti servono", when: "5 minuti", body: <KitBlock pack={pack} /> },
-    { n: "3", title: "Esercitati", when: "5 minuti", body: <ExercisesBlock pack={pack} /> },
+    { n: "3", title: "Esercitati", when: "10 minuti", body: <ExercisesBlock pack={pack} /> },
     { n: "4", title: "Le domande di giovedì", when: "Pensaci prima · 2 minuti", body: <QuestionsBlock pack={pack} /> },
     { n: "5", title: "Parla tu", when: "5 minuti · con feedback", body: <SpeakBlock pack={pack} /> },
     ...(pack.reading ? [{ n: "+", title: "Se hai tempo: leggi", when: "Facoltativo · 5–10 minuti", body: <ReadingBlock pack={pack} /> }] : []),

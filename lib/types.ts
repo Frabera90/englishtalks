@@ -48,6 +48,8 @@ export interface Exercise {
   options: string[]; // for true_false: ["True", "False"]
   answer: number; // index into options
   explanation: string;
+  /** Week packs: which part of the homework the item trains. */
+  section?: "ascolto" | "mossa" | "errori" | "parole";
 }
 
 export interface PodcastLine {

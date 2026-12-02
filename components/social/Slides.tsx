@@ -159,7 +159,10 @@ function Closing({ post, page, total, head, t = INK_BG }: { post: SocialPost; pa
         <p style={headline(fit(head, [[34, 150], [60, 124]], 104), t.fg)}><Em value={head} color={t.dark ? LIME : undefined} mark="swash" markColor={t.mark} /></p>
       </div>
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 26, maxWidth: 820 }}>
-        <p style={text(42, t.fg, { fontWeight: 600 })}>Ogni settimana, un piccolo gruppo e un tema come questo. Prova con una Open Talk: link in bio.</p>
+        <p style={text(40, t.fg, { fontWeight: 600 })}>
+          English Talks è un club online: ogni settimana parli inglese di lavoro con lo stesso gruppo di 3–5 persone e un tutor.
+          Si inizia con una Open Talk da 10 €. {post.platform === "linkedin" ? "Trovi il link nel nostro profilo." : "Link in bio."}
+        </p>
         <div style={{ height: 3, background: t.dark ? LIME : INK, width: 120 }} />
         <p style={text(30, t.fg, { opacity: 0.85 })}>Salvalo per {post.format === "prima-dopo" ? "la prossima email" : "la prossima call"} e mandalo a chi ne ha bisogno.</p>
       </div>
@@ -209,7 +212,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           </Frame>
         );
       }),
-      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Quale ti è già capitato? *Raccontalo nei commenti.*" />,
     ];
   }
 
@@ -261,7 +264,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
         </div>
         <p style={{ ...text(34, INK, { fontWeight: 600 }), marginTop: "auto", maxWidth: 620 }}>Funziona per ogni aggiornamento: in call, in chat, in riunione.</p>
       </Frame>,
-      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Allenati *dal vivo,* con un piccolo gruppo." />,
     ];
   }
 
@@ -316,7 +319,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           </Frame>
         );
       }),
-      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Scrivere bene aiuta. *Parlare* aiuta di più." />,
     ];
   }
 
@@ -361,7 +364,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           ))}
         </div>
       </Frame>,
-      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Allenati *dal vivo,* con un piccolo gruppo." />,
     ];
   }
 
@@ -411,7 +414,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           </Frame>
         );
       }),
-      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Allenati *dal vivo,* con un piccolo gruppo." />,
     ];
   }
 
@@ -454,7 +457,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
         <p style={{ ...headline(fit(c.options[c.answer] ?? "", [[30, 80], [60, 66]], 56), INK, { fontWeight: 700 }), marginTop: 110, maxWidth: 900 }}>“{smart(c.options[c.answer] ?? "")}”</p>
         <p style={{ ...text(fit(c.why, [[120, 42]], 38), INK, { fontWeight: 600 }), marginTop: "auto", maxWidth: 780 }}><Em value={c.why} /></p>
       </Frame>,
-      <Closing key="cta" post={post} page={total} total={total} head="Avevi indovinato? *Parliamone.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Avevi indovinato? *Scrivilo nei commenti.*" />,
     ];
   }
 
@@ -508,7 +511,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           </p>
         </div>
       </Frame>,
-      <Closing key="cta" post={post} page={total} total={total} head="Parliamone nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Allenati *dal vivo,* con un piccolo gruppo." />,
     ];
   }
 
@@ -542,7 +545,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           ))}
         </div>
       </Frame>,
-      <Closing key="cta" post={post} page={total} total={total} head="Provalo nella *prossima conversazione.*" />,
+      <Closing key="cta" post={post} page={total} total={total} head="Provalo *dal vivo,* prima di farlo davvero." />,
     ];
   }
 

@@ -9,7 +9,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     if (!parsePackId(id)) return NextResponse.json({ error: "Settimana non valida" }, { status: 400 });
     const body = (await req.json().catch(() => ({}))) as { part?: string };
-    const part = body.part === "episode" || body.part === "materials" ? body.part : undefined;
+    const part = body.part === "episode" || body.part === "materials" || body.part === "exercises" ? body.part : undefined;
     return NextResponse.json(await generateWeekPack(id, part));
   } catch (err) {
     return errorResponse(err);

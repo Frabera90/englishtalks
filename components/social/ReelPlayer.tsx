@@ -160,17 +160,21 @@ function frame(ctx: CanvasRenderingContext2D, post: SocialPost, scenes: Scene[],
   if (scene.kind === "line" && ripeti) {
     const line = (c.lines as { en: string; it: string }[])[scene.index ?? 0];
     label(ctx, `Frase ${(scene.index ?? 0) + 1} di ${(c.lines as unknown[]).length}`, MX, 660, fg, 30);
-    const h = karaoke(ctx, line.en, scene.words, t, MX, 820, RW - MX * 2, 124, fg, fg, bg === LIME ? INK : bg === LILAC ? INK : CORAL, dark);
+    const len = plain(line.en).length;
+    const size = len > 70 ? 100 : len > 45 ? 112 : 124;
+    const h = karaoke(ctx, line.en, scene.words, t, MX, 820, RW - MX * 2, size, fg, fg, bg === LIME ? INK : bg === LILAC ? INK : CORAL, dark);
     const after = scene.speakEnd ? t - scene.speakEnd : 0;
     ctx.globalAlpha = enter * ease(after / 0.4);
-    paragraph(ctx, line.it, MX, 820 + h + 70, 820, 48, fg, 500);
+    const transEnd = paragraph(ctx, line.it, MX, 820 + h + 70, 820, 48, fg, 500);
     ctx.globalAlpha = enter;
     if (after > 0) {
+      // "Your turn" always sits below the subtitles, never on top of them.
+      const y = Math.max(1420, transEnd + 70);
       const left = scene.end - scene.speakEnd! - 0.2;
       const p = Math.min(1, after / left);
-      label(ctx, "Tocca a te", MX, 1420, fg, 40);
+      label(ctx, "Tocca a te", MX, y, fg, 40);
       ctx.fillStyle = dark ? LIME : INK;
-      ctx.fillRect(MX, 1460, (RW - MX * 2) * (1 - p), 10);
+      ctx.fillRect(MX, y + 40, (RW - MX * 2) * (1 - p), 10);
     }
   }
 
@@ -213,13 +217,15 @@ function frame(ctx: CanvasRenderingContext2D, post: SocialPost, scenes: Scene[],
 
   if (scene.kind === "sentence") {
     label(ctx, "In una frase", MX, 720, fg);
-    karaoke(ctx, String(c.sentence), scene.words, t, MX, 900, RW - MX * 2, 112, INK, INK, INK, false);
+    const sl = plain(String(c.sentence)).length;
+    const sh = karaoke(ctx, String(c.sentence), scene.words, t, MX, 900, RW - MX * 2, sl > 60 ? 100 : 112, INK, INK, INK, false);
     const after = scene.speakEnd ? t - scene.speakEnd : 0;
     if (after > 0) {
+      const y = Math.max(1420, 900 + sh + 140);
       const p = Math.min(1, after / (scene.end - scene.speakEnd! - 0.2));
-      label(ctx, "Tocca a te", MX, 1420, INK, 40);
+      label(ctx, "Tocca a te", MX, y, INK, 40);
       ctx.fillStyle = INK;
-      ctx.fillRect(MX, 1460, (RW - MX * 2) * (1 - p), 10);
+      ctx.fillRect(MX, y + 40, (RW - MX * 2) * (1 - p), 10);
     }
   }
 
@@ -231,10 +237,9 @@ function frame(ctx: CanvasRenderingContext2D, post: SocialPost, scenes: Scene[],
   if (scene.kind === "outro") {
     const comma = a.commas.lime;
     if (comma.width) ctx.drawImage(comma, RW - 330, 400, 240, 322);
-    const h = karaoke(ctx, "Parliamone nella *prossima conversazione.*", undefined, t, MX, 900, 820, 128, PAPER, LIME, LIME, true);
-    swash(ctx, MX, 900 + h - 60, 420, LIME, (local - 0.5) / 0.5, 12);
-    const y = paragraph(ctx, ripeti ? "Salvalo e ripetilo domani mattina." : "Salvalo e ripetila tre volte ad alta voce.", MX, 900 + h + 110, 820, 50, PAPER, 600);
-    paragraph(ctx, "English Talks · il club dove parli inglese ogni settimana", MX, y + 40, 860, 32, PAPER, 500);
+    const h = karaoke(ctx, "Allenati *dal vivo,* con un piccolo gruppo.", undefined, t, MX, 820, 860, 120, PAPER, LIME, LIME, true);
+    const y = paragraph(ctx, "English Talks è un club online: ogni settimana parli inglese di lavoro con 3–5 persone e un tutor. Si inizia con una Open Talk da 10 €, link in bio.", MX, 820 + h + 110, 860, 44, PAPER, 600);
+    paragraph(ctx, ripeti ? "Intanto salvalo e ripetilo domani mattina." : "Intanto salvalo e ripetila tre volte ad alta voce.", MX, y + 40, 860, 36, PAPER, 500);
   }
 
   ctx.restore();
