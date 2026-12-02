@@ -18,7 +18,8 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Claude via `lib/engine/claude.ts` (`callJSON` = zod schema + repair). Season packs use `CLAUDE_MODEL` (Opus 5.5); social posts use `CLAUDE_SOCIAL_MODEL` (default Sonnet 5.5, half the cost).
 - Voices via ElevenLabs `lib/engine/tts.ts`: host = female voice (`ELEVENLABS_VOICE_HOST`), guest = male voice. Model `ELEVENLABS_MODEL`, default `eleven_flash_v2_5` (half the credits). Reels use `/with-timestamps` for word timings.
 - Studio (password `STUDIO_PASSWORD`) at `/studio`: Oggi, **Percorsi** (season packs), **Social** (content machine), Temi, Calendario, Richieste (leads), Impostazioni.
-- Public: landing `/`, participant week page `/settimana/[id]` (only reviewed packs or samples), noindex.
+- Public: landing `/`, participant week page `/settimana/[id]` (only reviewed packs or samples, noindex), placement test `/livello` (`data/placement.ts`, 16 items A2–C1 + 2 speaking self-checks, scored in the browser; result travels with the booking request), Open Talk prep pages `/open-talk/[id]`.
+- Open Talks in `data/sessions.ts` (`OPEN_TOPICS` with dates, warm-up, phrases, questions; `OPEN_TALK_FLOW` = the tutor's 60 minutes, also shown in Studio → Percorsi). First dates: 17 Dec 2026, 14 Jan 2027, 11 Feb 2027, 19:00.
 
 ## Season packs (`lib/engine/weekpack.ts`)
 - One pack per week and level: id `s1-w3-b2`. Generated in **two requests** (`part: "episode"` then `"materials"`) to stay under Vercel's 5-minute limit.
@@ -43,4 +44,4 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". All 16 voices generated with Flash v2.5 (episodes 4–7 min); exercises upgraded to 9 per week.
 - Social: weeks 2026-W50 → W53 complete (56 posts, 12 reels), all in draft, layout checked (no overflow). All 12 reel voices generated; download each video from the Studio with "Registra e scarica il video".
 - Closing slides/reel outros invite to the club concretely ("Allenati dal vivo, con un piccolo gruppo" + what the club is + Open Talk da 10 €), never a vague "conversation".
-- Open: Instagram and LinkedIn pages not created yet; automatic publishing (needs IG business account + Facebook page, LinkedIn page; reels need server-side MP4 rendering to publish unattended, today the MP4 is recorded in the browser); placement test for B1/B2; domain; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.
+- Open: Instagram and LinkedIn pages not created yet; automatic publishing (needs IG business account + Facebook page, LinkedIn page; reels need server-side MP4 rendering to publish unattended, today the MP4 is recorded in the browser); domain; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.
