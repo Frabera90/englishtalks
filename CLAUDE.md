@@ -1,6 +1,6 @@
 # English Talks — context for Claude
 
-Read this first. It is the memory of the project: decisions, architecture, rules and what is still open.
+Read this first, then `docs/metodo-e-programma.md` (method and programme in Italian) and `docs/art-direction-social.md`. It is the memory of the project: decisions, architecture, rules and what is still open.
 The founders are Italian (Francesco and his partner): talk to them in Italian, plain and concrete; code and comments in English.
 
 ## The business (decided — do not reopen without being asked)
