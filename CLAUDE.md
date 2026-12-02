@@ -40,6 +40,6 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Commit messages end with the attribution lines the session asks for. Push to `main` deploys to Vercel.
 
 ## State (2 Dec 2026) and next steps
-- Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". Voices not generated yet (ElevenLabs Starter, Flash).
-- Social: weeks 2026-W50 → W53 complete (56 posts, 12 reels), all in draft, layout checked (no overflow). Reel voices: only W50 Tuesday generated; the others need "Genera la voce" before download.
+- Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". All 16 voices generated with Flash v2.5 (episodes 4–7 min).
+- Social: weeks 2026-W50 → W53 complete (56 posts, 12 reels), all in draft, layout checked (no overflow). All 12 reel voices generated; download each video from the Studio with "Registra e scarica il video".
 - Open: Instagram and LinkedIn pages not created yet; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.
