@@ -2,7 +2,9 @@ import { PageHeader } from "@/components/ui";
 import { SampleList } from "@/components/social/SampleList";
 import { SocialBoard } from "@/components/social/SocialBoard";
 import { FORMATS } from "@/lib/social/formats";
-import { isoWeek } from "@/lib/social/plan";
+import Link from "next/link";
+import { isoWeek, weekRangeLabel } from "@/lib/social/plan";
+import { defaultSocialWeek, loadAllPosts, summariseWeeks } from "@/lib/studio/overview";
 import { listSocialPosts } from "@/lib/store";
 import { isClaudeConfigured } from "@/lib/engine/claude";
 import { SOCIAL_SAMPLES } from "@/data/socialSamples";
@@ -14,7 +16,10 @@ const TINT_CLASS = { lime: "bg-lime", lilac: "bg-lilac", coral: "bg-coral" } as 
 
 export default async function SocialPage({ searchParams }: { searchParams: Promise<{ w?: string }> }) {
   const { w } = await searchParams;
-  const week = w && /^\d{4}-W\d{2}$/.test(w) ? w : isoWeek();
+  const { posts: all } = await loadAllPosts();
+  const weeks = summariseWeeks(all);
+  // Without ?w= open the first week that has posts (from this week on), not an empty one.
+  const week = w && /^\d{4}-W\d{2}$/.test(w) ? w : defaultSocialWeek(weeks, isoWeek());
   let posts: SocialPost[] = [];
   let saved: SocialPost[] = [];
   let error: string | null = null;
@@ -38,6 +43,18 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           Non riesco a leggere i post: {error}. Se usi Supabase, esegui la migrazione <code>004_social_posts.sql</code>.
         </p>
       )}
+
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        <Link href="/studio/social/tutti" className="btn btn-primary">Vedi tutti i post</Link>
+        <span className="mx-1 text-[13px] text-muted">oppure apri una settimana:</span>
+        {weeks.map((s) => (
+          <Link key={s.week} href={`/studio/social?w=${s.week}`} aria-current={s.week === week ? "page" : undefined}
+            className={`rounded-full border px-3 py-1.5 text-[13px] transition-colors ${s.week === week ? "border-ink bg-ink text-paper" : "border-line-2 hover:border-ink"}`}>
+            <strong>Sett. {s.week.split("-W")[1]}</strong> · {weekRangeLabel(s.week)} · {s.approved}/{s.total} approvati
+          </Link>
+        ))}
+        {weeks.length === 0 && <span className="text-[13px] text-muted">nessuna settimana con post</span>}
+      </div>
 
       <SocialBoard key={week} week={week} initial={posts} engineReady={isClaudeConfigured()} />
 
