@@ -5,7 +5,13 @@ import type { Bookable } from "@/data/sessions";
 const LEVELS = ["B1", "B2", "C1", "A2", "Non so"] as const;
 
 /** "Book your seat": until payments are live, this collects a seat request we confirm by email. */
-export function BookButton({ session, className = "", label = "Book your seat" }: { session: Bookable; className?: string; label?: string }) {
+export function BookButton({ session, className = "", label = "Book your seat", defaultLevel, extraNote }: {
+  session: Bookable; className?: string; label?: string;
+  /** Pre-selects the level (e.g. from the placement test). */
+  defaultLevel?: (typeof LEVELS)[number];
+  /** Appended to the request, e.g. the placement test result. */
+  extraNote?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +37,7 @@ export function BookButton({ session, className = "", label = "Book your seat" }
         name: f.get("name"),
         email: f.get("email"),
         level: f.get("level"),
-        note: f.get("note") || undefined,
+        note: [extraNote, f.get("note")].filter(Boolean).join(" · ") || undefined,
         website: f.get("website") || undefined,
       }),
     }).catch(() => null);
@@ -62,14 +68,18 @@ export function BookButton({ session, className = "", label = "Book your seat" }
             <div aria-live="polite">
               <p className="display mb-2 text-[24px]">Il tuo posto è <em>riservato.</em></p>
               <p className="text-[14px] text-ink-2">
-                Ti scriviamo entro 48 ore con la data, il link alla sessione e il pagamento. Nel frattempo non devi fare nulla.
+                {session.when
+                  ? <>Ti scriviamo entro 48 ore con il link alla sessione e il pagamento. Intanto segna la data: {session.when}.</>
+                  : <>Ti scriviamo entro 48 ore con la data, il link alla sessione e il pagamento. Nel frattempo non devi fare nulla.</>}
               </p>
               <button type="button" className="btn btn-primary mt-6" onClick={() => dialog.current?.close()}>Perfetto</button>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               <p className="text-[13px] text-muted">
-                Le date del primo ciclo sono in via di definizione: lascia i tuoi dati e ti riserviamo un posto. Il pagamento avviene solo dopo la conferma.
+                {session.when
+                  ? <>{session.when}. Online, 60 minuti. Lascia i tuoi dati: ti mandiamo il link e il pagamento. Paghi solo dopo la conferma.</>
+                  : <>Le date del primo ciclo sono in via di definizione: lascia i tuoi dati e ti riserviamo un posto. Il pagamento avviene solo dopo la conferma.</>}
               </p>
               <label className="block">
                 <span className="mb-1.5 block text-[12px] font-bold">Nome</span>
@@ -84,7 +94,7 @@ export function BookButton({ session, className = "", label = "Book your seat" }
                 <div className="flex flex-wrap gap-1.5">
                   {LEVELS.map((l, i) => (
                     <label key={l} className="cursor-pointer">
-                      <input type="radio" name="level" value={l} defaultChecked={i === 1} className="peer sr-only" />
+                      <input type="radio" name="level" value={l} defaultChecked={defaultLevel ? l === defaultLevel : i === 1} className="peer sr-only" />
                       <span className="inline-block rounded-full border-[1.5px] border-line-2 px-3 py-1 text-[12px] font-bold peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-ink">
                         {l}
                       </span>

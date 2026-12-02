@@ -18,13 +18,78 @@ export interface OpenTopic {
   stream: Stream;
   title: string;
   it: string;
+  date: string; // ISO local date-time (Europe/Rome)
+  when: string; // as shown to people
+  warmUp: string; // the first question, everyone answers in 30 seconds
+  phrases: { en: string; it: string }[]; // 5 phrases to steal
+  questions: string[]; // 3 discussion questions
 }
 
-// Open Talks: the monthly community session, open to everyone. Example themes.
+/** The same 60 minutes for every Open Talk; the tutor reads it in the Studio. */
+export const OPEN_TALK_FLOW = [
+  { minute: "00–10", title: "Benvenuto e giro di nomi", instructions: "Presentati in due frasi, poi la domanda di riscaldamento: ognuno risponde in 30 secondi. Nessuna correzione: l'obiettivo è che tutti abbiano già parlato una volta." },
+  { minute: "10–25", title: "In coppia", instructions: "Stanze da due o tre persone con la domanda 1. Chiedi di usare almeno due frasi della scheda. Passa da ogni stanza per un minuto e annota gli errori ricorrenti, senza interrompere." },
+  { minute: "25–45", title: "Tutto il gruppo", instructions: "Domande 2 e 3. Chiedi prima a chi ha parlato meno. Quando due persone la pensano in modo diverso, falle rispondere l'una all'altra invece che a te." },
+  { minute: "45–55", title: "Una frase a testa", instructions: "Ognuno chiude con la sua idea migliore della serata in una frase, usando una delle frasi della scheda. Applausi veri, anche online." },
+  { minute: "55–60", title: "Correzioni e invito", instructions: "Tre errori comuni della serata, scritti in chat con la versione giusta. Poi l'invito: il test di livello sul sito (pagina /livello, 5 minuti) e il club, con lo stesso metodo ogni settimana in un gruppo fisso." },
+];
+
+// Open Talks: the monthly community session, open to everyone (B1 and above).
 export const OPEN_TOPICS: OpenTopic[] = [
-  { id: "s-ai-job", stream: "Tech e AI", title: "Will AI take my job, or just the boring parts?", it: "Cosa sta cambiando davvero nel tuo lavoro, e cosa no." },
-  { id: "s-side-projects", stream: "Soldi e costo della vita", title: "Side projects: passion or pressure?", it: "Un secondo lavoro per piacere, per bisogno, o perché lo fanno tutti?" },
-  { id: "s-nostalgia", stream: "Mondo e cultura", title: "Why do we love nostalgia?", it: "Film, musica e brand: perché il passato ci attira così tanto." },
+  {
+    id: "s-ai-job", stream: "Tech e AI", date: "2026-12-17T19:00", when: "Giovedì 17 dicembre, ore 19:00",
+    title: "Will AI take my job, or just the boring parts?",
+    it: "Cosa sta cambiando davvero nel tuo lavoro, e cosa no.",
+    warmUp: "Tell us what you do in one sentence, without saying your job title.",
+    phrases: [
+      { en: "In my job, AI already helps with…", it: "Nel mio lavoro l'AI mi aiuta già con…" },
+      { en: "The part I'd happily give away is…", it: "La parte che cederei volentieri è…" },
+      { en: "What a machine can't do is…", it: "Quello che una macchina non sa fare è…" },
+      { en: "I'm not worried about…, but I am worried about…", it: "Non mi preoccupa…, mi preoccupa invece…" },
+      { en: "It depends on what you mean by…", it: "Dipende da cosa intendi per…" },
+    ],
+    questions: [
+      "Which part of your job would you happily give to AI tomorrow?",
+      "Is there something in your work that only a person can do? Why?",
+      "Ten years from now, will your job be easier, harder, or just different?",
+    ],
+  },
+  {
+    id: "s-side-projects", stream: "Soldi e costo della vita", date: "2027-01-14T19:00", when: "Giovedì 14 gennaio, ore 19:00",
+    title: "Side projects: passion or pressure?",
+    it: "Un secondo lavoro per piacere, per bisogno, o perché lo fanno tutti?",
+    warmUp: "What did you do last weekend that had nothing to do with work?",
+    phrases: [
+      { en: "On the side, I…", it: "Nel tempo libero, in parallelo, io…" },
+      { en: "I do it because…, not because…", it: "Lo faccio perché…, non perché…" },
+      { en: "It started as… and turned into…", it: "È nato come… ed è diventato…" },
+      { en: "Where do you find the time?", it: "Dove trovi il tempo?" },
+      { en: "For me, the line between a hobby and a job is…", it: "Per me il confine tra hobby e lavoro è…" },
+    ],
+    questions: [
+      "Do you have a side project, or would you like one? What is it?",
+      "Passion or pressure: is everyone now expected to have a side hustle?",
+      "Should a hobby ever become a way to make money?",
+    ],
+  },
+  {
+    id: "s-nostalgia", stream: "Mondo e cultura", date: "2027-02-11T19:00", when: "Giovedì 11 febbraio, ore 19:00",
+    title: "Why do we love nostalgia?",
+    it: "Film, musica e brand: perché il passato ci attira così tanto.",
+    warmUp: "What's something from your childhood that doesn't exist anymore?",
+    phrases: [
+      { en: "It reminds me of…", it: "Mi ricorda…" },
+      { en: "Back then, …", it: "A quei tempi, …" },
+      { en: "I used to…, but now…", it: "Prima…, ma adesso…" },
+      { en: "There's something comforting about…", it: "C'è qualcosa di rassicurante in…" },
+      { en: "Maybe we just remember it better than it was.", it: "Forse lo ricordiamo meglio di com'era." },
+    ],
+    questions: [
+      "Which song, film or object takes you straight back to another time?",
+      "Why do brands bring back old products? Does it work on you?",
+      "Were things really better before, or do we just remember them better?",
+    ],
+  },
 ];
 
 /** Anything that can be booked from the page; the leads API validates against this list. */
@@ -32,6 +97,7 @@ export interface Bookable {
   id: string;
   title: string;
   eyebrow: string; // shown above the title in the booking dialog
+  when?: string; // a fixed date, e.g. "Giovedì 18 dicembre, ore 19:00"
 }
 
 export const BOOKABLES: Bookable[] = [
@@ -40,7 +106,13 @@ export const BOOKABLES: Bookable[] = [
     title: `Stagione ${i + 1} · ${s.title}`,
     eyebrow: s.status === "launch" ? "8 settimane · gruppo fisso" : "In preparazione · ti avvisiamo",
   })),
-  ...OPEN_TOPICS.map((t) => ({ id: t.id, title: t.title, eyebrow: `Open Talk · ${t.stream}` })),
+  ...OPEN_TOPICS.map((t) => ({ id: t.id, title: t.title, eyebrow: `Open Talk · ${t.stream}`, when: t.when })),
   { id: "sprint", title: "Sprint di 2 settimane", eyebrow: "In arrivo · ti avvisiamo" },
+  { id: "waitlist-a2", title: "Ti avvisiamo quando apre un gruppo per te", eyebrow: "Livello A2 · lista d'attesa" },
   { id: "company", title: "Il club per il tuo team", eyebrow: "Per aziende · ti ricontattiamo" },
 ];
+
+/** The next Open Talk that hasn't happened yet (or the last one, if all are past). */
+export function nextOpenTalk(now = new Date()) {
+  return OPEN_TOPICS.find((t) => new Date(`${t.date}:00+01:00`) > now) ?? OPEN_TOPICS[OPEN_TOPICS.length - 1];
+}

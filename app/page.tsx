@@ -193,7 +193,7 @@ const FAQ = [
   { q: "Da quale stagione parto?", a: "Dalla Stagione 1, l'unica già aperta. Il tuo gruppo poi prosegue con la 2 e la 3, che sono in preparazione." },
   { q: "E se salto una settimana?", a: "Hai comunque l'audio, il kit e le domande, e il gruppo ti ritrova la settimana dopo. Se c'è posto, puoi recuperare la sessione con un altro gruppo." },
   { q: "Come vengono formati i gruppi?", a: "Per livello e per disponibilità oraria. Da 3 a 5 persone, che restano le stesse per tutta la stagione." },
-  { q: "Che livello serve?", a: "B1–B2: capisci l'inglese ma ti blocchi quando lo parli. Non è adatto a chi parte da zero, perché si parla dal primo minuto." },
+  { q: "Che livello serve?", a: "B1–B2: capisci l'inglese ma ti blocchi quando lo parli. Non è adatto a chi parte da zero, perché si parla dal primo minuto. Se non sai il tuo livello, fai il test sul sito (pagina /livello): 5 minuti, gratis, ti dice in quale gruppo entrare." },
   { q: "Quando pago?", a: "Ora riservi solo il posto, senza pagare. Ti scriviamo con data, orario e prezzo definitivo: paghi solo dopo la conferma." },
 ];
 
@@ -219,6 +219,7 @@ export default function Landing() {
               <a href="#percorso" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Entra nel club <span aria-hidden>→</span></a>
               <a href="#open-talks" className="text-[14px] font-bold link-lime">Oppure prova una sessione aperta da €{SESSION_PRICE_EUR}</a>
             </div>
+            <p className="mt-4 text-[14px] text-ink-2">Non sai se sei B1 o B2? <a href="/livello" className="font-bold underline underline-offset-4">Fai il test di livello</a> · 5 minuti, gratis.</p>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Max 5 persone, sempre le stesse</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.clock}</span>Un&apos;ora a settimana, online</li>
@@ -506,15 +507,18 @@ export default function Landing() {
                 {OPEN_TOPICS.map((t) => (
                   <li key={t.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink/60">{t.stream}</p>
+                      <p className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink/60">{t.when} · {t.stream}</p>
                       <p className="display text-[20px] leading-tight">{t.title}</p>
                       <p className="text-[13px] text-ink-2">{t.it}</p>
                     </div>
-                    <BookButton session={bookable(t.id)} label="Prenota" className="btn btn-primary shrink-0 self-start sm:self-auto" />
+                    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                      <BookButton session={bookable(t.id)} label="Prenota" className="btn btn-primary" />
+                      <a href={`/open-talk/${t.id}`} className="text-[12.5px] font-bold underline underline-offset-4">Come prepararti</a>
+                    </div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[12px] text-muted">Temi di esempio, date da confermare.</p>
+              <p className="mt-3 text-[12px] text-muted">Online · 60 minuti con un tutor · aperte a tutti dal B1. Prenoti ora, paghi solo dopo la conferma.</p>
             </div>
           </div>
         </section>

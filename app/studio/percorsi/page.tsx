@@ -3,6 +3,7 @@ import { SEASONS, weekKey } from "@/data/curriculum";
 import { listWeekPacks } from "@/lib/store";
 import { PageHeader } from "@/components/ui";
 import type { WeekPack } from "@/lib/types";
+import { OPEN_TALK_FLOW, OPEN_TOPICS } from "@/data/sessions";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,32 @@ export default async function ProgrammePage() {
           </ol>
         </section>
       ))}
+
+      <section className="mt-14 border-t-2 border-ink pt-6">
+        <h2 className="display text-[28px]">Open Talks</h2>
+        <p className="mb-5 max-w-2xl text-[14.5px] text-ink-2">
+          Una al mese, aperta a tutti dal B1, €10. La pagina pubblica di ogni serata ha le frasi e le domande per prepararsi; sotto c&apos;è la scaletta per il tutor, uguale per tutte.
+        </p>
+        <ul className="mb-8 grid gap-3 md:grid-cols-3">
+          {OPEN_TOPICS.map((t) => (
+            <li key={t.id} className="rounded-2xl border border-line bg-card p-4">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{t.when}</p>
+              <p className="display mt-1 text-[18px] leading-snug">{t.title}</p>
+              <p className="mt-2 text-[13px] text-ink-2">Riscaldamento: {t.warmUp}</p>
+              <a href={`/open-talk/${t.id}`} target="_blank" className="mt-3 inline-block text-[13px] font-bold underline underline-offset-4">Pagina per i partecipanti ↗</a>
+            </li>
+          ))}
+        </ul>
+        <ol className="grid gap-3 md:grid-cols-5">
+          {OPEN_TALK_FLOW.map((f) => (
+            <li key={f.minute} className="rounded-2xl bg-paper-2 p-4">
+              <p className="text-[12px] font-extrabold text-muted">{f.minute}</p>
+              <p className="mt-1 font-bold">{f.title}</p>
+              <p className="mt-1 text-[13px] leading-snug text-ink-2">{f.instructions}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }
