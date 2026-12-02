@@ -9,6 +9,7 @@ const MAIN = [
   { href: "/studio/social", label: "Social" },
   { href: "/studio/open-talk", label: "Open Talk" },
   { href: "/studio/richieste", label: "Richieste" },
+  { href: "/studio/percorso", label: "Percorso cliente" },
   { href: "/studio/impostazioni", label: "Impostazioni" },
 ];
 

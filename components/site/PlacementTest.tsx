@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { PLACEMENT, SELF_CHECK, scorePlacement } from "@/data/placement";
-import { BOOKABLES, nextOpenTalk } from "@/data/sessions";
+import { BOOKABLES, nextOpenTalk, openTalkBookable, type Bookable } from "@/data/sessions";
 import { BookButton } from "./forms";
 
 // The placement test, one question at a time. Runs in the browser: no AI, nothing saved
@@ -23,7 +23,7 @@ const RESULT_COPY = {
   },
 };
 
-export function PlacementTest() {
+export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } = {}) {
   const [step, setStep] = useState(0); // 0 intro, 1..n questions, then self-check, then result
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [self, setSelf] = useState<Record<string, number>>({});
@@ -31,7 +31,8 @@ export function PlacementTest() {
   const done = step > total;
   const result = useMemo(() => (done ? scorePlacement(answers, self) : null), [done, answers, self]);
   const season = BOOKABLES.find((b) => b.id === "season-s1")!;
-  const openTalk = BOOKABLES.find((b) => b.id === nextOpenTalk().id)!;
+  const fallback = nextOpenTalk();
+  const openTalk = fromServer ?? (fallback ? openTalkBookable(fallback) : undefined);
 
   if (step === 0)
     return (
@@ -105,7 +106,7 @@ export function PlacementTest() {
         ) : (
           <>
             <BookButton session={season} label={`Entra nel gruppo ${r.level}`} className="btn btn-lime" defaultLevel={r.level} extraNote={note} />
-            <BookButton session={openTalk} label="Prima prova una Open Talk" className="btn btn-ghost !border-paper !text-paper" defaultLevel={r.level} extraNote={note} />
+            {openTalk && <BookButton session={openTalk} label="Prima prova una Open Talk" className="btn btn-ghost !border-paper !text-paper" defaultLevel={r.level} extraNote={note} />}
           </>
         )}
       </div>

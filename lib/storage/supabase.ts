@@ -5,6 +5,7 @@ import type { SocialPost } from "@/lib/social/types";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
+import { OPEN_TOPICS, type OpenTalk } from "@/data/sessions";
 
 // Supabase adapter. Tables are created by supabase/migrations/001_init.sql.
 // Topics are stored as a JSON document plus a few indexed columns; calendar items as rows.
@@ -37,6 +38,10 @@ export function supabase() {
     auth: { persistSession: false },
   });
   return client;
+}
+
+function openTalkRow(t: OpenTalk) {
+  return { id: t.id, date: t.date, updated_at: t.updatedAt ?? new Date().toISOString(), doc: t };
 }
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -193,6 +198,37 @@ export const supabaseStore: Store = {
       if (updated.length) return doc;
     }
     throw new Error("Aggiornamento concorrente: riprova.");
+  },
+  async updateLead(id, patch) {
+    const row = check(await supabase().from("leads").select("doc").eq("id", id).maybeSingle()) as { doc: Lead } | null;
+    if (!row) throw new Error(`Request ${id} not found`);
+    const lead = row.doc;
+    patch(lead);
+    check(await supabase().from("leads").update({ doc: lead }).eq("id", id));
+    return lead;
+  },
+  async listOpenTalks() {
+    const res = await supabase().from("open_talks").select("doc").order("date");
+    if (res.error) {
+      // Table not created yet (migration 005): the caller falls back to the dates in the code.
+      if (res.error.code === "42P01" || res.error.code === "PGRST205" || /does not exist|schema cache/i.test(res.error.message)) return null;
+      throw new Error(`Supabase: ${res.error.message}`);
+    }
+    const rows = res.data as { doc: OpenTalk }[];
+    if (rows.length === 0) {
+      // First use: copy the Open Talks written in the code into the table, once.
+      const now = new Date().toISOString();
+      const initial = OPEN_TOPICS.map((t) => ({ ...t, updatedAt: now }));
+      check(await supabase().from("open_talks").upsert(initial.map(openTalkRow)));
+      return initial;
+    }
+    return rows.map((r) => r.doc);
+  },
+  async saveOpenTalk(talk) {
+    check(await supabase().from("open_talks").upsert(openTalkRow(talk)));
+  },
+  async deleteOpenTalk(id) {
+    check(await supabase().from("open_talks").delete().eq("id", id));
   },
   async listLeads() {
     const rows = check(await supabase().from("leads").select("doc").order("created_at", { ascending: false }));
