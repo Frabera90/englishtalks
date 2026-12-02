@@ -15,7 +15,7 @@ export async function getOpenTalks({ includeHidden = false } = {}): Promise<{ ta
     error = e instanceof Error ? e.message : String(e);
   }
   const editable = talks !== null;
-  const list = (talks ?? OPEN_TOPICS).filter((t) => includeHidden || !t.hidden);
+  const list: OpenTalk[] = (talks ?? (OPEN_TOPICS as OpenTalk[])).filter((t) => includeHidden || !t.hidden);
   list.sort((a, b) => a.date.localeCompare(b.date));
   return { talks: list, editable, error };
 }
