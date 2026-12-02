@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/ui";
-import { PostPreview } from "@/components/social/PostPreview";
+import { SampleList } from "@/components/social/SampleList";
 import { SocialBoard } from "@/components/social/SocialBoard";
 import { FORMATS } from "@/lib/social/formats";
 import { isoWeek } from "@/lib/social/plan";
@@ -16,9 +16,10 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   const { w } = await searchParams;
   const week = w && /^\d{4}-W\d{2}$/.test(w) ? w : isoWeek();
   let posts: SocialPost[] = [];
+  let saved: SocialPost[] = [];
   let error: string | null = null;
   try {
-    posts = await listSocialPosts(week);
+    [posts, saved] = await Promise.all([listSocialPosts(week), listSocialPosts("esempio")]);
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
@@ -52,8 +53,8 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
             </li>
           ))}
         </ul>
-        <div className="mt-8 space-y-6">
-          {SOCIAL_SAMPLES.map((p) => <PostPreview key={p.id} post={p} />)}
+        <div className="mt-8">
+          <SampleList samples={SOCIAL_SAMPLES.map((s) => saved.find((x) => x.id === s.id) ?? s)} />
         </div>
       </details>
     </div>
