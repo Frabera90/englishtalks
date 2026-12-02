@@ -10,7 +10,7 @@ import { listSocialPosts, saveSocialPost } from "@/lib/store";
 // Copy rules live here; visual rules live in docs/art-direction-social.md and the renderer.
 
 const SYSTEM = `You write the social posts of English Talks, a small speaking club where Italian professionals (25–45, B1–B2) speak English every week with the same small group, about work and everything around it.
-Positioning: "In italiano sai cosa dire. Qui impari a dirlo anche in inglese." Payoff: "Good ideas deserve good conversations."
+Positioning: a club, not a course — a place and people to keep your English alive, improve it and share it with people like you ("Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te."). Never say we "teach" English. Line: "In italiano sai cosa dire. Qui lo dici anche in inglese." Payoff: "Good ideas deserve good conversations."
 
 WHO READS: Italians who use or will use English at work. They are smart and busy, and they fear sounding less competent in English than they are.
 

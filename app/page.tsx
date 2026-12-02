@@ -6,9 +6,9 @@ import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
-  title: "English Talks — In italiano sai cosa dire. Qui impari a dirlo anche in inglese.",
+  title: "English Talks — Il club dove il tuo inglese resta vivo, con persone come te.",
   description:
-    "Il club online dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di soldi, di tecnologia, di vita. Si arriva preparati, si parla con un tutor, si riceve un riepilogo personale. Livello B1–B2.",
+    "Non un corso, un club: ogni settimana parli inglese online con lo stesso piccolo gruppo di professionisti e un tutor, di lavoro, idee e di tutto ciò che ci gira intorno. Lo tieni allenato, lo migliori e lo condividi con persone come te. Livello B1–B2.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -130,9 +130,9 @@ function Nav() {
         </a>
         <nav aria-label="Principale" className="hidden gap-7 text-[14px] font-semibold lg:flex">
           <a href="#club" className="hover:link-lime">Il club</a>
+          <a href="#community" className="hover:link-lime">La community</a>
           <a href="#come-funziona" className="hover:link-lime">Come funziona</a>
           <a href="#temi" className="hover:link-lime">Di cosa si parla</a>
-          <a href="#percorso" className="hover:link-lime">Il percorso</a>
           <a href="#faq" className="hover:link-lime">Prezzi</a>
         </nav>
         <a href="#percorso" className="btn btn-primary">Entra nel club</a>
@@ -148,7 +148,8 @@ function Dot({ className = "bg-lime ring-1 ring-ink/20" }: { className?: string 
 const AUDIENCE: { tint: Tint; title: string; body: string }[] = [
   { tint: "lime", title: "Lavori in inglese, ma parli poco", body: "Capisci call ed email, ma in riunione intervieni poco e dici meno di quello che pensi." },
   { tint: "lilac", title: "Stai per cambiare lavoro", body: "Colloqui, aziende internazionali, magari l'estero: ti serve sentirti sicuro quando parli di te." },
-  { tint: "coral", title: "Ti piace confrontarti", body: "Lavoro, soldi, tecnologia, equilibrio: hai le tue idee e vuoi discuterle anche in inglese, con persone curiose come te." },
+  { tint: "coral", title: "Lo parlavi, e si sta arrugginendo", body: "Erasmus, un periodo all'estero, un vecchio lavoro: l'inglese c'era. Ora lo usi poco e vuoi tenerlo vivo, senza tornare sui libri." },
+  { tint: "lime", title: "Ti piace confrontarti", body: "Lavoro, soldi, tecnologia, equilibrio: hai le tue idee e vuoi discuterle anche in inglese, con persone curiose come te." },
 ];
 
 const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; topics: string[] }[] = [
@@ -180,14 +181,23 @@ const SESSION_FLOW = [
 ];
 
 const WHY_GROUP = [
-  { title: "Un pubblico che diventa tuo", body: "Le stesse persone per tutta la stagione, tutte del tuo livello. Prima ti incoraggiano, poi ti fanno le domande difficili: come nella situazione vera, ma senza rischi." },
-  { title: "Provi, ascolti, riprovi", body: "Non si chiacchiera e basta. Rispondi, ricevi un commento preciso e ripeti subito, meglio. È così che una frase diventa tua." },
-  { title: "Errori da italiani, soluzioni su misura", body: "I tutor conoscono gli errori che facciamo noi, da “I'm agree” al tradurre parola per parola, e i modi in cui suoniamo troppo lunghi o troppo formali." },
+  { title: "Lo tieni allenato", body: "L'inglese che non usi si arrugginisce. Qui hai un appuntamento fisso ogni settimana, un tema da preparare e un gruppo che ti aspetta: è più facile esserci che saltare." },
+  { title: "Lo migliori", body: "Non si chiacchiera e basta. Arrivi preparato, provi, il tutor ti dà un commento preciso e riprovi subito. Con gli errori tipici di noi italiani, da “I'm agree” al tradurre parola per parola." },
+  { title: "Lo condividi", body: "Le stesse persone per tutta la stagione: professionisti del tuo livello, curiosi come te. Ci si conosce, ci si incoraggia, si discute davvero. Settimana dopo settimana il gruppo diventa il tuo." },
+];
+
+const COMMUNITY = [
+  { icon: "people" as const, title: "Lo stesso gruppo, stagione dopo stagione", body: "Ci si presenta alla prima sessione e si va avanti insieme, anche da una stagione all'altra." },
+  { icon: "doc" as const, title: "La chat del tuo gruppo", body: "Per scambiarsi un link, un dubbio, un vocale. In inglese, se vi va." },
+  { icon: "globe" as const, title: "Open Talks, ogni mese", body: "Un incontro aperto con i membri di tutti i gruppi e chi vuole provare: facce nuove, temi nuovi." },
+  { icon: "spark" as const, title: "Presto, anche dal vivo", body: "Aperitivi in inglese nelle città dove siamo in tanti." },
 ];
 
 const FAQ = [
   { q: "Ho paura di fare brutta figura davanti agli altri.", a: "È normalissimo, ed è proprio il punto. Il gruppo è piccolo, sempre lo stesso, e tutti hanno il tuo livello: nessuno è lì per giudicarti. Arrivi preparato, si parte da esercizi semplici e si alza l'asticella un passo alla volta." },
-  { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici, con persone diverse ogni volta. Qui segui un percorso: ogni settimana prepari un tema di lavoro e lo alleni con lo stesso gruppo, e alla fine senti la differenza tra la tua prima e la tua ultima registrazione." },
+  { q: "Che differenza c'è con un'app o con le lezioni di conversazione online?", a: "Un'app ti fa esercitare da solo; le lezioni di conversazione ti fanno chiacchierare su temi generici, con persone diverse ogni volta. Qui hai il tuo gruppo: le stesse persone ogni settimana, un tema da preparare e un tutor che ti corregge. Alla fine senti la differenza tra la tua prima e la tua ultima registrazione, e hai conosciuto persone nuove." },
+  { q: "Conoscerò davvero le altre persone?", a: "Sì, è il punto. Il gruppo resta lo stesso per tutta la stagione e da una stagione all'altra: ci si presenta, c'è la chat del gruppo, ci si ritrova agli Open Talks con gli altri membri. E presto aperitivi in inglese dal vivo." },
+  { q: "Lo parlavo bene, ma ora l'ho perso un po'. Fa per me?", a: "Sì: tenere vivo l'inglese è uno dei motivi migliori per entrare. Con un'ora a settimana e un gruppo che ti aspetta, torna fluido in fretta e non si arrugginisce più." },
   { q: "Quanto tempo serve a settimana?", a: "Circa 30 minuti di preparazione, quando vuoi (audio, frasi, qualche esercizio, le domande), più l'ora dal vivo. Se hai tempo, una lettura breve e un esercizio di speaking: rispondi a voce a una domanda, riascoltati e confrontati con una risposta modello." },
   { q: "Si parla solo di lavoro?", a: "Il lavoro è il centro, ma si parla di tutta la vita professionale: carriera, soldi e costo della vita, tecnologia e AI, equilibrio, il mondo fuori dall'Italia. Temi che fanno discutere con curiosità, senza politica." },
   { q: "Da quale stagione parto?", a: "Dalla Stagione 1, l'unica già aperta. Il tuo gruppo poi prosegue con la 2 e la 3, che sono in preparazione." },
@@ -210,10 +220,10 @@ export default function Landing() {
               Good ideas deserve good <Underlined><em>conversations.</em></Underlined>
             </h1>
             <p className="mt-7 max-w-lg text-[20px] font-semibold leading-snug md:text-[23px]">
-              In italiano sai cosa dire. Qui impari a dirlo anche in inglese.
+              Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te.
             </p>
             <p className="mt-3 max-w-lg text-[16px] leading-snug text-ink-2 md:text-[17px]">
-              Il club dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno.
+              Non è un corso: è un club. Ogni settimana ti ritrovi online con lo stesso piccolo gruppo e un tutor, e si parla di lavoro, di idee e di tutto ciò che ci gira intorno. Lo tieni allenato, lo migliori e intanto conosci persone nuove.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#percorso" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Entra nel club <span aria-hidden>→</span></a>
@@ -221,7 +231,7 @@ export default function Landing() {
             </div>
             <p className="mt-4 text-[14px] text-ink-2">Non sai se sei B1 o B2? <a href="/livello" className="font-bold underline underline-offset-4">Fai il test di livello</a> · 5 minuti, gratis.</p>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
-              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Max 5 persone, sempre le stesse</li>
+              <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Un gruppo fisso, max 5 persone</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.clock}</span>Un&apos;ora a settimana, online</li>
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.bars}</span>Livello B1–B2</li>
             </ul>
@@ -243,7 +253,7 @@ export default function Landing() {
               Capisci l&apos;inglese, leggi le email, segui le call. Ma quando tocca a te parlare, cerchi le parole, semplifichi quello che pensi e alla fine dici meno di quello che sai.
             </p>
             <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-2">
-              Così, proprio quando conta, sembri meno bravo di quello che sei. Non ti manca la grammatica: ti manca allenarti davanti a qualcuno, con costanza, finché non ti viene naturale.
+              Oppure lo parlavi bene, all&apos;università, in Erasmus, in un lavoro all&apos;estero, e senza usarlo si sta arrugginendo. Non ti manca la grammatica: ti mancano un posto dove usarlo con costanza e delle persone con cui farlo.
             </p>
             <p className="mt-4 max-w-md text-[13px] text-muted">
               Anche nell&apos;EF English Proficiency Index 2026 il parlato resta la competenza più debole degli italiani.
@@ -262,8 +272,8 @@ export default function Landing() {
           <div className="relative overflow-hidden rounded-[30px] bg-ink px-6 py-10 text-paper md:px-12 md:py-14">
             <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-4 -top-8 h-auto w-20 md:w-28" />
             <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">Un club, non un corso</p>
-            <h2 className="display max-w-2xl pr-16 text-[38px] leading-[1.02] text-paper md:text-[56px]">Mistakes welcome <em className="text-lime">here.</em></h2>
-            <p className="mt-4 max-w-xl text-[17px] font-semibold text-paper md:text-[19px]">Sbagli qui, così non sbagli là.</p>
+            <h2 className="display max-w-2xl pr-16 text-[38px] leading-[1.02] text-paper md:text-[56px]">Not a class. <em className="text-lime">A club.</em></h2>
+            <p className="mt-4 max-w-xl text-[17px] font-semibold text-paper md:text-[19px]">Non ti insegniamo l&apos;inglese da zero. Ti diamo un posto e delle persone con cui usarlo, ogni settimana.</p>
             <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
               {WHY_GROUP.map((w, i) => (
                 <div key={w.title} className="border-t border-paper/20 pt-5">
@@ -273,18 +283,39 @@ export default function Landing() {
                 </div>
               ))}
             </div>
-            <div className="mt-10 grid gap-6 border-t border-paper/20 pt-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-              <p className="max-w-md border-l-[3px] border-lime pl-4 text-[14.5px] leading-relaxed text-paper/85">
+            <div className="mt-10 flex flex-col gap-4 border-t border-paper/20 pt-8 md:flex-row md:items-center md:justify-between">
+              <p className="max-w-xl border-l-[3px] border-lime pl-4 text-[14.5px] leading-relaxed text-paper/85">
                 L&apos;AI può spiegarti la grammatica e farti esercitare da solo. Un gruppo di persone vere con cui confrontarti, sentirti a tuo agio e crescere insieme, no.
               </p>
-              <div>
-                <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">Oltre l&apos;ora settimanale</p>
-                <ul className="flex flex-wrap gap-2">
-                  {["La chat del tuo gruppo", "Ci si presenta a inizio stagione", "Il talk finale di ogni stagione", "Open Talks: un incontro al mese con gli altri gruppi", "Presto: aperitivi dal vivo"].map((c) => (
-                    <li key={c} className="rounded-full border border-paper/30 px-3.5 py-1.5 text-[13px] text-paper">{c}</li>
-                  ))}
-                </ul>
-              </div>
+              <p className="display shrink-0 text-[22px] text-lime">Mistakes welcome here.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* The community */}
+        <section id="community" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-12 md:px-8">
+          <div className="grid gap-2 rounded-[30px] bg-[#eefadd] p-3 lg:grid-cols-[0.9fr_1.2fr]">
+            <div className="relative">
+              <Photo slug="networking" alt="Tre persone ridono e chiacchierano con un caffè in mano" tint="lime" position="50% 30%" className="h-[320px] w-full rounded-[22px_90px_22px_90px] md:h-[420px] lg:h-full lg:min-h-[480px]" sizes="(min-width: 1024px) 40vw, 100vw" />
+              <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -bottom-6 -right-4 hidden h-auto w-20 drop-shadow-[0_8px_14px_rgba(24,60,54,0.2)] lg:block" />
+            </div>
+            <div className="p-5 md:p-9">
+              <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-ink-2">La community</p>
+              <h2 className="display text-[40px] leading-[1.02] md:text-[54px]">Find your <Underlined>people.</Underlined></h2>
+              <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-2">
+                Il bello del club sono le persone. Professionisti tra i 25 e i 45 anni, con il tuo livello e la tua voglia di confrontarti: lavori diversi, idee diverse, la stessa voglia di parlarne in inglese. Dopo qualche settimana sai chi c&apos;è, ti aspettano, e parlare viene naturale.
+              </p>
+              <ul className="mt-7 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                {COMMUNITY.map((c) => (
+                  <li key={c.title} className="flex gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink [&_svg]:h-5 [&_svg]:w-5">{Icon[c.icon]}</span>
+                    <span>
+                      <span className="block text-[15px] font-extrabold leading-snug">{c.title}</span>
+                      <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">{c.body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -292,12 +323,12 @@ export default function Landing() {
         {/* Who it's for */}
         <section id="per-chi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-12 md:px-8">
           <h2 className="display mb-3 text-[40px] md:text-[52px]">È per te se…</h2>
-          <p className="mb-8 max-w-xl text-[16px] text-ink-2">Professionisti tra i 25 e i 45 anni, con un inglese intermedio (B1–B2) e poca pratica nel parlarlo.</p>
-          <div className="grid gap-5 lg:grid-cols-3">
+          <p className="mb-8 max-w-xl text-[16px] text-ink-2">Professionisti tra i 25 e i 45 anni, con un inglese intermedio (B1–B2) che vogliono parlarlo di più, o tenerlo vivo.</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {AUDIENCE.map((a) => (
               <div key={a.title} className={`relative overflow-hidden rounded-[22px] p-6 ${TINT[a.tint].card}`}>
                 <Image src={TINT[a.tint].comma} alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-4 h-auto w-16 opacity-90" />
-                <h3 className="display mb-3 max-w-[85%] text-[27px] leading-[1.05]">{a.title}</h3>
+                <h3 className="display mb-3 max-w-[85%] text-[25px] leading-[1.05]">{a.title}</h3>
                 <p className="text-[14.5px] leading-relaxed text-ink-2">{a.body}</p>
               </div>
             ))}
@@ -543,7 +574,7 @@ export default function Landing() {
                 <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Il club</span>
                 <p className="relative mt-4"><span className="display text-[56px] leading-none">€{SUBSCRIPTION_EUR}</span> <span className="text-[15px] font-bold">/ mese</span></p>
                 <ul className="relative mt-3 space-y-1 text-[13.5px] text-ink-2">
-                  {["4 sessioni dal vivo con il tuo gruppo fisso", "Ogni settimana: audio, kit, esercizi e lettura", "Il tuo riepilogo personale dopo ogni sessione", "Open Talks e community inclusi"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  {["4 sessioni dal vivo con il tuo gruppo fisso", "Ogni settimana: audio, kit, esercizi e lettura", "Il tuo riepilogo personale dopo ogni sessione", "Open Talks e community inclusi: chat del gruppo, incontri mensili"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
                 </ul>
                 <p className="relative mt-3 text-[12.5px] text-ink-2">Una stagione dura 2 mesi.</p>
               </div>
