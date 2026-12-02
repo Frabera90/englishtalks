@@ -41,5 +41,5 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 
 ## State (2 Dec 2026) and next steps
 - Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". Voices not generated yet (ElevenLabs Starter, Flash).
-- Social: weeks 2026-W50 and W51 complete (14 + 14), W52 has 3 posts; W52 (rest) and W53 to write. One reel voice generated (W50 Tuesday).
+- Social: weeks 2026-W50 → W53 complete (56 posts, 12 reels), all in draft, layout checked (no overflow). Reel voices: only W50 Tuesday generated; the others need "Genera la voce" before download.
 - Open: Instagram and LinkedIn pages not created yet; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.
