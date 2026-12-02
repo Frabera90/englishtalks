@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { OPEN_TOPICS, BOOKABLES, SESSION_PRICE_EUR, SUBSCRIPTION_EUR, type Tint } from "@/data/sessions";
+import { BOOKABLES, openTalkBookable, SESSION_PRICE_EUR, SUBSCRIPTION_EUR, type Tint } from "@/data/sessions";
+import { upcomingOpenTalks } from "@/lib/openTalks";
 import { SEASONS, LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { BookButton, NewsletterForm } from "@/components/site/forms";
@@ -207,7 +208,11 @@ const FAQ = [
   { q: "Quando pago?", a: "Ora riservi solo il posto, senza pagare. Ti scriviamo con data, orario e prezzo definitivo: paghi solo dopo la conferma." },
 ];
 
-export default function Landing() {
+// Open Talks are edited in the Studio; saving there refreshes this page right away.
+export const revalidate = 300;
+
+export default async function Landing() {
+  const openTalks = await upcomingOpenTalks();
   const s1 = LAUNCH_SEASON;
   return (
     <div id="top" className="overflow-x-clip">
@@ -535,7 +540,7 @@ export default function Landing() {
                 Gli <strong>Open Talks</strong> sono l&apos;appuntamento mensile della community: aperti a tutti, con lo stesso metodo, un breve audio prima e un&apos;ora di conversazione con un tutor. Il modo più semplice per capire se il club fa per te, e per i membri l&apos;occasione di conoscere gli altri gruppi.
               </p>
               <ul className="divide-y divide-ink/10 rounded-[20px] bg-white/80">
-                {OPEN_TOPICS.map((t) => (
+                {openTalks.map((t) => (
                   <li key={t.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink/60">{t.when} · {t.stream}</p>
@@ -543,7 +548,7 @@ export default function Landing() {
                       <p className="text-[13px] text-ink-2">{t.it}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-                      <BookButton session={bookable(t.id)} label="Prenota" className="btn btn-primary" />
+                      <BookButton session={openTalkBookable(t)} label="Prenota" className="btn btn-primary" />
                       <a href={`/open-talk/${t.id}`} className="text-[12.5px] font-bold underline underline-offset-4">Come prepararti</a>
                     </div>
                   </li>

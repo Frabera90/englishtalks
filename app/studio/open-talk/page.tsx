@@ -1,33 +1,38 @@
 import { PageHeader } from "@/components/ui";
-import { nextOpenTalk, OPEN_TALK_FLOW, OPEN_TOPICS, SESSION_PRICE_EUR } from "@/data/sessions";
+import { OPEN_TALK_FLOW, SESSION_PRICE_EUR } from "@/data/sessions";
+import { TERRITORIES } from "@/data/curriculum";
+import { getOpenTalks } from "@/lib/openTalks";
+import { OpenTalkEditor } from "@/components/studio/OpenTalkEditor";
 
 export const dynamic = "force-dynamic";
 
-export default function OpenTalkPage() {
-  const next = nextOpenTalk();
+export default async function OpenTalkPage() {
+  const { talks, editable, error } = await getOpenTalks({ includeHidden: true });
   return (
     <div className="animate-rise">
       <PageHeader eyebrow="Open Talk" title={<>Una serata al mese, <em>aperta a tutti.</em></>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Dal B1 in su, €{SESSION_PRICE_EUR}. Ogni serata ha una pagina pubblica con le frasi e le domande per prepararsi.
-          Sotto c&apos;è la scaletta del tutor, uguale per tutte le serate. Le date sono in <code>data/sessions.ts</code>.
+          Dal B1 in su, €{SESSION_PRICE_EUR}. Qui create e modificate le serate: data, tema, frasi, domande, tutor, link della call e link di pagamento.
+          Il sito si aggiorna appena salvate. Tutor, link della call e link di pagamento restano qui: sul sito non compaiono.
         </p>
       </PageHeader>
 
-      <h2 className="eyebrow mb-4">Le serate</h2>
-      <ul className="mb-14 grid gap-3 md:grid-cols-3">
-        {OPEN_TOPICS.map((t) => (
-          <li key={t.id} className={`rounded-2xl border bg-card p-5 ${t.id === next.id ? "border-ink ring-2 ring-lime" : "border-line"}`}>
-            <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{t.when}{t.id === next.id ? " · la prossima" : ""}</p>
-            <p className="display mt-1 text-[20px] leading-snug">{t.title}</p>
-            <p className="mt-1 text-[12.5px] font-bold text-ink-2">{t.stream}</p>
-            <p className="mt-3 text-[13.5px] text-ink-2">Riscaldamento: {t.warmUp}</p>
-            <a href={`/open-talk/${t.id}`} target="_blank" className="mt-4 inline-block text-[13px] font-bold underline underline-offset-4">Pagina per i partecipanti ↗</a>
-          </li>
-        ))}
-      </ul>
+      {error && <p className="mb-6 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">Non riesco a leggere le Open Talk dal database: {error}. Intanto uso le date scritte nel codice.</p>}
+      {!editable && !error && (
+        <div className="mb-8 rounded-2xl border-2 border-ink bg-lime/40 p-5 text-[14px]">
+          <p className="font-bold">Per modificare le Open Talk da qui serve un passaggio, una volta sola.</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>Aprite il progetto su supabase.com → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+            <li>Incollate il contenuto del file <code>supabase/migrations/005_open_talks.sql</code> del repository e premete <strong>Run</strong>.</li>
+            <li>Ricaricate questa pagina: le serate già previste vengono copiate nel database e diventano modificabili.</li>
+          </ol>
+          <p className="mt-2 text-muted">Fino ad allora qui sotto vedete le serate scritte nel codice, in sola lettura.</p>
+        </div>
+      )}
 
-      <h2 className="eyebrow mb-4">La scaletta del tutor (60 minuti)</h2>
+      <OpenTalkEditor initial={talks} editable={editable} territories={[...TERRITORIES]} />
+
+      <h2 className="eyebrow mt-16 mb-4">La scaletta del tutor (60 minuti, uguale per tutte le serate)</h2>
       <ol className="grid gap-3 md:grid-cols-5">
         {OPEN_TALK_FLOW.map((f) => (
           <li key={f.minute} className="rounded-2xl bg-paper-2 p-4">

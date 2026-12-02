@@ -1,5 +1,6 @@
 import { listLeads } from "@/lib/store";
 import { formatRome, PageHeader } from "@/components/ui";
+import { LeadsTable } from "@/components/studio/LeadsTable";
 
 export const dynamic = "force-dynamic";
 
@@ -29,29 +30,14 @@ export default async function LeadsPage() {
         </div>
       </section>
 
-      <h2 className="eyebrow mb-4">Posti richiesti</h2>
+      <h2 className="eyebrow mb-2">Posti richiesti</h2>
+      <p className="mb-4 max-w-2xl text-[14px] text-ink-2">
+        Segnate cosa è successo dopo ogni richiesta: i numeri in tabella sono quelli dello scoreboard del lunedì. &laquo;Prepara un messaggio&raquo; apre il Percorso cliente con nome e serata già compilati.
+      </p>
       {seats.length === 0 ? (
-        <p className="mb-12 text-muted">Ancora nessuna richiesta. Arrivano dal bottone "Book your seat" del sito.</p>
+        <p className="mb-12 text-muted">Ancora nessuna richiesta. Arrivano dai pulsanti di prenotazione del sito.</p>
       ) : (
-        <div className="mb-12 overflow-x-auto rounded-2xl border border-line bg-card">
-          <table className="w-full text-left text-[14px]">
-            <thead className="text-[12px] text-muted">
-              <tr className="border-b border-line"><th className="px-5 py-3 font-bold">Quando</th><th className="px-5 py-3 font-bold">Nome</th><th className="px-5 py-3 font-bold">Email</th><th className="px-5 py-3 font-bold">Sessione</th><th className="px-5 py-3 font-bold">Livello</th><th className="px-5 py-3 font-bold">Preferenze</th></tr>
-            </thead>
-            <tbody>
-              {seats.map((l) => (
-                <tr key={l.id} className="border-b border-line last:border-0">
-                  <td className="whitespace-nowrap px-5 py-3 text-muted">{formatRome(l.createdAt)}</td>
-                  <td className="px-5 py-3 font-semibold">{l.name}</td>
-                  <td className="px-5 py-3"><a href={`mailto:${l.email}`} className="link-lime">{l.email}</a></td>
-                  <td className="px-5 py-3">{l.sessionTitle}</td>
-                  <td className="px-5 py-3">{l.level}</td>
-                  <td className="px-5 py-3 text-muted">{l.note ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <div className="mb-12"><LeadsTable initial={seats} /></div>
       )}
 
       <h2 className="eyebrow mb-4">Newsletter</h2>

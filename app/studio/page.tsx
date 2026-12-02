@@ -2,7 +2,7 @@ import Link from "next/link";
 import { integrationStatus } from "@/lib/integrations";
 import { PageHeader } from "@/components/ui";
 import { isoWeek, weekRangeLabel } from "@/lib/social/plan";
-import { nextOpenTalk } from "@/data/sessions";
+import { getNextOpenTalk } from "@/lib/openTalks";
 import { launchRows, loadAllPosts, loadLessons, summariseWeeks } from "@/lib/studio/overview";
 import { listLeads } from "@/lib/store";
 
@@ -11,10 +11,11 @@ export const dynamic = "force-dynamic";
 // The founders' review desk: how many lessons and posts are ready, and where to go next.
 
 export default async function StudioHome() {
-  const [{ rows, error: lessonError }, { posts, error: postError }, leads] = await Promise.all([
+  const [{ rows, error: lessonError }, { posts, error: postError }, leads, talk] = await Promise.all([
     loadLessons(),
     loadAllPosts(),
     listLeads().catch(() => []),
+    getNextOpenTalk(),
   ]);
   const lessons = launchRows(rows);
   const reviewed = lessons.filter((r) => r.state === "reviewed").length;
@@ -23,7 +24,6 @@ export default async function StudioHome() {
   const approved = posts.filter((p) => p.status !== "draft").length;
   const reels = weeks.reduce((n, w) => n + w.reels, 0);
   const reelsWithVoice = weeks.reduce((n, w) => n + w.reelsWithVoice, 0);
-  const talk = nextOpenTalk();
   const missing = integrationStatus().filter((i) => !i.connected);
   const today = new Date().toLocaleDateString("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" });
 
@@ -119,9 +119,13 @@ export default async function StudioHome() {
 
           <div className="mt-10 rounded-xl border border-line bg-card p-5">
             <p className="eyebrow mb-2">Prossima Open Talk</p>
-            <p className="display text-[20px] leading-snug">{talk.title}</p>
-            <p className="mt-1 text-[13px] text-muted">{talk.when}</p>
-            <Link href="/studio/open-talk" className="mt-3 inline-block text-[13px] font-semibold underline-offset-4 hover:underline">Scaletta e pagine →</Link>
+            {talk ? (
+              <>
+                <p className="display text-[20px] leading-snug">{talk.title}</p>
+                <p className="mt-1 text-[13px] text-muted">{talk.when}{talk.tutor ? ` · tutor: ${talk.tutor}` : " · tutor da scegliere"}</p>
+              </>
+            ) : <p className="text-muted">Nessuna Open Talk in programma.</p>}
+            <Link href="/studio/open-talk" className="mt-3 inline-block text-[13px] font-semibold underline-offset-4 hover:underline">Modifica, scaletta e pagine →</Link>
           </div>
 
           {missing.length > 0 && (

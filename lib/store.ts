@@ -25,3 +25,7 @@ export const listSocialPosts = (week?: string, limit?: number) => store.listSoci
 export const getSocialPost = (id: string) => store.getSocialPost(id);
 export const saveSocialPost = (p: Parameters<typeof store.saveSocialPost>[0]) => store.saveSocialPost(p);
 export const deleteSocialPost = (id: string) => store.deleteSocialPost(id);
+export const updateLead = (id: string, patch: Parameters<typeof store.updateLead>[1]) => store.updateLead(id, patch);
+export const listOpenTalks = () => store.listOpenTalks();
+export const saveOpenTalk = (t: Parameters<typeof store.saveOpenTalk>[0]) => store.saveOpenTalk(t);
+export const deleteOpenTalk = (id: string) => store.deleteOpenTalk(id);

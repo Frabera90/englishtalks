@@ -113,6 +113,33 @@ export const BOOKABLES: Bookable[] = [
 ];
 
 /** The next Open Talk that hasn't happened yet (or the last one, if all are past). */
-export function nextOpenTalk(now = new Date()) {
-  return OPEN_TOPICS.find((t) => new Date(`${t.date}:00+01:00`) > now) ?? OPEN_TOPICS[OPEN_TOPICS.length - 1];
+export function nextOpenTalk<T extends OpenTopic>(now = new Date(), list: T[] = OPEN_TOPICS as T[]): T | undefined {
+  const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
+  return sorted.find((t) => new Date(`${t.date}:00+01:00`) > now) ?? sorted[sorted.length - 1];
+}
+
+/** An Open Talk as stored in the database: the public page plus what only the founders see. */
+export interface OpenTalk extends OpenTopic {
+  tutor?: string;
+  callUrl?: string; // Zoom or Meet
+  paymentUrl?: string; // e.g. a Stripe Payment Link
+  hidden?: boolean; // not shown on the public site
+  updatedAt?: string;
+}
+
+const WEEKDAYS = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+const MONTHS_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+/** "2026-12-17T19:00" → "Giovedì 17 dicembre, ore 19:00" (the date is already Italian local time). */
+export function whenLabel(date: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(date);
+  if (!m) return date;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
+  return `${weekday} ${d} ${MONTHS_IT[mo - 1]}, ore ${m[4]}:${m[5]}`;
+}
+
+/** What the booking dialog needs to reserve a seat at this Open Talk. */
+export function openTalkBookable(t: OpenTopic): Bookable {
+  return { id: t.id, title: t.title, eyebrow: `Open Talk · ${t.stream}`, when: t.when };
 }
