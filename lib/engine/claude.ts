@@ -7,6 +7,8 @@ export function isClaudeConfigured() {
 }
 
 export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+/** Social posts are short: Sonnet costs half and writes them almost as well. Season packs stay on MODEL. */
+export const SOCIAL_MODEL = process.env.CLAUDE_SOCIAL_MODEL || "claude-sonnet-5-5";
 
 let client: Anthropic | null = null;
 function getClient() {
@@ -36,6 +38,7 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: {
   schema: S;
   webSearch?: { maxUses: number };
   maxTokens?: number;
+  model?: string;
 }): Promise<CallResult<z.infer<S>>> {
   const anthropic = getClient();
   const tools: Anthropic.Messages.ToolUnion[] = opts.webSearch
@@ -51,7 +54,7 @@ export async function callJSON<S extends z.ZodTypeAny>(opts: {
     let response: Anthropic.Messages.Message | null = null;
     for (let hop = 0; hop < 4; hop++) {
       response = await anthropic.messages.create({
-        model: MODEL,
+        model: opts.model ?? MODEL,
         max_tokens: opts.maxTokens ?? 8000,
         system: opts.system,
         messages,

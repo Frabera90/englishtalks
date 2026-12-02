@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { callJSON } from "./claude";
+import { callJSON, SOCIAL_MODEL } from "./claude";
 import { formatById, isReel } from "@/lib/social/formats";
 import type { FormatId, SocialPost } from "@/lib/social/types";
 import type { Slot } from "@/lib/social/plan";
@@ -135,7 +135,7 @@ Return:
 }`;
 
   const schema = z.object({ hook: s(90), caption: s(1800), content: spec.schema });
-  const { data } = await callJSON({ system: SYSTEM, prompt, schema, maxTokens: 3000 });
+  const { data } = await callJSON({ system: SYSTEM, prompt, schema, maxTokens: 3000, model: SOCIAL_MODEL });
   const post = {
     id: slot.id,
     week: slot.week,

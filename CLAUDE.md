@@ -15,7 +15,7 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 ## Architecture
 - Next.js 15 App Router, React 19, TypeScript, Tailwind v4, zod. Deployed on Vercel (project from GitHub `Frabera90/englishtalks`, branch `main`), data on Supabase (tables `week_packs`, `social_posts`, `topics`, `leads`…, storage bucket `media` for MP3s).
 - Store abstraction: `lib/store.ts` → `lib/storage/supabase.ts` (prod) or `lib/storage/local.ts` (dev, `data/db.json`).
-- Claude via `lib/engine/claude.ts` (`callJSON` = zod schema + repair). Model from `CLAUDE_MODEL`.
+- Claude via `lib/engine/claude.ts` (`callJSON` = zod schema + repair). Season packs use `CLAUDE_MODEL` (Opus 5.5); social posts use `CLAUDE_SOCIAL_MODEL` (default Sonnet 5.5, half the cost).
 - Voices via ElevenLabs `lib/engine/tts.ts`: host = female voice (`ELEVENLABS_VOICE_HOST`), guest = male voice. Model `ELEVENLABS_MODEL`, default `eleven_flash_v2_5` (half the credits). Reels use `/with-timestamps` for word timings.
 - Studio (password `STUDIO_PASSWORD`) at `/studio`: Oggi, **Percorsi** (season packs), **Social** (content machine), Temi, Calendario, Richieste (leads), Impostazioni.
 - Public: landing `/`, participant week page `/settimana/[id]` (only reviewed packs or samples), noindex.
