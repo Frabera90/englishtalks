@@ -6,8 +6,20 @@ import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock } 
 import { SpeakBlock } from "./SpeakBlock";
 
 interface Info { season: string; week: number; move: string; topic: string; episode: string; level: string; territory: string }
+interface Neighbour { id: string; label: string }
 
-export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id: string; initial: WeekPack | null; engineReady: boolean; ttsReady: boolean; info: Info }) {
+// The sections of a lesson, in order: the index at the top links to each of them.
+const INDEX = [
+  { id: "audio", label: "Audio" },
+  { id: "kit", label: "Kit" },
+  { id: "esercizi", label: "Esercizi" },
+  { id: "domande", label: "Domande" },
+  { id: "lettura", label: "Lettura" },
+  { id: "tutor", label: "Guida tutor e ruoli" },
+  { id: "riepiloghi", label: "Riepiloghi" },
+];
+
+export function WeekWorkspace({ id, initial, engineReady, ttsReady, info, prev, next }: { id: string; initial: WeekPack | null; engineReady: boolean; ttsReady: boolean; info: Info; prev?: Neighbour; next?: Neighbour }) {
   const [pack, setPack] = useState<WeekPack | null>(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +43,8 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
 
   // Two steps, each its own request: first the audio script, then the materials built on it.
   const generate = async () => {
+    // Regenerating overwrites the lesson (and any edits) and spends API credits: ask first.
+    if (pack && !confirm("Riscrivere tutta la lezione? Il testo attuale viene sostituito e si consumano crediti.")) return;
     if (await call("generate", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "episode" }) }))
       await call("materials", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "materials" }) });
   };
@@ -39,7 +53,13 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
 
   return (
     <div className="animate-rise">
-      <Link href="/studio/percorsi" className="text-[13px] text-muted hover:text-ink">← Il programma</Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]">
+        <Link href="/studio/percorsi" className="text-muted hover:text-ink">← Tutte le lezioni</Link>
+        <span className="flex gap-4">
+          {prev && <Link href={`/studio/percorsi/${prev.id}`} className="text-muted hover:text-ink">← {prev.label}</Link>}
+          {next && <Link href={`/studio/percorsi/${next.id}`} className="font-semibold hover:underline">{next.label} →</Link>}
+        </span>
+      </div>
       <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">{info.season} · Settimana {info.week} · {info.level} · {info.territory}</p>
       <h1 className="display mt-2 text-[40px] leading-[1.02] md:text-[52px]">{info.topic}</h1>
       <p className="mt-3 text-[16px]"><strong>Mossa:</strong> {info.move} · <span className="text-ink-2">{info.episode}</span></p>
@@ -50,9 +70,9 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
             {pack.status === "reviewed" ? "Rivista" : "Bozza"}{pack.isSample ? " · esempio scritto a mano" : ""}
           </span>
         )}
-        <button className="btn btn-primary" disabled={!engineReady || busy !== null} onClick={generate}
+        <button className={pack ? "btn btn-ghost" : "btn btn-primary"} disabled={!engineReady || busy !== null} onClick={generate}
           title={engineReady ? undefined : "Serve ANTHROPIC_API_KEY"}>
-          {busy === "generate" ? "1/2 · Scrivo l'audio…" : busy === "materials" ? "2/2 · Scrivo kit ed esercizi…" : pack ? "Rigenera" : "Genera la settimana"}
+          {busy === "generate" ? "1/2 · Scrivo l'audio…" : busy === "materials" ? "2/2 · Scrivo kit ed esercizi…" : pack ? "Riscrivi la lezione" : "Genera la lezione"}
         </button>
         {pack && pack.status === "draft" && <button className="btn btn-lime" disabled={busy !== null} onClick={() => setStatus("reviewed")}>Segna come rivista</button>}
         {pack && pack.status === "reviewed" && <button className="btn btn-ghost" disabled={busy !== null} onClick={() => setStatus("draft")}>Riporta in bozza</button>}
@@ -65,8 +85,16 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
       {error && <p className="mt-3 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">{error}</p>}
 
       {pack && (
-        <div className="mt-12 space-y-14">
-          <Section n="1" title="L'audio della settimana" note={pack.episode.audioUrl ? "Ascolto prima della sessione, con le voci vere." : "Ascolto prima della sessione. Finché non generi le voci vere, qui c'è l'anteprima con la voce del browser."}>
+        <nav aria-label="Sezioni della lezione" className="sticky top-[57px] z-10 -mx-2 mt-8 flex gap-1 overflow-x-auto border-y border-line bg-paper/95 px-2 py-2 backdrop-blur md:top-0">
+          {INDEX.filter((s) => s.id !== "lettura" || pack.reading).map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold text-ink-2 hover:bg-paper-2">{s.label}</a>
+          ))}
+        </nav>
+      )}
+
+      {pack && (
+        <div className="mt-10 space-y-14">
+          <Section id="audio" n="1" title="L'audio della settimana" note={pack.episode.audioUrl ? "Ascolto prima della sessione, con le voci vere." : "Ascolto prima della sessione. Finché non generi le voci vere, qui c'è l'anteprima con la voce del browser."}>
             <EpisodeBlock pack={pack} />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button className="btn btn-ghost" disabled={!ttsReady || busy !== null} onClick={voices}
@@ -76,21 +104,21 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
               {!ttsReady && <span className="text-[13px] text-muted">Per le voci vere servono la chiave ElevenLabs e gli ID delle due voci nelle impostazioni.</span>}
             </div>
           </Section>
-          <Section n="2" title="Il kit">
+          <Section id="kit" n="2" title="Il kit">
             <KitBlock pack={pack} />
           </Section>
-          <Section n="3" title="Esercizi">
+          <Section id="esercizi" n="3" title="Esercizi">
             <ExercisesBlock pack={pack} />
           </Section>
-          <Section n="4" title="Le domande della sessione" note="Il partecipante le vede in anticipo e può rispondere a voce, con un feedback immediato. Puoi provarlo anche da qui.">
+          <Section id="domande" n="4" title="Le domande della sessione" note="Il partecipante le vede in anticipo e può rispondere a voce, con un feedback immediato. Puoi provarlo anche da qui.">
             <div className="space-y-4"><QuestionsBlock pack={pack} /><SpeakBlock pack={pack} /></div>
           </Section>
           {pack.reading && (
-            <Section n="4b" title="Lettura facoltativa">
+            <Section id="lettura" n="4b" title="Lettura facoltativa">
               <ReadingBlock pack={pack} />
             </Section>
           )}
-          <Section n="5" title="Guida del tutor" note="Solo per il tutor: non compare nella pagina del partecipante.">
+          <Section id="tutor" n="5" title="Guida del tutor" note="Solo per il tutor: non compare nella pagina del partecipante.">
             <ol className="grid border-t-2 border-ink lg:grid-cols-5">
               {pack.tutorGuide.map((g, i) => (
                 <li key={g.minute} className={`border-b border-line py-4 lg:border-b-0 lg:px-4 lg:first:pl-0 ${i < pack.tutorGuide.length - 1 ? "lg:border-r" : ""}`}>
@@ -110,7 +138,7 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
               ))}
             </div>
           </Section>
-          <Section n="6" title="Riepiloghi dopo la sessione" note="Scrivi gli appunti come vengono: l'AI prepara la bozza, tu la controlli e la approvi.">
+          <Section id="riepiloghi" n="6" title="Riepiloghi dopo la sessione" note="Scrivi gli appunti come vengono: l'AI prepara la bozza, tu la controlli e la approvi.">
             <Recaps id={id} pack={pack} engineReady={engineReady} onChange={setPack} />
           </Section>
         </div>
@@ -119,9 +147,9 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info }: { id
   );
 }
 
-function Section({ n, title, note, children }: { n: string; title: string; note?: string; children: React.ReactNode }) {
+function Section({ id, n, title, note, children }: { id: string; n: string; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-28">
       <div className="mb-5 flex items-baseline gap-3 border-t border-line pt-5">
         <span className="display text-[15px] text-muted">0{n}</span>
         <h2 className="display text-[26px]">{title}</h2>

@@ -18,9 +18,9 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Store abstraction: `lib/store.ts` → `lib/storage/supabase.ts` (prod) or `lib/storage/local.ts` (dev, `data/db.json`).
 - Claude via `lib/engine/claude.ts` (`callJSON` = zod schema + repair). Season packs use `CLAUDE_MODEL` (Opus 5.5); social posts use `CLAUDE_SOCIAL_MODEL` (default Sonnet 5.5, half the cost).
 - Voices via ElevenLabs `lib/engine/tts.ts`: host = female voice (`ELEVENLABS_VOICE_HOST`), guest = male voice. Model `ELEVENLABS_MODEL`, default `eleven_flash_v2_5` (half the credits). Reels use `/with-timestamps` for word timings.
-- Studio (password `STUDIO_PASSWORD`) at `/studio`: Oggi, **Percorsi** (season packs), **Social** (content machine), Temi, Calendario, Richieste (leads), Impostazioni.
+- Studio (password `STUDIO_PASSWORD`) at `/studio`: **Oggi** (review desk: lessons reviewed, posts approved, reels with voice, leads), **Lezioni** (`/studio/percorsi`, season packs, filters Tutte / Da rivedere / Riviste; each lesson has a section index and previous/next links), **Social** (week view, opens on the first week with posts; `/studio/social/tutti` = every post with filters), **Open Talk**, Richieste (leads), Impostazioni; Temi and Calendario (older editorial flow) under "Archivio". Shared data helpers in `lib/studio/overview.ts`.
 - Public: landing `/`, participant week page `/settimana/[id]` (only reviewed packs or samples, noindex), placement test `/livello` (`data/placement.ts`, 16 items A2–C1 + 2 speaking self-checks, scored in the browser; result travels with the booking request), Open Talk prep pages `/open-talk/[id]`.
-- Open Talks in `data/sessions.ts` (`OPEN_TOPICS` with dates, warm-up, phrases, questions; `OPEN_TALK_FLOW` = the tutor's 60 minutes, also shown in Studio → Percorsi). First dates: 17 Dec 2026, 14 Jan 2027, 11 Feb 2027, 19:00.
+- Open Talks in `data/sessions.ts` (`OPEN_TOPICS` with dates, warm-up, phrases, questions; `OPEN_TALK_FLOW` = the tutor's 60 minutes, also shown in Studio → Open Talk). First dates: 17 Dec 2026, 14 Jan 2027, 11 Feb 2027, 19:00.
 
 ## Season packs (`lib/engine/weekpack.ts`)
 - One pack per week and level: id `s1-w3-b2`. Generated in **two requests** (`part: "episode"` then `"materials"`) to stay under Vercel's 5-minute limit.

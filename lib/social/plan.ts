@@ -49,6 +49,18 @@ export function dayLabel(week: string, day: number) {
   return `${DAYS[day - 1]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 }
 
+const MONTHS = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+/** "7–13 dic" or "28 dic – 3 gen": the Monday-to-Sunday span of an ISO week. */
+export function weekRangeLabel(week: string) {
+  const a = weekStart(week);
+  const b = weekStart(week);
+  b.setUTCDate(b.getUTCDate() + 6);
+  const ma = MONTHS[a.getUTCMonth()];
+  const mb = MONTHS[b.getUTCMonth()];
+  return ma === mb ? `${a.getUTCDate()}–${b.getUTCDate()} ${mb}` : `${a.getUTCDate()} ${ma} – ${b.getUTCDate()} ${mb}`;
+}
+
 /** A small deterministic random generator, so the same week always gets the same plan. */
 function seeded(seed: string) {
   let h = 2166136261;

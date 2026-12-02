@@ -147,7 +147,7 @@ function SocialCard(props: { post: SocialPost; busy: boolean; error?: string; di
   const { post, busy } = props;
   const [editing, setEditing] = useState(false);
   return (
-    <div className={`min-w-0 rounded-[26px] ${post.status === "approved" ? "ring-2 ring-lime" : post.status === "published" ? "ring-2 ring-ink" : ""}`}>
+    <div id={`post-${post.id}`} className={`min-w-0 scroll-mt-24 rounded-[26px] ${post.status === "approved" ? "ring-2 ring-lime" : post.status === "published" ? "ring-2 ring-ink" : ""}`}>
       <PostPreview post={post} onVoice={props.onVoice} voiceBusy={busy} />
       <div className="mt-2 flex flex-wrap items-center gap-2 px-1">
         <span className={`rounded-full px-3 py-1 text-[12px] font-extrabold ${post.status === "draft" ? "bg-lilac" : post.status === "approved" ? "bg-lime" : "bg-ink text-paper"}`}>
