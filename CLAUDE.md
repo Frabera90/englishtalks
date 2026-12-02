@@ -1,0 +1,45 @@
+# English Talks — context for Claude
+
+Read this first. It is the memory of the project: decisions, architecture, rules and what is still open.
+The founders are Italian (Francesco and his partner): talk to them in Italian, plain and concrete; code and comments in English.
+
+## The business (decided — do not reopen without being asked)
+- **English Talks is a club, not a course.** "Il club dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno."
+- Audience: Italians 25–45, B1–B2, who use or will use English at work. Positioning: **professional life and everything around it** (career, money, tech/AI, wellbeing, culture). No politics or divisive topics.
+- Payoff: "Good ideas deserve good conversations." Line: "In italiano sai cosa dire. Qui impari a dirlo anche in inglese."
+- Formats: **Il Club** (fixed group of 3–5, same level, 1 h/week with a tutor, ~€39/month), **Open Talks** (monthly, open, €10, the trial), **Sprint** (2 weeks, coming), companies later.
+- Path: 3 seasons × 8 weeks. Each week = one conversation "move" + one theme from 6 territories (`data/curriculum.ts`).
+- Weekly rhythm: Monday the week's audio and kit, prepare, Thursday 60-min session, Friday personal recap. Homework ≈ 30 min + 15 optional.
+- MVP = Season 1 only. Seasons 2–3 are written when the first group reaches week 8.
+
+## Architecture
+- Next.js 15 App Router, React 19, TypeScript, Tailwind v4, zod. Deployed on Vercel (project from GitHub `Frabera90/englishtalks`, branch `main`), data on Supabase (tables `week_packs`, `social_posts`, `topics`, `leads`…, storage bucket `media` for MP3s).
+- Store abstraction: `lib/store.ts` → `lib/storage/supabase.ts` (prod) or `lib/storage/local.ts` (dev, `data/db.json`).
+- Claude via `lib/engine/claude.ts` (`callJSON` = zod schema + repair). Model from `CLAUDE_MODEL`.
+- Voices via ElevenLabs `lib/engine/tts.ts`: host = female voice (`ELEVENLABS_VOICE_HOST`), guest = male voice. Model `ELEVENLABS_MODEL`, default `eleven_flash_v2_5` (half the credits). Reels use `/with-timestamps` for word timings.
+- Studio (password `STUDIO_PASSWORD`) at `/studio`: Oggi, **Percorsi** (season packs), **Social** (content machine), Temi, Calendario, Richieste (leads), Impostazioni.
+- Public: landing `/`, participant week page `/settimana/[id]` (only reviewed packs or samples), noindex.
+
+## Season packs (`lib/engine/weekpack.ts`)
+- One pack per week and level: id `s1-w3-b2`. Generated in **two requests** (`part: "episode"` then `"materials"`) to stay under Vercel's 5-minute limit.
+- Episode: 7–8 min dialogue in three moments; **Season 1 has a fixed cast, Nadia (host) and Tomas (guest)**, bios and arc in `data/curriculum.ts`; each week gets the summaries of the earlier weeks for continuity.
+- Materials: kit (phrases, words, Italian mistakes), 4 exercises, 3 session questions, reading (B1 300–400 / B2 500–600 words), voice prompt, 3 model answers, tutor guide minute by minute, role cards.
+- Participant tools are **credit-free at runtime**: the animated audio scene (`components/week/TalkingScene.tsx`) and "Parla tu" (`components/week/SpeakBlock.tsx`, browser speech recognition + fixed checks in `lib/speakCheck.ts`). Never add paid AI calls to participant pages.
+
+## Social machine (`lib/social/*`, `lib/engine/social.ts`, `components/social/*`)
+- 14 posts a week: 1 Instagram + 1 LinkedIn per day; Instagram reels on Tue, Thu, Sat. Plan in `lib/social/plan.ts` (deterministic per ISO week; half the posts follow the club week's theme/move, half range across territories).
+- Formats ("rubriche") in `lib/social/formats.ts`: Il momento, Cosa intendono davvero, Prima e dopo, Come suoni, Il termometro, Rispondi tu, Parola trappola, 30 secondi per…, and reels Ripeti con me, Pronuncia trappola.
+- Copy rules and anti-slop checks in `lib/engine/social.ts` (`SYSTEM`, `qcPost`). Engine memory = last 60 posts.
+- **Art direction is binding: `docs/art-direction-social.md`.** Carousels in `components/social/Slides.tsx` (1080×1350, inline styles, exported with html-to-image; LinkedIn as PDF via pdf-lib). Reels drawn on canvas in `components/social/ReelPlayer.tsx` (1080×1920, MP4 via MediaRecorder). `*asterisks*` in copy = italic accent.
+- Faces: none for now (founders' decision). Photos in `public/photos`, brand assets in `public/brand`.
+
+## Rules for working on this project
+- Quality bar: no content errors, no layout errors. After generating, check names, lengths, structure; after changing slides or reels, render them (Playwright from /tmp with `NODE_PATH=$(npm root -g)`) and look at them.
+- Never echo secrets. Keys live only in Vercel env vars; the Studio's Impostazioni page must never print env values.
+- Credits: Claude API (console.anthropic.com, separate from claude.ai plans) ≈ $0.55 per season pack, ≈ $0.07 per social post with Opus (Sonnet is half). ElevenLabs Starter = 30k credits/month: generate voices week by week, only for levels with an active group; content is reused by every group.
+- Commit messages end with the attribution lines the session asks for. Push to `main` deploys to Vercel.
+
+## State (2 Dec 2026) and next steps
+- Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". Voices not generated yet (ElevenLabs Starter, Flash).
+- Social: weeks 2026-W50 and W51 complete (14 + 14), W52 has 3 posts; W52 (rest) and W53 to write. One reel voice generated (W50 Tuesday).
+- Open: Instagram and LinkedIn pages not created yet; Stripe payments; Brevo emails (Monday link, Friday recap); Vercel Pro before taking money; `english-talks-editorial` skill is outdated (old pillars) and should be rewritten from this file and `docs/art-direction-social.md`.

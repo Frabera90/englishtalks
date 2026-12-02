@@ -1,5 +1,7 @@
 # English Talks — Studio
 
+> Contesto completo del progetto, decisioni e stato: vedi `CLAUDE.md`.
+
 *Learn about what you love. Talk about it in English.*
 
 Lo Studio è la redazione di English Talks: da un tema il motore AI produce ricerca con fonti verificate, il **percorso** per livello (articolo, podcast a due voci, vocabolario, esercizi, prep pack per la sessione) e i **contenuti social** (LinkedIn, carosello, reel, newsletter). Poi li controlla e li mette in calendario.
@@ -23,7 +25,7 @@ Al primo avvio `data/db.json` viene creato dai contenuti di esempio della settim
 
 ## Messa online (Vercel + Supabase)
 
-1. **Supabase**: SQL editor → esegui `supabase/migrations/001_init.sql` e poi `002_leads.sql` e `003_week_packs.sql`.
+1. **Supabase**: SQL editor → esegui in ordine `supabase/migrations/001_init.sql`, `002_leads.sql`, `003_week_packs.sql`, `004_social_posts.sql`.
 2. **Vercel**: importa il repository da GitHub (framework Next.js, nessuna modifica alle impostazioni).
 3. In Vercel → Settings → Environment Variables imposta:
 
@@ -34,7 +36,8 @@ Al primo avvio `data/db.json` viene creato dai contenuti di esempio della settim
 | `SUPABASE_URL` | Supabase → Project settings → API → Project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project settings → API → service_role (segreta, solo server) |
 | `ANTHROPIC_API_KEY` | console.anthropic.com → API keys |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_HOST`, `ELEVENLABS_VOICE_GUEST` | facoltative, per le voci |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_HOST`, `ELEVENLABS_VOICE_GUEST` | facoltative, per le voci (host = voce femminile, guest = voce maschile) |
+| `ELEVENLABS_MODEL` | facoltativa: predefinito `eleven_flash_v2_5` (metà crediti); `eleven_multilingual_v2` per la qualità massima |
 
 4. Redeploy. Il sito pubblico è su `/`, lo Studio su `/studio` (chiede la password).
 
