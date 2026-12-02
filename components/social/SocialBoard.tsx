@@ -7,7 +7,7 @@ import { dayLabel, defaultClubWeek, planWeek, shiftWeek, type Slot } from "@/lib
 import { LAUNCH_SEASON } from "@/data/curriculum";
 import { PostPreview } from "./PostPreview";
 
-// The week's 14 posts: plan, generate (two at a time), review, edit, approve, download.
+// The week's 21 posts (3 a day): plan, generate (two at a time), review, edit, approve, download.
 
 const PLATFORM = { instagram: "Instagram", linkedin: "LinkedIn" } as const;
 
@@ -104,7 +104,7 @@ export function SocialBoard({ week, initial, engineReady }: { week: string; init
               {missing.length ? `Scrivi i ${missing.length} post mancanti` : "Settimana completa"}
             </button>
           )}
-          <span className="text-[13px] text-muted">{Object.keys(posts).length}/14 scritti · {approved} approvati</span>
+          <span className="text-[13px] text-muted">{slots.filter((s) => posts[s.id]).length}/{slots.length} scritti · {approved} approvati</span>
         </div>
         {!engineReady && <p className="text-[13px] text-bad md:col-span-2">Serve la chiave di Claude nelle impostazioni.</p>}
       </div>

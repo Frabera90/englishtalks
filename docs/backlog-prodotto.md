@@ -7,6 +7,11 @@ Regola sempre valida: niente AI a pagamento nelle pagine dei partecipanti. Tutto
 - **Open Talk, "La tua carta":** sulla pagina di preparazione si scelgono frasi e domande, si scrive la propria prima frase e si apre la carta a schermo intero durante l'incontro. Il pulsante "Ascolta" usa la voce del browser. Tutto resta salvato solo nel browser.
 - **Parla tu, allenamento di 2 minuti al giorno:** barra dei minuti parlati oggi e giorni di fila, salvati nel browser. L'analisi esistente (frasi usate, errori tipici, risposta modello) resta gratuita.
 
+## Fatto la sera del 2 dicembre
+- **Testo del podcast a tempo:** la pagina misura le pause dell'audio e accende la riga e le parole quando vengono dette davvero. Il testo completo è aperto e scorre da solo.
+- **Social a 3 post al giorno (21 a settimana):** il terzo è un carosello Instagram. Solo 4 post a settimana seguono il tema del club, gli altri ruotano su tutti i sei temi.
+- **Prova voci gratuite (Kokoro, motore di VoiceStudio):** due campioni inviati ai fondatori, si aspetta il loro giudizio.
+
 ## Da fare (in ordine consigliato)
 
 | # | Cosa | Come | Costo |

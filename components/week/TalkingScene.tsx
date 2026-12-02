@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeekPack } from "@/lib/types";
 import { Controls, Transcript } from "@/components/topic/PodcastPlayer";
+import { alignLines, wordsSpoken, type Alignment } from "@/lib/audioAlign";
 
 type Episode = WeekPack["episode"];
 
@@ -32,8 +33,19 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
-  const [showText, setShowText] = useState(false);
-  const starts = useStarts(episode, duration);
+  const [showText, setShowText] = useState(true);
+  const estimated = useStarts(episode, duration);
+  const [aligned, setAligned] = useState<Alignment | null>(null);
+
+  // Line starts measured on the audio itself (pauses between voices), once the duration is known.
+  useEffect(() => {
+    if (!episode.audioUrl || !duration) return;
+    const ctrl = new AbortController();
+    alignLines(episode.audioUrl, episode.lines.map((l) => l.text.length), ctrl.signal).then((a) => { if (a) setAligned(a); }).catch(() => { /* keep the estimate */ });
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [episode.audioUrl, duration > 0]);
+  const starts = aligned?.starts ?? estimated;
 
   // The metadata can arrive before hydration, when onLoadedMetadata isn't wired yet.
   useEffect(() => {
@@ -44,9 +56,9 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   let current = -1;
   if (time > 0 || playing) for (let i = 0; i < starts.length; i++) if (time >= starts[i]) current = i;
   const line = current >= 0 ? episode.lines[current] : null;
-  const end = current >= 0 ? (starts[current + 1] ?? duration) : 0;
+  const end = current >= 0 ? (aligned?.ends[current] ?? starts[current + 1] ?? duration) : 0;
   const words = line ? line.text.split(/\s+/) : [];
-  const spoken = line ? Math.ceil(Math.min(1, Math.max(0, (time - starts[current]) / Math.max(0.5, end - starts[current]))) * words.length) : 0;
+  const spoken = line ? wordsSpoken(words, starts[current], end, time) : 0;
   const active = line?.speaker ?? null;
 
   function seek(i: number) {

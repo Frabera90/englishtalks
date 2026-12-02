@@ -2,10 +2,13 @@ import { FORMATS } from "./formats";
 import type { FormatId, Platform } from "./types";
 import { LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
 
-// The weekly plan: 7 days × (Instagram + LinkedIn) = 14 posts.
+// The weekly plan: 7 days × 3 posts = 21 (Instagram, LinkedIn, and a second Instagram post).
 // Three Instagram slots are reels (Tue, Thu, Sat). Rules for carousels: a format never appears two days in a row on the same platform, never twice on the same day,
-// at most twice a week. Half the posts follow the club's week (theme and move), half range across
+// at most twice a week. Four posts a week follow the club's week (theme and move); all the others range across
 // the six territories of professional life, so the feed doesn't feel like one long lesson.
+// The third daily post (Instagram, slot "ig2", added Dec 2026) always takes a territory, picked so the
+// six territories are covered evenly across the week. It is planned with its own random sequence,
+// so the first two slots of every week stay exactly as they were (existing posts keep their slot).
 
 export type Slot = {
   id: string;
@@ -106,7 +109,8 @@ export function planWeek(week: string, clubWeek = defaultClubWeek(week)): Slot[]
       used.set(format, (used.get(format) ?? 0) + 1);
       last[platform] = format;
       today.push(format);
-      const followsWeek = (day + (platform === "linkedin" ? 1 : 0)) % 2 === 1;
+      // The club's week leads 4 posts of 21 (LinkedIn on Mon, Wed, Fri, Sun); the rest rotate across all territories.
+      const followsWeek = platform === "linkedin" && day % 2 === 1;
       slots.push({
         id: `${week}-d${day}-${platform === "instagram" ? "ig" : "li"}`,
         week,
@@ -119,5 +123,35 @@ export function planWeek(week: string, clubWeek = defaultClubWeek(week)): Slot[]
       });
     }
   }
+  addThirdPosts(week, slots, territories);
   return slots;
+}
+
+/** The third post of each day: an Instagram carousel on the least covered territory of the week. */
+function addThirdPosts(week: string, slots: Slot[], territories: string[]) {
+  const rand = seeded(`${week}-ig2`);
+  const igCarousels = FORMATS.filter((f) => f.platforms.includes("instagram") && f.kind !== "reel").map((f) => f.id);
+  const used = new Map<FormatId, number>();
+  const covered = new Map<string, number>(territories.map((t) => [t, 0]));
+  for (const s of slots) {
+    used.set(s.format, (used.get(s.format) ?? 0) + 1);
+    covered.set(s.focus.territory, (covered.get(s.focus.territory) ?? 0) + 1);
+  }
+  let last: FormatId | null = null;
+  for (let day = 1; day <= 7; day++) {
+    const today = slots.filter((s) => s.day === day);
+    const keys = new Map(igCarousels.map((id) => [id, rand()]));
+    const format = igCarousels
+      .filter((id) => id !== last && !today.some((s) => s.format === id))
+      .sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0) || keys.get(a)! - keys.get(b)!)[0] ?? igCarousels[0];
+    const tKeys = new Map(territories.map((t) => [t, rand()]));
+    const territory = territories
+      .filter((t) => !today.some((s) => s.focus.territory === t))
+      .sort((a, b) => (covered.get(a) ?? 0) - (covered.get(b) ?? 0) || tKeys.get(a)! - tKeys.get(b)!)[0] ?? territories[0];
+    used.set(format, (used.get(format) ?? 0) + 1);
+    covered.set(territory, (covered.get(territory) ?? 0) + 1);
+    last = format;
+    const at = slots.indexOf(today[today.length - 1]) + 1;
+    slots.splice(at, 0, { id: `${week}-d${day}-ig2`, week, day, platform: "instagram", format, focus: { kind: "territory", territory } });
+  }
 }

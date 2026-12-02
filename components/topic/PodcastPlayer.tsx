@@ -12,12 +12,21 @@ export function PodcastPlayer({ podcast }: { podcast: Podcast }) {
 }
 
 export function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: number; onPick?: (i: number) => void }) {
+  const list = useRef<HTMLOListElement>(null);
+  // Keep the line being spoken in view, scrolling only the transcript box (never the page).
+  useEffect(() => {
+    const box = list.current;
+    const item = box?.children[current] as HTMLElement | undefined;
+    if (!box || !item) return;
+    const top = item.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + item.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: Math.max(0, top - 60), behavior: "smooth" });
+  }, [current]);
   return (
-    <ol className="mt-6 max-h-[420px] space-y-3 overflow-y-auto pr-2">
+    <ol ref={list} className="relative mt-6 max-h-[420px] space-y-3 overflow-y-auto pr-2">
       {podcast.lines.map((l, i) => (
         <li key={i}>
           <button onClick={() => onPick?.(i)} disabled={!onPick}
-            className={`grid w-full grid-cols-[64px_1fr] gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${i === current ? "bg-lime-soft" : "hover:bg-paper-2"}`}>
+            className={`grid w-full grid-cols-[64px_1fr] gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${i === current ? (l.speaker === "host" ? "bg-lilac" : "bg-lime-soft") : "hover:bg-paper-2"}`}>
             <span className={`text-[12px] font-semibold ${l.speaker === "host" ? "text-ink" : "text-muted"}`}>
               {l.speaker === "host" ? podcast.hostName : podcast.guestName}
             </span>
