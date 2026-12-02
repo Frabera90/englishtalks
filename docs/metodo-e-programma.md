@@ -4,7 +4,7 @@ Versione aggiornata al 2 dicembre 2026. Sostituisce il documento "English Talks 
 
 ## La decisione
 
-English Talks è **il club online dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno**. Un club, non un corso. Promessa: "In italiano sai cosa dire. Qui impari a dirlo anche in inglese." Payoff: "Good ideas deserve good conversations."
+English Talks è **il club online dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno**. Un club, non un corso. Promessa: "Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te." Frase: "In italiano sai cosa dire. Qui lo dici anche in inglese." Non usiamo mai "imparare": non è un corso. Payoff: "Good ideas deserve good conversations."
 
 | Formato | Cos'è | Prezzo |
 | --- | --- | --- |

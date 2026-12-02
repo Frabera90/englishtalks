@@ -7,7 +7,7 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - **English Talks is a club, not a course.** "Il club dove ogni settimana parli inglese con lo stesso piccolo gruppo: di lavoro, di idee e di tutto ciò che ci gira intorno."
 - Audience: Italians 25–45, B1–B2, who use or will use English at work. Positioning: **professional life and everything around it** (career, money, tech/AI, wellbeing, culture). No politics or divisive topics.
 - **Value proposition (2 Dec 2026): community, not teaching.** A place and people to keep your English alive (maintenance), improve it and share it with people like you; the social side must be clear everywhere. Hero line: "Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te." Landing pillars: Lo tieni allenato / Lo migliori / Lo condividi; section "Find your people" (#community). Never say we "teach" English.
-- Payoff: "Good ideas deserve good conversations." Line: "In italiano sai cosa dire. Qui impari a dirlo anche in inglese."
+- Payoff: "Good ideas deserve good conversations." Line: "In italiano sai cosa dire. Qui lo dici anche in inglese." Never use "imparare/impari" in copy (it sounds like a course).
 - Formats: **Il Club** (fixed group of 3–5, same level, 1 h/week with a tutor, ~€39/month), **Open Talks** (monthly, open, €10, the trial), **Sprint** (2 weeks, coming), companies later.
 - Path: 3 seasons × 8 weeks. Each week = one conversation "move" + one theme from 6 territories (`data/curriculum.ts`).
 - Weekly rhythm: Monday the week's audio and kit, prepare, Thursday 60-min session, Friday personal recap. Homework ≈ 30 min + 15 optional.
