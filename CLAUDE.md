@@ -1,6 +1,6 @@
 # English Talks — context for Claude
 
-Read this first, then `docs/metodo-e-programma.md` (method and programme in Italian) and `docs/art-direction-social.md`. It is the memory of the project: decisions, architecture, rules and what is still open.
+Read this first. Then, depending on the task: `docs/validazione/piano-30-giorni.md` (the 30-day validation plan: tutors, customers, thresholds — **the current priority**), `docs/validazione/scoreboard.md` (weekly numbers and decisions log), `docs/metodo-e-programma.md` (method and programme), `docs/art-direction-social.md` (social), `docs/lavorare-con-claude.md` (how to work with low token use). It is the memory of the project: decisions, architecture, rules and what is still open.
 The founders are Italian (Francesco and his partner): talk to them in Italian, plain and concrete; code and comments in English.
 
 ## The business (decided — do not reopen without being asked)
@@ -39,6 +39,11 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Never echo secrets. Keys live only in Vercel env vars; the Studio's Impostazioni page must never print env values.
 - Credits: Claude API (console.anthropic.com, separate from claude.ai plans) ≈ $0.55 per season pack, ≈ $0.07 per social post with Opus (Sonnet is half). ElevenLabs Starter = 30k credits/month: generate voices week by week, only for levels with an active group; content is reused by every group.
 - Commit messages end with the attribution lines the session asks for. Push to `main` deploys to Vercel.
+
+## Validation (priority until 11 Jan 2027)
+- Window 3 Dec 2026 → 10 Jan 2027, decision Mon 11 Jan with the thresholds in `docs/validazione/piano-30-giorni.md`. Deciding metric: paying "Gruppo fondatori" members (GO ≥ 12).
+- Do only work that helps sell or deliver in this window. Proposed: move the 14 Jan Open Talk to Thu 7 Jan (needs the founders' OK, then update `data/sessions.ts`).
+- Every decision goes as one line in the scoreboard's decisions log.
 
 ## State (2 Dec 2026) and next steps
 - Season 1: all 16 packs written with Nadia & Tomas, status **draft** → the founders review and press "Segna come rivista". All 16 voices generated with Flash v2.5 (episodes 4–7 min); exercises upgraded to 9 per week.
