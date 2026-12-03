@@ -5,6 +5,7 @@ import type { CalendarItem, Database, Lead, Topic, WeekPack } from "@/lib/types"
 import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
+import { OPEN_TOPICS } from "@/data/sessions";
 
 // Local storage: a single JSON file (data/db.json), created from the seed on first run.
 // Zero setup for local development. In production use the Supabase adapter.
@@ -123,6 +124,27 @@ export const localStore: Store = {
     });
   },
   listLeads: async () => [...((await read()).leads ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  updateLead: (id, patch) =>
+    mutate((db) => {
+      const lead = (db.leads ?? []).find((l) => l.id === id);
+      if (!lead) throw new Error(`Request ${id} not found`);
+      patch(lead);
+      return lead;
+    }),
+  listOpenTalks: async () => (await read()).openTalks ?? structuredClone(OPEN_TOPICS),
+  saveOpenTalk: async (talk) => {
+    await mutate((db) => {
+      const list = (db.openTalks ??= structuredClone(OPEN_TOPICS));
+      const i = list.findIndex((t) => t.id === talk.id);
+      if (i >= 0) list[i] = talk;
+      else list.push(talk);
+    });
+  },
+  deleteOpenTalk: async (id) => {
+    await mutate((db) => {
+      db.openTalks = (db.openTalks ?? structuredClone(OPEN_TOPICS)).filter((t) => t.id !== id);
+    });
+  },
   listWeekPacks: async () => packsOf(await read()),
   getWeekPack: async (id) => packsOf(await read()).find((p) => p.id === id),
   saveWeekPack: async (pack) => {

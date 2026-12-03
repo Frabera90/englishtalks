@@ -1,4 +1,5 @@
 import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
+import type { OpenTalk } from "@/data/sessions";
 import type { SocialPost } from "@/lib/social/types";
 
 /** Everything the app needs from persistence. Two adapters: local JSON file and Supabase. */
@@ -14,6 +15,11 @@ export interface Store {
   deleteCalendarItem(id: string): Promise<void>;
   addLead(lead: Lead): Promise<void>;
   listLeads(): Promise<Lead[]>;
+  updateLead(id: string, patch: (l: Lead) => void): Promise<Lead>;
+  /** null when the open_talks table does not exist yet (migration 005 not run). */
+  listOpenTalks(): Promise<OpenTalk[] | null>;
+  saveOpenTalk(talk: OpenTalk): Promise<void>;
+  deleteOpenTalk(id: string): Promise<void>;
   listWeekPacks(): Promise<WeekPack[]>;
   getWeekPack(id: string): Promise<WeekPack | undefined>;
   saveWeekPack(pack: WeekPack): Promise<void>;

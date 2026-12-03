@@ -31,10 +31,10 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="animate-rise">
-      <PageHeader eyebrow="Social" title={<>Due post al giorno, <em>mai uguali</em>.</>}>
+      <PageHeader eyebrow="Social" title={<>Tre post al giorno, <em>mai uguali</em>.</>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Ogni giorno un post per Instagram e uno per LinkedIn, ognuno da una rubrica diversa. Lo Studio li scrive sul tema del club;
-          tu rivedi, correggi, approvi e scarichi i file. Le regole grafiche sono in <code>docs/art-direction-social.md</code>.
+          Ogni giorno due post per Instagram e uno per LinkedIn, ognuno da una rubrica diversa. Lo Studio li scrive ruotando sui sei temi
+          (4 a settimana seguono il tema del club); tu rivedi, correggi, approvi e scarichi i file. Le regole grafiche sono in <code>docs/art-direction-social.md</code>.
         </p>
       </PageHeader>
 
@@ -50,7 +50,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         {weeks.map((s) => (
           <Link key={s.week} href={`/studio/social?w=${s.week}`} aria-current={s.week === week ? "page" : undefined}
             className={`rounded-full border px-3 py-1.5 text-[13px] transition-colors ${s.week === week ? "border-ink bg-ink text-paper" : "border-line-2 hover:border-ink"}`}>
-            <strong>Sett. {s.week.split("-W")[1]}</strong> · {weekRangeLabel(s.week)} · {s.approved}/{s.total} approvati
+            <strong>Sett. {s.week.split("-W")[1]}</strong> · {weekRangeLabel(s.week)} · {s.total} post · {s.approved} approvati
           </Link>
         ))}
         {weeks.length === 0 && <span className="text-[13px] text-muted">nessuna settimana con post</span>}

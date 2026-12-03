@@ -85,7 +85,7 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info, prev, 
       {error && <p className="mt-3 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">{error}</p>}
 
       {pack && (
-        <nav aria-label="Sezioni della lezione" className="sticky top-[57px] z-10 -mx-2 mt-8 flex gap-1 overflow-x-auto border-y border-line bg-paper/95 px-2 py-2 backdrop-blur md:top-0">
+        <nav aria-label="Sezioni della lezione" className="z-10 -mx-2 mt-8 flex gap-1 overflow-x-auto border-y border-line bg-paper/95 px-2 py-2 backdrop-blur md:sticky md:top-0">
           {INDEX.filter((s) => s.id !== "lettura" || pack.reading).map((s) => (
             <a key={s.id} href={`#${s.id}`} className="whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold text-ink-2 hover:bg-paper-2">{s.label}</a>
           ))}

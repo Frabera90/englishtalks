@@ -58,7 +58,7 @@ export function AllPosts({ posts, initial }: { posts: SocialPost[]; initial: { s
 
   return (
     <div>
-      <div className="mb-6 grid gap-3 rounded-[22px] border border-line bg-card p-5 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 rounded-[22px] border border-line bg-card p-4 sm:p-5 lg:grid-cols-5">
         <Choice label="Piattaforma" value={f.platform} onChange={set("platform")} options={[{ id: "tutti", label: "Tutte" }, { id: "instagram", label: "Instagram" }, { id: "linkedin", label: "LinkedIn" }]} />
         <Choice label="Stato" value={f.status} onChange={set("status")} options={[{ id: "tutti", label: "Tutti" }, { id: "bozza", label: "Da rivedere (bozza)" }, { id: "approvato", label: "Approvati" }, { id: "pubblicato", label: "Pubblicati" }]} />
         <Choice label="Tipo" value={f.kind} onChange={set("kind")} options={[{ id: "tutti", label: "Tutti" }, { id: "carosello", label: "Caroselli e post" }, { id: "reel", label: "Reel" }]} />
