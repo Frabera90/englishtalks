@@ -5,12 +5,14 @@ import type { WeekPack } from "@/lib/types";
 import { GlossaryProvider } from "@/components/week/TapText";
 import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock } from "./WeekBlocks";
 import { SpeakBlock } from "./SpeakBlock";
+import { ParticipantInbox } from "@/components/studio/ParticipantInbox";
 
 interface Info { season: string; week: number; move: string; topic: string; episode: string; level: string; territory: string }
 interface Neighbour { id: string; label: string }
 
 // The sections of a lesson, in order: the index at the top links to each of them.
 const INDEX = [
+  { id: "riceve", label: "Cosa riceve" },
   { id: "audio", label: "Audio" },
   { id: "kit", label: "Kit" },
   { id: "esercizi", label: "Esercizi" },
@@ -102,6 +104,9 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info, prev, 
 
       {pack && (
         <div className="mt-10 space-y-14">
+          <Section id="riceve" n="" title="Cosa riceve il partecipante" note="La pagina della settimana e le email del lunedì, del giorno della sessione e del venerdì, esattamente come arrivano. Puoi mandarle a mano da qui, anche dall'iPhone.">
+            <ParticipantInbox id={id} pack={pack} info={{ week: info.week, topic: info.topic, move: info.move }} />
+          </Section>
           <Section id="audio" n="1" title="L'audio della settimana" note={pack.episode.audioUrl ? "Ascolto prima della sessione, con le voci vere." : "Ascolto prima della sessione. Finché non generi le voci vere, qui c'è l'anteprima con la voce del browser."}>
             <GlossaryProvider glossary={pack.glossary} source={`/settimana/${id}`} sourceLabel={id}><EpisodeBlock pack={pack} /></GlossaryProvider>
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -166,7 +171,7 @@ function Section({ id, n, title, note, children }: { id: string; n: string; titl
   return (
     <section id={id} className="scroll-mt-28">
       <div className="mb-5 flex items-baseline gap-3 border-t border-line pt-5">
-        <span className="display text-[15px] text-muted">0{n}</span>
+        {n && <span className="display text-[15px] text-muted">0{n}</span>}
         <h2 className="display text-[26px]">{title}</h2>
       </div>
       {note && <p className="-mt-3 mb-5 text-[13px] text-muted">{note}</p>}

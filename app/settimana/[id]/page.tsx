@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { getWeekPack } from "@/lib/store";
 import { parsePackId } from "@/lib/engine/weekpack";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
@@ -21,7 +23,10 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
   if (!parsed) notFound();
   const found = (await getWeekPack(id).catch(() => undefined)) ?? SAMPLE_WEEKS.find((w) => w.id === id);
   const pack = found && !found.glossary && SAMPLE_GLOSSARY[found.id] ? { ...found, glossary: SAMPLE_GLOSSARY[found.id] } : found;
-  if (!pack || (pack.status !== "reviewed" && !pack.isSample)) notFound();
+  // Lessons in draft are visible only to the Studio (logged in), as a preview of what participants will see.
+  const studio = await verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value).catch(() => false);
+  if (!pack || (pack.status !== "reviewed" && !pack.isSample && !studio)) notFound();
+  const preview = pack.status !== "reviewed" && !pack.isSample;
   const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
 
   const steps = [
@@ -49,6 +54,11 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
         </nav>
       </header>
       <main className="mx-auto max-w-5xl px-5 pb-20 md:px-8">
+        {preview && (
+          <p className="mt-2 rounded-2xl bg-coral/25 px-4 py-3 text-[13.5px] font-semibold">
+            Anteprima dello Studio: questa lezione è in bozza e i partecipanti non la vedono ancora. Diventa visibile dopo &quot;Segna come rivista&quot;.
+          </p>
+        )}
         <p className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
           Stagione {seasonIndex} · {parsed.season.title} · Settimana {parsed.week.n} di 8 · {parsed.week.territory}
         </p>
