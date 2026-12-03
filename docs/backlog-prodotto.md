@@ -10,7 +10,7 @@ Regola sempre valida: niente AI a pagamento nelle pagine dei partecipanti. Tutto
 ## Fatto la sera del 2 dicembre
 - **Testo del podcast a tempo:** la pagina misura le pause dell'audio e accende la riga e le parole quando vengono dette davvero. Il testo completo è aperto e scorre da solo.
 - **Social a 3 post al giorno (21 a settimana):** il terzo è un carosello Instagram. Solo 4 post a settimana seguono il tema del club, gli altri ruotano su tutti i sei temi.
-- **Prova voci gratuite (Kokoro, motore di VoiceStudio):** due campioni inviati ai fondatori, si aspetta il loro giudizio.
+- **Prova voci gratuite (Kokoro, motore di VoiceStudio):** scartata il 3 dicembre, meno naturale di ElevenLabs. Le voci si rifanno con ElevenLabs settimana per settimana (B1 e B2, circa 7.000 crediti a settimana).
 
 ## Fatto il 3 dicembre
 - **Parole cliccabili con traduzione** nel dialogo, nelle domande e nella lettura, e **"Le mie parole"** (`/parole`), con la frase d'esempio presa dal testo. Le traduzioni si preparano nello Studio; le settimane di esempio le hanno già.
