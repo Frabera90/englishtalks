@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { LearningPack } from "@/lib/types";
+import { TapText } from "@/components/week/TapText";
 import { pickVoices, speakLine, speechSupported, stopSpeech } from "@/lib/speech";
 
 type Podcast = LearningPack["podcast"];
@@ -25,12 +26,12 @@ export function Transcript({ podcast, current, onPick }: { podcast: Podcast; cur
     <ol ref={list} className="relative mt-6 max-h-[420px] space-y-3 overflow-y-auto pr-2">
       {podcast.lines.map((l, i) => (
         <li key={i}>
-          <button onClick={() => onPick?.(i)} disabled={!onPick}
+          <button onClick={() => onPick?.(i)}
             className={`grid w-full grid-cols-[64px_1fr] gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${i === current ? (l.speaker === "host" ? "bg-lilac" : "bg-lime-soft") : "hover:bg-paper-2"}`}>
             <span className={`text-[12px] font-semibold ${l.speaker === "host" ? "text-ink" : "text-muted"}`}>
               {l.speaker === "host" ? podcast.hostName : podcast.guestName}
             </span>
-            <span className="font-serif text-[16px] leading-snug">{l.text}</span>
+            <span className="font-serif text-[16px] leading-snug"><TapText text={l.text} /></span>
           </button>
         </li>
       ))}

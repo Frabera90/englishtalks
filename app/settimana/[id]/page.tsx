@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { getWeekPack } from "@/lib/store";
 import { parsePackId } from "@/lib/engine/weekpack";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
+import { SAMPLE_GLOSSARY } from "@/data/sampleGlossary";
 import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock } from "@/components/week/WeekBlocks";
 import { SpeakBlock } from "@/components/week/SpeakBlock";
+import { GlossaryProvider, MyWordsLink } from "@/components/week/TapText";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "La tua settimana · English Talks", robots: { index: false, follow: false } };
@@ -17,7 +19,8 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
   const { id } = await params;
   const parsed = parsePackId(id);
   if (!parsed) notFound();
-  const pack = (await getWeekPack(id).catch(() => undefined)) ?? SAMPLE_WEEKS.find((w) => w.id === id);
+  const found = (await getWeekPack(id).catch(() => undefined)) ?? SAMPLE_WEEKS.find((w) => w.id === id);
+  const pack = found && !found.glossary && SAMPLE_GLOSSARY[found.id] ? { ...found, glossary: SAMPLE_GLOSSARY[found.id] } : found;
   if (!pack || (pack.status !== "reviewed" && !pack.isSample)) notFound();
   const seasonIndex = ["s1", "s2", "s3"].indexOf(parsed.season.id) + 1;
 
@@ -54,8 +57,15 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
           Questa settimana alleni una mossa: <strong>{parsed.week.move.toLowerCase()}</strong>. Ascolta l&apos;audio, ripassa le frasi
           e arriva giovedì con qualcosa da dire. Circa 30 minuti in tutto, più gli extra se hai tempo.
         </p>
+        {pack.glossary && (
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-lime-soft px-4 py-3">
+            <p className="flex-1 text-[14px]"><strong>Non conosci una parola?</strong> Toccala nel dialogo, nelle domande o nella lettura: compare la traduzione. Con <strong>+ Salva</strong> la ritrovi nelle tue parole.</p>
+            <MyWordsLink />
+          </div>
+        )}
         {pack.isSample && !pack.episode.audioUrl && <p className="mt-3 text-[13px] text-muted">Settimana di esempio: l&apos;audio qui è un&apos;anteprima con la voce del browser.</p>}
 
+        <GlossaryProvider glossary={pack.glossary} source={`/settimana/${id}`} sourceLabel={`Settimana ${parsed.week.n} · ${parsed.week.topic}`}>
         <div className="mt-12 space-y-14">
           {steps.map((s) => (
             <section key={s.n}>
@@ -75,6 +85,7 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
             Se vuoi, prima della sessione registra un vocale di 60 secondi con la tua opinione e mandalo al tutor. Dopo la sessione ricevi il tuo riepilogo personale.
           </p>
         </section>
+        </GlossaryProvider>
       </main>
     </div>
   );

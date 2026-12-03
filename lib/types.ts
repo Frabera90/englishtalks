@@ -236,6 +236,10 @@ export interface WeekPack {
   questions: string[]; // the session's 3 questions, shared in advance
   /** Optional homework: a short text we write on the theme (B1 300–400 words, B2 500–600). */
   reading?: { title: string; text: string; glossary: { en: string; it: string }[] };
+  /** Tap-to-translate: every word form of the pack's English texts (lowercase) → Italian, as used there. Prepared once in the Studio. */
+  glossary?: Record<string, string>;
+  /** When the dialogue was rewritten in simpler English (Studio → "Semplifica il dialogo"). */
+  simplifiedAt?: string;
   /** Optional homework: what to say in a 60-second voice note before the session. */
   voicePrompt?: string;
   /** One natural answer per session question, at the pack's level, shown after the participant has spoken. */

@@ -12,6 +12,11 @@ Regola sempre valida: niente AI a pagamento nelle pagine dei partecipanti. Tutto
 - **Social a 3 post al giorno (21 a settimana):** il terzo è un carosello Instagram. Solo 4 post a settimana seguono il tema del club, gli altri ruotano su tutti i sei temi.
 - **Prova voci gratuite (Kokoro, motore di VoiceStudio):** due campioni inviati ai fondatori, si aspetta il loro giudizio.
 
+## Fatto il 3 dicembre
+- **Parole cliccabili con traduzione** nel dialogo, nelle domande e nella lettura, e **"Le mie parole"** (`/parole`), con la frase d'esempio presa dal testo. Le traduzioni si preparano nello Studio; le settimane di esempio le hanno già.
+- **Dialoghi più semplici:** pulsante "Semplifica il dialogo" su ogni lezione, e lavoro in blocco per le settimane 1–2 in Impostazioni. Dopo la semplificazione vanno rifatte le voci.
+- **Audio su iPhone:** corretto l'errore della durata di 2 secondi. Pulsante "Sistema gli audio" in Impostazioni per gli episodi già fatti.
+
 ## Da fare (in ordine consigliato)
 
 | # | Cosa | Come | Costo |

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { WeekPack } from "@/lib/types";
+import { GlossaryProvider } from "@/components/week/TapText";
 import { EpisodeBlock, ExercisesBlock, KitBlock, QuestionsBlock, ReadingBlock } from "./WeekBlocks";
 import { SpeakBlock } from "./SpeakBlock";
 
@@ -49,6 +50,13 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info, prev, 
       await call("materials", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "materials" }) });
   };
   const voices = () => call("audio", `/api/weeks/${id}/audio`, { method: "POST", body: "{}" });
+  // Easier English, same story and lines: then the voices and the translations are made again.
+  const simplify = async () => {
+    if (!confirm("Riscrivere il dialogo in inglese più semplice? La storia resta la stessa; poi servono di nuovo le voci (crediti ElevenLabs) e le traduzioni.")) return;
+    if (await call("simplify", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "simplify" }) }))
+      await call("glossary", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "glossary" }) });
+  };
+  const glossary = () => call("glossary", `/api/weeks/${id}/generate`, { method: "POST", body: JSON.stringify({ part: "glossary" }) });
   const setStatus = (status: "draft" | "reviewed") => call("status", `/api/weeks/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 
   return (
@@ -95,14 +103,21 @@ export function WeekWorkspace({ id, initial, engineReady, ttsReady, info, prev, 
       {pack && (
         <div className="mt-10 space-y-14">
           <Section id="audio" n="1" title="L'audio della settimana" note={pack.episode.audioUrl ? "Ascolto prima della sessione, con le voci vere." : "Ascolto prima della sessione. Finché non generi le voci vere, qui c'è l'anteprima con la voce del browser."}>
-            <EpisodeBlock pack={pack} />
+            <GlossaryProvider glossary={pack.glossary} source={`/settimana/${id}`} sourceLabel={id}><EpisodeBlock pack={pack} /></GlossaryProvider>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button className="btn btn-ghost" disabled={!ttsReady || busy !== null} onClick={voices}
                 title={ttsReady ? undefined : "Servono ELEVENLABS_API_KEY e gli ID delle due voci"}>
                 {busy === "audio" ? "Registro le voci… (2–4 minuti)" : pack.episode.audioUrl ? "Rigenera le voci vere" : "Genera le voci vere"}
               </button>
+              <button className="btn btn-ghost" disabled={!engineReady || busy !== null} onClick={simplify}>
+                {busy === "simplify" ? "Semplifico il dialogo… (1 minuto)" : pack.simplifiedAt ? "Semplifica ancora" : "Semplifica il dialogo"}
+              </button>
+              <button className="btn btn-ghost" disabled={!engineReady || busy !== null} onClick={glossary}>
+                {busy === "glossary" ? "Preparo le traduzioni… (1 minuto)" : pack.glossary ? `Rifai le traduzioni (${Object.keys(pack.glossary).length} parole)` : "Prepara le traduzioni"}
+              </button>
               {!ttsReady && <span className="text-[13px] text-muted">Per le voci vere servono la chiave ElevenLabs e gli ID delle due voci nelle impostazioni.</span>}
             </div>
+            {pack.simplifiedAt && !pack.episode.audioUrl && <p className="mt-2 text-[13px] font-semibold text-warn">Dialogo semplificato: genera di nuovo le voci vere.</p>}
           </Section>
           <Section id="kit" n="2" title="Il kit">
             <KitBlock pack={pack} />

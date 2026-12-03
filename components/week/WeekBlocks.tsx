@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { WeekPack } from "@/lib/types";
 import { PodcastPlayer } from "@/components/topic/PodcastPlayer";
 import { TalkingScene } from "@/components/week/TalkingScene";
+import { TapText } from "@/components/week/TapText";
 
 // Blocks shared by the Studio week workspace and the participant's weekly page.
 
@@ -120,7 +121,7 @@ export function QuestionsBlock({ pack }: { pack: WeekPack }) {
       {pack.questions.map((q, i) => (
         <li key={q} className="rounded-[22px] bg-ink p-5 text-paper">
           <p className="display mb-2 text-[15px] text-lime">0{i + 1}</p>
-          <p className="display text-[19px] leading-snug text-paper">{q}</p>
+          <p className="display text-[19px] leading-snug text-paper"><TapText text={q} /></p>
         </li>
       ))}
     </ol>
@@ -134,9 +135,9 @@ export function ReadingBlock({ pack }: { pack: WeekPack }) {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <article className="rounded-[22px] border border-line bg-card p-6 md:p-8">
         <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{words} parole · circa {Math.max(3, Math.round(words / 90))} minuti</p>
-        <h3 className="display mb-5 text-[26px] leading-tight">{pack.reading.title}</h3>
+        <h3 className="display mb-5 text-[26px] leading-tight"><TapText text={pack.reading.title} /></h3>
         <div className="space-y-4 font-serif text-[16.5px] leading-[1.75]">
-          {pack.reading.text.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}
+          {pack.reading.text.split(/\n\s*\n/).map((para, i) => <p key={i}><TapText text={para} /></p>)}
         </div>
       </article>
       <aside className="content-start rounded-[22px] bg-[#efecff] p-5 md:p-6">

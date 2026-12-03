@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { SOCIAL_MODEL, callJSON } from "./claude";
+import { packWords } from "@/lib/glossary";
 import { seasonById } from "@/data/curriculum";
 import { getWeekPack, saveWeekPack, updateWeekPack } from "@/lib/store";
 import type { PackLevel, Recap, WeekPack } from "@/lib/types";
@@ -25,8 +26,8 @@ OUTPUT
 - Reply with ONLY one JSON object inside a \`\`\`json code block, matching the requested shape exactly.`;
 
 const LEVEL: Record<PackLevel, string> = {
-  B1: "CEFR B1: short sentences (average ≤ 12 words), present/past simple, present perfect, common phrasal verbs, no idioms without context. Audio dialogue 1,000–1,150 words in 45–60 lines (about 7 minutes at a calm pace).",
-  B2: "CEFR B2: natural sentences, some idioms in context, hedging. Audio dialogue 1,300–1,500 words in 45–60 lines (about 8 minutes).",
+  B1: "CEFR B1, kept easy: short sentences (average ≤ 10 words), one idea per sentence, the 2,000 most common English words plus the week's kit, present/past simple, present perfect, a few common phrasal verbs, no idioms. Audio dialogue 1,000–1,150 words in 45–60 lines (about 7 minutes at a calm pace).",
+  B2: "CEFR B2, kept clear: natural but plain sentences (average ≤ 14 words), common words, at most 2 idioms explained by context, hedging. Audio dialogue 1,300–1,500 words in 45–60 lines (about 8 minutes).",
 };
 
 const PackSchema = z.object({
@@ -75,7 +76,7 @@ export function parsePackId(id: string) {
   return { season, week, level: m[3].toUpperCase() as PackLevel };
 }
 
-export type GeneratePart = "episode" | "materials" | "exercises";
+export type GeneratePart = "episode" | "materials" | "exercises" | "simplify" | "glossary";
 
 function context(id: string) {
   const parsed = parsePackId(id);
@@ -156,6 +157,61 @@ Mark the change of moment inside the lines naturally (e.g. "So… about what you
   }
 
   if (!existing?.episode?.lines?.length) throw new Error("Prima serve il copione dell'audio.");
+  if (part === "simplify") {
+    // Same story, same lines and speakers, easier English: the listening exercises stay valid.
+    const numbered = existing.episode.lines.map((l, i) => `${i + 1}. ${l.speaker === "host" ? existing.episode.hostName : existing.episode.guestName}: ${l.text}`).join("\n");
+    const prompt = `Rewrite this dialogue in simpler English for Italian learners at ${level}. It must be easy to follow when listening once.
+
+RULES
+- Keep exactly ${existing.episode.lines.length} lines, in the same order, with the same speaker for each line.
+- Keep the story, the facts, the names, the numbers and the jokes, so questions about the content still have the same answers.
+- Keep these phrases of the week word for word wherever they appear: ${existing.kit.phrases.map((p) => `"${p.en}"`).join(", ")}.
+- ${level === "B1" ? "Short sentences (average 8–10 words), one idea per sentence, everyday words only, no idioms, no rare phrasal verbs." : "Plain sentences (average 12–14 words), common words, no more than two idioms in the whole dialogue."}
+- Sound natural and warm, like two colleagues talking calmly; keep contractions. Each line may be a little shorter, never longer.
+
+THE DIALOGUE:
+${numbered}
+
+Return: { "lines": ["text of line 1", "text of line 2", …] } (only the spoken text, no names, no numbers).`;
+    const { data } = await callJSON({ system: SYSTEM, prompt, schema: z.object({ lines: z.array(z.string()) }), maxTokens: 8000, model: SOCIAL_MODEL });
+    if (data.lines.length !== existing.episode.lines.length) throw new Error(`Il dialogo semplificato ha ${data.lines.length} battute invece di ${existing.episode.lines.length}: riprova.`);
+    const pack: WeekPack = {
+      ...existing,
+      episode: { ...existing.episode, lines: existing.episode.lines.map((l, i) => ({ ...l, text: data.lines[i].trim() || l.text })), audioUrl: undefined, timings: undefined },
+      glossary: undefined,
+      simplifiedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    await saveWeekPack(pack);
+    return pack;
+  }
+
+  if (part === "glossary") {
+    const words = packWords(existing);
+    const texts = [...existing.episode.lines.map((l) => l.text), ...existing.questions, existing.reading?.text ?? ""].join("\n");
+    const chunks: string[][] = [];
+    for (let i = 0; i < words.length; i += 300) chunks.push(words.slice(i, i + 300));
+    const results = await Promise.all(chunks.map(async (chunk) => {
+      const prompt = `Translate English words into Italian, as they are used in the texts below (Italian learners will tap a word to see its meaning).
+
+THE TEXTS:
+${texts}
+
+THE WORDS (exact forms from the texts):
+${chunk.join(", ")}
+
+For each word give the Italian meaning it has in these texts: 1–3 words, the matching Italian form (e.g. "went" → "è andato/andò", "meetings" → "riunioni"). Return every word, same spelling.
+Return: { "g": [["word", "traduzione"], …] }`;
+      const { data } = await callJSON({ system: SYSTEM, prompt, schema: z.object({ g: z.array(z.tuple([z.string(), z.string()])) }), maxTokens: 6000, model: SOCIAL_MODEL });
+      return data.g;
+    }));
+    const glossary: Record<string, string> = {};
+    for (const [w, it] of results.flat()) if (w && it) glossary[w.toLowerCase().replace(/’/g, "'")] = it;
+    const pack: WeekPack = { ...existing, glossary, updatedAt: new Date().toISOString() };
+    await saveWeekPack(pack);
+    return pack;
+  }
+
   if (part === "exercises") {
     const script = existing.episode.lines.map((l) => `${l.speaker === "host" ? existing.episode.hostName : existing.episode.guestName}: ${l.text}`).join("\n");
     const prompt = `Rewrite only the exercises of this week's pack.
@@ -241,3 +297,4 @@ Return:
     p.recaps = [recap, ...(p.recaps ?? [])];
   });
 }
+
