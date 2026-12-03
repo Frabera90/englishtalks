@@ -46,6 +46,8 @@ export function TalkingScene({ episode }: { episode: Episode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [episode.audioUrl, duration > 0]);
   const starts = aligned?.starts ?? estimated;
+  // Some browsers misread the length of joined MP3s: trust the decoded audio when it is longer.
+  const total = Math.max(duration, aligned?.duration ?? 0);
 
   // The metadata can arrive before hydration, when onLoadedMetadata isn't wired yet.
   useEffect(() => {
@@ -56,7 +58,7 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   let current = -1;
   if (time > 0 || playing) for (let i = 0; i < starts.length; i++) if (time >= starts[i]) current = i;
   const line = current >= 0 ? episode.lines[current] : null;
-  const end = current >= 0 ? (aligned?.ends[current] ?? starts[current + 1] ?? duration) : 0;
+  const end = current >= 0 ? (aligned?.ends[current] ?? starts[current + 1] ?? total) : 0;
   const words = line ? line.text.split(/\s+/) : [];
   const spoken = line ? wordsSpoken(words, starts[current], end, time) : 0;
   const active = line?.speaker ?? null;
@@ -115,7 +117,7 @@ export function TalkingScene({ episode }: { episode: Episode }) {
       {/* Controls */}
       <div className="border-t border-line p-5 sm:p-6">
         <Controls playing={playing} onToggle={() => (playing ? ref.current?.pause() : ref.current?.play())}
-          progress={duration ? time / duration : 0} label={`${fmt(time)} / ${fmt(duration)}`}
+          progress={total ? time / total : 0} label={`${fmt(time)} / ${fmt(total)}`}
           rate={rate} onRate={(r) => { setRate(r); if (ref.current) ref.current.playbackRate = r; }} />
         <button onClick={() => setShowText((v) => !v)} aria-expanded={showText}
           className="mt-4 text-[13px] font-semibold text-ink underline decoration-line-2 underline-offset-4 hover:decoration-ink">

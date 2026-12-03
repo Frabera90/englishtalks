@@ -1,3 +1,4 @@
+import { audioFrames } from "./mp3";
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
@@ -56,12 +57,14 @@ async function renderTimed(name: string, lines: { voiceId: string; text: string 
       rendered[i] = lines[i].text.trim() ? await speak(lines[i].text, lines[i].voiceId) : Buffer.alloc(0);
     }
   }));
-  for (const part of rendered) {
+  for (const raw of rendered) {
+    const part = raw.length ? audioFrames(raw) : raw;
     timings.push(Math.round((bytes / 16000) * 100) / 100);
     if (part.length) parts.push(part);
     bytes += part.length;
   }
-  // MP3 frames are self-contained, so same-format segments can be concatenated.
+  // MP3 frames are self-contained, so same-format segments can be concatenated once each part's
+  // own header frame is gone (see mp3.ts: otherwise iPhones think the episode lasts 2 seconds).
   return { url: await storeAudio(name, Buffer.concat(parts)), timings };
 }
 

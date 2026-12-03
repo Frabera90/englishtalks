@@ -3,7 +3,7 @@
 // estimated start is snapped to the nearest moment a voice begins. Also returns when each
 // line's speech ends, so the words can light up over the speech and not over the silence.
 
-export type Alignment = { starts: number[]; ends: number[] };
+export type Alignment = { starts: number[]; ends: number[]; duration: number };
 
 const RATE = 8000;          // enough for speech loudness, light on memory
 const FRAME = 0.02;         // 20 ms frames
@@ -89,7 +89,7 @@ export async function alignLines(url: string, chars: number[], signal?: AbortSig
   const audio = await ctx.decodeAudioData(buf);
   const runs = segment(voicedStretches(loudness(audio.getChannelData(0))), chars);
   if (!runs) return null;
-  return { starts: runs.map((r) => Math.max(0, r[0] - 0.05)), ends: runs.map((r) => r[1]) };
+  return { starts: runs.map((r) => Math.max(0, r[0] - 0.05)), ends: runs.map((r) => r[1]), duration: audio.duration };
 }
 
 /** How many of a line's words have been said at time t, weighting words by their length. */
