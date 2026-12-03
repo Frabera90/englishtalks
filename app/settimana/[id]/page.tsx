@@ -69,7 +69,7 @@ export default async function ParticipantWeek({ params }: { params: Promise<{ id
         </p>
         {pack.glossary && (
           <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-lime-soft px-4 py-3">
-            <p className="flex-1 text-[14px]"><strong>Non conosci una parola?</strong> Toccala nel dialogo, nelle domande o nella lettura: compare la traduzione. Con <strong>+ Salva</strong> la ritrovi nelle tue parole.</p>
+            <p className="flex-1 text-[14px]"><strong>Non conosci una parola?</strong> Tocca una parola <span className="underline decoration-dotted decoration-[1.5px] underline-offset-[4px]">sottolineata</span> nel dialogo, nelle domande o nella lettura: compare la traduzione. Con <strong>+ Salva</strong> la ritrovi nelle tue parole.</p>
             <MyWordsLink />
           </div>
         )}

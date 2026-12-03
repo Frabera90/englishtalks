@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { readWords, WORDS_KEY, type SavedWord } from "./TapText";
+import { exportBackup, importBackup, writeJSON } from "@/lib/clientStore";
 
 function speak(text: string) {
   if (!("speechSynthesis" in window)) return;
@@ -18,16 +19,19 @@ export function MyWords() {
 
   function remove(w: string) {
     const next = readWords().filter((s) => s.w !== w);
-    try { localStorage.setItem(WORDS_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    writeJSON(WORDS_KEY, next);
     setList(next);
   }
 
   if (list === null) return null;
   if (!list.length)
     return (
-      <div className="mt-8 rounded-[22px] border border-dashed border-line-2 bg-card p-6 text-[15px] text-ink-2">
-        Ancora nessuna parola. Nella pagina della settimana tocca una parola del dialogo, delle domande o della lettura: compare la traduzione, e con <strong>+ Salva</strong> finisce qui.
-      </div>
+      <>
+        <div className="mt-8 rounded-[22px] border border-dashed border-line-2 bg-card p-6 text-[15px] text-ink-2">
+          Ancora nessuna parola. Nella pagina della settimana tocca una parola sottolineata del dialogo, delle domande o della lettura: compare la traduzione, e con <strong>+ Salva</strong> finisce qui.
+        </div>
+        <Backup onRestored={() => setList(readWords())} />
+      </>
     );
 
   return (
@@ -58,6 +62,48 @@ export function MyWords() {
           );
         })}
       </ul>
+      <Backup onRestored={() => setList(readWords())} />
     </>
+  );
+}
+
+/** Everything is kept in this browser only: a file copy protects it and moves it to another device. */
+function Backup({ onRestored }: { onRestored: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+
+  function download() {
+    const blob = new Blob([exportBackup()], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `english-talks-copia-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setMsg("Copia scaricata. Conservala: con «Ricarica una copia» ritrovi tutto, anche su un altro dispositivo.");
+  }
+
+  async function restore(file: File | undefined) {
+    if (!file) return;
+    try {
+      importBackup(await file.text());
+      onRestored();
+      setMsg("Copia ricaricata.");
+    } catch {
+      setMsg("Questo file non è una copia di English Talks.");
+    }
+  }
+
+  return (
+    <div className="mt-10 rounded-[22px] bg-paper-2 p-5 text-[14px] text-ink-2">
+      <p className="font-bold text-ink">Le tue parole restano su questo dispositivo</p>
+      <p className="mt-1">Non le mandiamo da nessuna parte: sono salvate solo in questo browser, insieme alle risposte agli esercizi e ai minuti di «Parla tu». Se cancelli i dati del browser o cambi telefono, si perdono: scarica una copia ogni tanto.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" onClick={download} className="rounded-full bg-ink px-4 py-2 text-[13.5px] font-bold text-paper">Scarica una copia</button>
+        <label className="cursor-pointer rounded-full border border-line-2 bg-card px-4 py-2 text-[13.5px] font-bold text-ink">
+          Ricarica una copia
+          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+      </div>
+      {msg && <p role="status" className="mt-3 text-[13px]">{msg}</p>}
+    </div>
   );
 }
