@@ -23,7 +23,14 @@ export function ttsModel() {
   return process.env.ELEVENLABS_MODEL?.trim() || "eleven_flash_v2_5";
 }
 
-async function speak(text: string, voiceId: string, attempt = 0): Promise<Buffer> {
+/** Delivery of the weekly episodes: slower and steadier for B1, like learner podcasts (BBC Learning English). */
+export type VoiceSettings = { speed?: number; stability?: number };
+export const LEVEL_VOICE: Record<"B1" | "B2", VoiceSettings> = {
+  B1: { speed: 0.85, stability: 0.6 },
+  B2: { speed: 0.92, stability: 0.55 },
+};
+
+async function speak(text: string, voiceId: string, attempt = 0, settings?: VoiceSettings): Promise<Buffer> {
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: {
@@ -31,18 +38,22 @@ async function speak(text: string, voiceId: string, attempt = 0): Promise<Buffer
       "content-type": "application/json",
       accept: "audio/mpeg",
     },
-    body: JSON.stringify({ text, model_id: ttsModel() }),
+    body: JSON.stringify({
+      text,
+      model_id: ttsModel(),
+      ...(settings ? { voice_settings: { stability: settings.stability ?? 0.5, similarity_boost: 0.75, speed: settings.speed ?? 1 } } : {}),
+    }),
   });
   if (res.status === 429 && attempt < 4) {
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-    return speak(text, voiceId, attempt + 1);
+    return speak(text, voiceId, attempt + 1, settings);
   }
   if (!res.ok) throw new EngineError(`ElevenLabs: ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
   return Buffer.from(await res.arrayBuffer());
 }
 
 /** Renders a list of speaker lines to one MP3 file and returns its public URL. */
-async function renderTimed(name: string, lines: { voiceId: string; text: string }[]) {
+async function renderTimed(name: string, lines: { voiceId: string; text: string }[], settings?: VoiceSettings) {
   if (!isTtsConfigured()) throw new EngineError("Voci non configurate: aggiungi ELEVENLABS_API_KEY e gli ID delle due voci.");
   const parts: Buffer[] = [];
   // Start time of each line in seconds. mp3_44100_128 is constant bitrate: 16,000 bytes per second.
@@ -54,7 +65,7 @@ async function renderTimed(name: string, lines: { voiceId: string; text: string 
   await Promise.all(Array.from({ length: 2 }, async () => {
     while (next < lines.length) {
       const i = next++;
-      rendered[i] = lines[i].text.trim() ? await speak(lines[i].text, lines[i].voiceId) : Buffer.alloc(0);
+      rendered[i] = lines[i].text.trim() ? await speak(lines[i].text, lines[i].voiceId, 0, settings) : Buffer.alloc(0);
     }
   }));
   for (const raw of rendered) {
@@ -129,8 +140,8 @@ export function renderPodcast(name: string, lines: PodcastLine[]) {
 }
 
 /** Same as renderPodcast, plus the start time of every line (for the animated player). */
-export function renderPodcastTimed(name: string, lines: PodcastLine[]) {
-  return renderTimed(name, podcastVoices(lines));
+export function renderPodcastTimed(name: string, lines: PodcastLine[], settings?: VoiceSettings) {
+  return renderTimed(name, podcastVoices(lines), settings);
 }
 
 export function renderReelVoice(name: string, beats: ReelBeat[]) {

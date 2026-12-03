@@ -166,7 +166,9 @@ RULES
 - Keep exactly ${existing.episode.lines.length} lines, in the same order, with the same speaker for each line.
 - Keep the story, the facts, the names, the numbers and the jokes, so questions about the content still have the same answers.
 - Keep these phrases of the week word for word wherever they appear: ${existing.kit.phrases.map((p) => `"${p.en}"`).join(", ")}.
-- ${level === "B1" ? "Short sentences (average 8–10 words), one idea per sentence, everyday words only, no idioms, no rare phrasal verbs." : "Plain sentences (average 12–14 words), common words, no more than two idioms in the whole dialogue."}
+- Aim for the feel of BBC Learning English podcasts for learners: clear, friendly, unhurried, every sentence easy to catch at the first listen.
+- ${level === "B1" ? "Short sentences (average 7–9 words, never more than 15), one idea per sentence, only very common everyday words (A2–B1), simple tenses, no idioms, no phrasal verbs except the most common (find out, look for, go on). When a less common word is needed, the other speaker repeats or explains it naturally (\"A deadline? You mean the last day to finish it?\")." : "Plain sentences (average 10–12 words, never more than 20), common words (B1–B2), no idioms, few phrasal verbs. When a less common word is needed, it is explained naturally in the conversation."}
+- Lines can be split into two short sentences instead of one long one.
 - Sound natural and warm, like two colleagues talking calmly; keep contractions. Each line may be a little shorter, never longer.
 
 THE DIALOGUE:
