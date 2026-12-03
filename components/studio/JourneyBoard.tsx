@@ -24,7 +24,9 @@ export function JourneyBoard({ origin, talks, people, initialLead, initialTalk, 
   const talk = talks.find((t) => t.id === talkId);
   const ctx = useMemo(() => ({
     name, firma,
-    talkTitle: talk?.title, talkWhen: talk?.when,
+    talkTitle: talk?.title,
+    // "Giovedì 17 dicembre…" sits mid-sentence in the messages: lower-case the weekday.
+    talkWhen: talk ? talk.when.charAt(0).toLowerCase() + talk.when.slice(1) : undefined,
     prepUrl: talk ? `${origin}/open-talk/${talk.id}` : undefined,
     callUrl: talk?.callUrl, paymentUrl: talk?.paymentUrl,
   }), [name, firma, talk, origin]);
