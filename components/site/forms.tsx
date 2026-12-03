@@ -1,11 +1,11 @@
 "use client";
+import { TRIAL_WEEK } from "@/data/trialWeek";
 import { useEffect, useRef, useState } from "react";
 import type { Bookable } from "@/data/sessions";
 
 const LEVELS = ["B1", "B2", "C1", "C2", "A2", "Non so"] as const;
 
-/** The free trial week opens the sample lesson at the right level. */
-const trialUrl = (level: string) => (level === "B1" || level === "A2" ? "/settimana/s1-w3-b1" : "/settimana/s1-w3-b2");
+const trialUrl = (level: string) => `/settimana/${level === "B1" || level === "A2" ? TRIAL_WEEK.B1 : TRIAL_WEEK.B2}`;
 
 /** "Book your seat": until payments are live, this collects a seat request we confirm by email. */
 export function BookButton({ session, className = "", label = "Book your seat", defaultLevel, extraNote }: {

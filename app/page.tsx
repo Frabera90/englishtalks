@@ -4,6 +4,7 @@ import { bookingCounts, upcomingOpenTalks } from "@/lib/openTalks";
 import { SEASONS, LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { BookButton, NewsletterForm } from "@/components/site/forms";
+import { TRIAL_WEEK } from "@/data/trialWeek";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
@@ -442,7 +443,7 @@ export default async function Landing() {
             </article>
           </div>
           <p className="mt-5 text-[14px]">
-            <a href={`/settimana/${SAMPLE_WEEK.id}`} className="font-bold link-lime">Guarda la pagina di una settimana vera →</a>
+            <a href={`/settimana/${TRIAL_WEEK.B1}`} className="font-bold link-lime">Guarda la pagina di una settimana vera →</a>
           </p>
         </section>
 
