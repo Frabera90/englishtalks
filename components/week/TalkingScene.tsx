@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { WeekPack } from "@/lib/types";
 import { Controls, Transcript } from "@/components/topic/PodcastPlayer";
 import { alignLines, wordsSpoken, type Alignment } from "@/lib/audioAlign";
@@ -53,17 +53,37 @@ export function TalkingScene({ episode }: { episode: Episode }) {
     else setResumed(0);
   }
 
-  // Line starts measured on the audio itself (pauses between voices), once the duration is known.
+  // Exact line starts saved when the voices were made (byte offsets of each line in the MP3).
+  // Checked on 3 Dec 2026: every saved start falls right after the pause before a line, while the
+  // in-browser alignment drifted by up to 12 s on the slower voices. So the saved starts always win.
+  const exact = episode.timings && episode.timings.length === episode.lines.length ? episode.timings : null;
+
+  // Older episodes without saved starts: measure them on the audio itself (pauses between voices).
   useEffect(() => {
-    if (!episode.audioUrl || !duration) return;
+    if (exact || !episode.audioUrl || !duration) return;
     const ctrl = new AbortController();
     alignLines(episode.audioUrl, episode.lines.map((l) => l.text.length), ctrl.signal).then((a) => { if (a) setAligned(a); }).catch(() => { /* keep the estimate */ });
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [episode.audioUrl, duration > 0]);
-  const starts = aligned?.starts ?? estimated;
+  const starts = exact ?? aligned?.starts ?? estimated;
   // Some browsers misread the length of joined MP3s: trust the decoded audio when it is longer.
   const total = Math.max(duration, aligned?.duration ?? 0);
+
+  // While playing, read the audio clock every frame: "timeupdate" comes only ~4 times a second
+  // (less on iPhone), which makes the words light up late and in jumps.
+  useEffect(() => {
+    if (!playing) return;
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      // ~12 updates a second: smooth enough for the words, light enough for phones.
+      if (now - last > 80 && ref.current) { last = now; setTime(ref.current.currentTime); }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
 
   // The metadata can arrive before hydration, when onLoadedMetadata isn't wired yet.
   useEffect(() => {
@@ -75,17 +95,21 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   let current = -1;
   if (time > 0 || playing) for (let i = 0; i < starts.length; i++) if (time >= starts[i]) current = i;
   const line = current >= 0 ? episode.lines[current] : null;
-  const end = current >= 0 ? (aligned?.ends[current] ?? starts[current + 1] ?? total) : 0;
+  // Each line ends ~0.3 s before the next one starts (the pause between voices).
+  const end = current < 0 ? 0 : exact ? Math.max(starts[current] + 0.3, (starts[current + 1] ?? total) - 0.3) : (aligned?.ends[current] ?? starts[current + 1] ?? total);
   const words = line ? line.text.split(/\s+/) : [];
   const spoken = line ? wordsSpoken(words, starts[current], end, time) : 0;
   const active = line?.speaker ?? null;
 
-  function seek(i: number) {
+  const startsRef = useRef(starts);
+  startsRef.current = starts;
+  // Stable, so the memoised transcript doesn't re-render on every tick.
+  const seek = useCallback((i: number) => {
     const a = ref.current;
     if (!a) return;
-    a.currentTime = starts[i] + 0.01;
-    a.play();
-  }
+    a.currentTime = startsRef.current[i] + 0.01;
+    void a.play();
+  }, []);
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-line bg-card">
@@ -94,7 +118,8 @@ export function TalkingScene({ episode }: { episode: Episode }) {
         onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); restorePos(e.currentTarget); }}
         onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setDuration(e.currentTarget.duration)}
         onPlay={() => setPlaying(true)}
-        onPause={(e) => { setPlaying(false); savePos(e.currentTarget.currentTime, true); }}
+        onSeeked={(e) => setTime(e.currentTarget.currentTime)}
+        onPause={(e) => { setPlaying(false); setTime(e.currentTarget.currentTime); savePos(e.currentTarget.currentTime, true); }}
         onEnded={() => { setPlaying(false); if (posKey) writeJSON(posKey, 0); }} />
 
       {/* Stage */}

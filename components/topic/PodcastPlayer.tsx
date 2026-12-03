@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { LearningPack } from "@/lib/types";
 import { TapHint, TapText } from "@/components/week/TapText";
 import { pickVoices, speakLine, speechSupported, stopSpeech } from "@/lib/speech";
@@ -12,7 +12,9 @@ export function PodcastPlayer({ podcast }: { podcast: Podcast }) {
   return podcast.audioUrl ? <AudioPlayer podcast={podcast} /> : <PreviewPlayer podcast={podcast} />;
 }
 
-export function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: number; onPick?: (i: number) => void }) {
+// Memoised: the audio scene re-renders many times a second while playing; the transcript only
+// needs to change when the current line does.
+export const Transcript = memo(function Transcript({ podcast, current, onPick }: { podcast: Podcast; current: number; onPick?: (i: number) => void }) {
   const list = useRef<HTMLOListElement>(null);
   // Keep the line being spoken in view, scrolling only the transcript box (never the page).
   useEffect(() => {
@@ -40,7 +42,7 @@ export function Transcript({ podcast, current, onPick }: { podcast: Podcast; cur
     </ol>
     </>
   );
-}
+});
 
 export function Controls(props: { playing: boolean; onToggle: () => void; progress: number; label: string; rate: number; onRate: (r: number) => void; badge?: string }) {
   return (
