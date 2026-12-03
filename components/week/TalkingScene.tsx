@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeekPack } from "@/lib/types";
 import { Controls, Transcript } from "@/components/topic/PodcastPlayer";
 import { alignLines, wordsSpoken, type Alignment } from "@/lib/audioAlign";
+import { readJSON, writeJSON } from "@/lib/clientStore";
 
 type Episode = WeekPack["episode"];
 
@@ -36,6 +37,21 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   const [showText, setShowText] = useState(true);
   const estimated = useStarts(episode, duration);
   const [aligned, setAligned] = useState<Alignment | null>(null);
+  // Where the listener stopped, saved on this device and offered back next time.
+  const posKey = episode.audioUrl ? `et-pos:${episode.audioUrl}` : null;
+  const lastSaved = useRef(0);
+  const [resumed, setResumed] = useState<number | null>(null);
+  function savePos(t: number, force = false) {
+    if (!posKey || (!force && Math.abs(t - lastSaved.current) < 5)) return;
+    lastSaved.current = t;
+    writeJSON(posKey, Math.floor(t));
+  }
+  function restorePos(a: HTMLAudioElement) {
+    if (!posKey || resumed !== null) return;
+    const t = readJSON<number>(posKey, 0);
+    if (t > 5 && Number.isFinite(a.duration) && t < a.duration - 10) { a.currentTime = t; setTime(t); setResumed(t); }
+    else setResumed(0);
+  }
 
   // Line starts measured on the audio itself (pauses between voices), once the duration is known.
   useEffect(() => {
@@ -52,7 +68,8 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   // The metadata can arrive before hydration, when onLoadedMetadata isn't wired yet.
   useEffect(() => {
     const d = ref.current?.duration;
-    if (d && Number.isFinite(d)) setDuration(d);
+    if (d && Number.isFinite(d) && ref.current) { setDuration(d); restorePos(ref.current); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   let current = -1;
@@ -73,10 +90,12 @@ export function TalkingScene({ episode }: { episode: Episode }) {
   return (
     <div className="overflow-hidden rounded-[28px] border border-line bg-card">
       <audio ref={ref} src={episode.audioUrl} preload="metadata"
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => { setTime(e.currentTarget.currentTime); savePos(e.currentTarget.currentTime); }}
+        onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); restorePos(e.currentTarget); }}
         onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setDuration(e.currentTarget.duration)}
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+        onPlay={() => setPlaying(true)}
+        onPause={(e) => { setPlaying(false); savePos(e.currentTarget.currentTime, true); }}
+        onEnded={() => { setPlaying(false); if (posKey) writeJSON(posKey, 0); }} />
 
       {/* Stage */}
       <div className="relative bg-paper-2 px-4 pb-6 pt-6 sm:px-8 sm:pt-8">
@@ -119,6 +138,12 @@ export function TalkingScene({ episode }: { episode: Episode }) {
         <Controls playing={playing} onToggle={() => (playing ? ref.current?.pause() : ref.current?.play())}
           progress={total ? time / total : 0} label={`${fmt(time)} / ${fmt(total)}`}
           rate={rate} onRate={(r) => { setRate(r); if (ref.current) ref.current.playbackRate = r; }} />
+        {resumed ? (
+          <p className="mt-3 text-[13px] text-ink-2">
+            Riprendi da dove eri rimasto ({fmt(resumed)}).{" "}
+            <button className="font-semibold underline underline-offset-4" onClick={() => { if (ref.current) ref.current.currentTime = 0; setTime(0); setResumed(0); }}>Ricomincia dall&apos;inizio</button>
+          </p>
+        ) : null}
         <button onClick={() => setShowText((v) => !v)} aria-expanded={showText}
           className="mt-4 text-[13px] font-semibold text-ink underline decoration-line-2 underline-offset-4 hover:decoration-ink">
           {showText ? "Nascondi il testo completo" : "Leggi il testo completo"}

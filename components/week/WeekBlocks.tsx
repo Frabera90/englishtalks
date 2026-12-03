@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readJSON, writeJSON } from "@/lib/clientStore";
 import type { WeekPack } from "@/lib/types";
 import { PodcastPlayer } from "@/components/topic/PodcastPlayer";
 import { TalkingScene } from "@/components/week/TalkingScene";
-import { TapText } from "@/components/week/TapText";
+import { TapHint, TapText } from "@/components/week/TapText";
 
 // Blocks shared by the Studio week workspace and the participant's weekly page.
 
@@ -66,7 +67,13 @@ const SECTIONS = [
 ] as const;
 
 export function ExercisesBlock({ pack }: { pack: WeekPack }) {
-  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [answers, setAnswersState] = useState<Record<number, number>>({});
+  // Answers stay on this device, per lesson, so a reload or coming back later keeps them.
+  // The key includes updatedAt: if the lesson is edited, old answers would point at different questions.
+  const key = `et-ex:${pack.id}:${pack.updatedAt}`;
+  useEffect(() => setAnswersState(readJSON<Record<number, number>>(key, {})), [key]);
+  const setAnswers = (next: Record<number, number> | ((a: Record<number, number>) => Record<number, number>)) =>
+    setAnswersState((cur) => { const v = typeof next === "function" ? next(cur) : next; writeJSON(key, v); return v; });
   const done = Object.keys(answers).length;
   const correct = pack.exercises.filter((e, i) => answers[i] === e.answer).length;
   const total = pack.exercises.length;
@@ -117,6 +124,8 @@ export function ExercisesBlock({ pack }: { pack: WeekPack }) {
 
 export function QuestionsBlock({ pack }: { pack: WeekPack }) {
   return (
+    <>
+    <TapHint className="mb-3" />
     <ol className="grid gap-3 md:grid-cols-3">
       {pack.questions.map((q, i) => (
         <li key={q} className="rounded-[22px] bg-ink p-5 text-paper">
@@ -125,6 +134,7 @@ export function QuestionsBlock({ pack }: { pack: WeekPack }) {
         </li>
       ))}
     </ol>
+    </>
   );
 }
 
@@ -135,6 +145,7 @@ export function ReadingBlock({ pack }: { pack: WeekPack }) {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <article className="rounded-[22px] border border-line bg-card p-6 md:p-8">
         <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{words} parole · circa {Math.max(3, Math.round(words / 90))} minuti</p>
+        <TapHint className="mb-4" />
         <h3 className="display mb-5 text-[26px] leading-tight"><TapText text={pack.reading.title} /></h3>
         <div className="space-y-4 font-serif text-[16.5px] leading-[1.75]">
           {pack.reading.text.split(/\n\s*\n/).map((para, i) => <p key={i}><TapText text={para} /></p>)}

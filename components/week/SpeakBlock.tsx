@@ -2,12 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { WeekPack } from "@/lib/types";
 import { checkAnswer, norm, type Check } from "@/lib/speakCheck";
+import { deleteRecording, getRecording, putRecording } from "@/lib/clientStore";
 
 // "Parla tu": answer one of Thursday's questions out loud, listen back, see what you did.
 // Everything runs in the browser: its own speech recognition, fixed checks against the week's kit,
-// and a model answer written once in the Studio. No AI is called and nothing is saved.
+// and a model answer written once in the Studio. No AI is called. The last attempt for each question
+// (recording, transcript, feedback) is kept on this device in IndexedDB, never uploaded.
 
 type Phase = "idle" | "recording" | "done";
+type SavedAttempt = { blob: Blob; seconds: number; transcript: string; check: Check; at: string };
 const MAX_SECONDS = 120;
 const GOAL = 120; // seconds of speaking a day, before Thursday's session
 const LOG_KEY = "et-speak-log";
@@ -57,6 +60,10 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
   const [error, setError] = useState<string | null>(null);
   const [canRecognise, setCanRecognise] = useState(true);
   const [log, setLog] = useState<Log>({});
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const recKey = useRef("");
+  const blobRef = useRef<Blob | null>(null);
+  const pending = useRef<Omit<SavedAttempt, "blob"> | null>(null);
 
   const media = useRef<MediaRecorder | null>(null);
   const recog = useRef<Rec | null>(null);
@@ -70,6 +77,31 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
 
   useEffect(() => setCanRecognise(Boolean(recognitionCtor())), []);
   useEffect(() => setLog(readLog()), []);
+
+  // Show the last attempt saved on this device for the chosen question.
+  useEffect(() => {
+    if (phase !== "idle") return;
+    let gone = false;
+    const key = `${pack.id}:${q}`;
+    void getRecording<SavedAttempt>(key).then((a) => {
+      if (gone || !a?.blob) return;
+      setUrl(URL.createObjectURL(a.blob));
+      setResult({ check: a.check, transcript: a.transcript });
+      setSeconds(a.seconds);
+      setSavedAt(a.at);
+      setPhase("done");
+    });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, pack.id]);
+
+  /** Saves the attempt once both the audio file and the feedback are ready (they arrive in either order). */
+  function trySave() {
+    if (!blobRef.current || !pending.current) return;
+    const attempt: SavedAttempt = { blob: blobRef.current, ...pending.current };
+    blobRef.current = null; pending.current = null;
+    void putRecording(recKey.current, attempt).then(() => setSavedAt(attempt.at));
+  }
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   useEffect(() => () => {
     recording.current = false;
@@ -118,11 +150,18 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
       const m = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       const chunks: BlobPart[] = [];
       m.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-      m.onstop = () => { stream.getTracks().forEach((t) => t.stop()); setUrl(URL.createObjectURL(new Blob(chunks, { type: m.mimeType || "audio/webm" }))); };
+      m.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: m.mimeType || "audio/webm" });
+        setUrl(URL.createObjectURL(blob));
+        blobRef.current = blob;
+        trySave();
+      };
       media.current = m;
       m.start();
     }
     finals.current = []; interim.current = ""; pauses.current = 0; lastHeard.current = 0;
+    recKey.current = `${pack.id}:${q}`; blobRef.current = null; pending.current = null; setSavedAt(null);
     recording.current = true;
     startRecognition();
     secondsRef.current = 0; setSeconds(0); setPhase("recording");
@@ -141,7 +180,10 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
     // Give the recogniser a moment to deliver its last words.
     setTimeout(() => {
       const transcript = [...finals.current, interim.current].join(" ").trim();
-      setResult({ check: checkAnswer(pack, transcript, secondsRef.current, pauses.current), transcript });
+      const check = checkAnswer(pack, transcript, secondsRef.current, pauses.current);
+      setResult({ check, transcript });
+      pending.current = { seconds: secondsRef.current, transcript, check, at: new Date().toISOString() };
+      trySave();
       setPhase("done");
     }, 800);
   }
@@ -149,7 +191,7 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
   useEffect(() => { if (phase === "recording" && seconds >= MAX_SECONDS) stop(); });
 
   function reset() {
-    setResult(null); setLive(""); setError(null); setPhase("idle"); setSeconds(0);
+    setResult(null); setLive(""); setError(null); setPhase("idle"); setSeconds(0); setSavedAt(null);
     if (url) { URL.revokeObjectURL(url); setUrl(null); }
   }
 
@@ -224,6 +266,13 @@ export function SpeakBlock({ pack }: { pack: WeekPack }) {
             </div>
           )}
           {phase === "done" && url && <audio src={url} controls className="w-full max-w-[420px]" />}
+          {phase === "done" && savedAt && (
+            <p className="mt-2 text-[12.5px] text-muted">
+              Salvata su questo dispositivo · {new Date(savedAt).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ·{" "}
+              <button className="font-semibold underline underline-offset-2 hover:text-ink"
+                onClick={() => { void deleteRecording(`${pack.id}:${q}`); reset(); }}>Elimina</button>
+            </p>
+          )}
         </div>
       </div>
 

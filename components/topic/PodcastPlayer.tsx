@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { LearningPack } from "@/lib/types";
-import { TapText } from "@/components/week/TapText";
+import { TapHint, TapText } from "@/components/week/TapText";
 import { pickVoices, speakLine, speechSupported, stopSpeech } from "@/lib/speech";
 
 type Podcast = LearningPack["podcast"];
@@ -23,7 +23,9 @@ export function Transcript({ podcast, current, onPick }: { podcast: Podcast; cur
     if (top < box.scrollTop || top + item.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: Math.max(0, top - 60), behavior: "smooth" });
   }, [current]);
   return (
-    <ol ref={list} className="relative mt-6 max-h-[420px] space-y-3 overflow-y-auto pr-2">
+    <>
+    <TapHint className="mt-5" />
+    <ol ref={list} className="relative mt-3 max-h-[420px] space-y-3 overflow-y-auto pr-2">
       {podcast.lines.map((l, i) => (
         <li key={i}>
           <button onClick={() => onPick?.(i)}
@@ -36,6 +38,7 @@ export function Transcript({ podcast, current, onPick }: { podcast: Podcast; cur
         </li>
       ))}
     </ol>
+    </>
   );
 }
 
