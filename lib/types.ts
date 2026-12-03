@@ -170,6 +170,15 @@ export interface Lead {
   level?: string;
   note?: string;
   createdAt: string;
+  /** What happened after the request, ticked by the founders in the Studio. Dates are ISO strings. */
+  progress?: LeadProgress;
+}
+
+export interface LeadProgress {
+  contacted?: string;
+  paid?: string;
+  attended?: string;
+  wantsClub?: "si" | "forse" | "no";
 }
 
 export interface Database {
@@ -178,6 +187,7 @@ export interface Database {
   leads?: Lead[];
   weekPacks?: WeekPack[];
   socialPosts?: import("@/lib/social/types").SocialPost[];
+  openTalks?: import("@/data/sessions").OpenTalk[];
 }
 
 // ── The programme (seasons → weeks). Curriculum lives in data/curriculum.ts;

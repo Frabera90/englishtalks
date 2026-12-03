@@ -1,26 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BOOKABLES, OPEN_TOPICS, SESSION_PRICE_EUR } from "@/data/sessions";
+import { openTalkBookable, SESSION_PRICE_EUR } from "@/data/sessions";
+import { getOpenTalks } from "@/lib/openTalks";
 import { BookButton } from "@/components/site/forms";
 import { TalkCard } from "@/components/site/TalkCard";
 
-export function generateStaticParams() {
-  return OPEN_TOPICS.map((t) => ({ id: t.id }));
+// Edited in the Studio, so always read fresh.
+export const dynamic = "force-dynamic";
+
+async function findTalk(id: string) {
+  const { talks } = await getOpenTalks();
+  return talks.find((x) => x.id === id);
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const t = OPEN_TOPICS.find((x) => x.id === id);
+  const t = await findTalk(id);
   return { title: t ? `${t.title} · Open Talk · English Talks` : "Open Talk · English Talks", description: t?.it };
 }
 
 // What an Open Talk is, when it is, and how to prepare in ten minutes.
 export default async function OpenTalkPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const t = OPEN_TOPICS.find((x) => x.id === id);
+  const t = await findTalk(id);
   if (!t) notFound();
-  const booking = BOOKABLES.find((b) => b.id === t.id)!;
+  const booking = openTalkBookable(t);
   return (
     <div className="min-h-screen bg-paper">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-5 py-6 md:px-8">

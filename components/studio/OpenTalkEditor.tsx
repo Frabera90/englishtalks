@@ -1,0 +1,194 @@
+"use client";
+import { useState } from "react";
+import type { OpenTalk } from "@/data/sessions";
+
+// Create and edit Open Talks. Public fields go to the site; tutor and links stay in the Studio.
+
+type Draft = {
+  title: string; it: string; stream: string; date: string; warmUp: string;
+  phrases: { en: string; it: string }[]; questions: string[];
+  tutor: string; callUrl: string; paymentUrl: string; hidden: boolean;
+};
+
+const EMPTY_PHRASES = 5;
+const EMPTY_QUESTIONS = 3;
+
+function toDraft(t?: OpenTalk, territories: string[] = []): Draft {
+  const phrases = [...(t?.phrases ?? [])];
+  while (phrases.length < EMPTY_PHRASES) phrases.push({ en: "", it: "" });
+  const questions = [...(t?.questions ?? [])];
+  while (questions.length < EMPTY_QUESTIONS) questions.push("");
+  return {
+    title: t?.title ?? "", it: t?.it ?? "", stream: t?.stream ?? territories[0] ?? "", date: t?.date ?? "", warmUp: t?.warmUp ?? "",
+    phrases, questions, tutor: t?.tutor ?? "", callUrl: t?.callUrl ?? "", paymentUrl: t?.paymentUrl ?? "", hidden: Boolean(t?.hidden),
+  };
+}
+
+const isPast = (t: OpenTalk) => new Date(`${t.date}:00+01:00`).getTime() < Date.now();
+
+export function OpenTalkEditor({ initial, editable, territories }: { initial: OpenTalk[]; editable: boolean; territories: string[] }) {
+  const [talks, setTalks] = useState(initial);
+  const [open, setOpen] = useState<string | null>(null); // talk id, or "new"
+
+  const upsert = (t: OpenTalk) => setTalks((list) => [...list.filter((x) => x.id !== t.id), t].sort((a, b) => a.date.localeCompare(b.date)));
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="eyebrow">Le serate</h2>
+        {editable && open !== "new" && <button className="btn btn-primary" onClick={() => setOpen("new")}>Nuova Open Talk</button>}
+      </div>
+
+      {open === "new" && (
+        <Form territories={territories} onCancel={() => setOpen(null)}
+          onSaved={(t) => { upsert(t); setOpen(null); }} />
+      )}
+
+      <ul className="space-y-3">
+        {talks.map((t) => {
+          const missing = [!t.tutor && "tutor", !t.callUrl && "link della call", !t.paymentUrl && "link di pagamento"].filter(Boolean) as string[];
+          return (
+            <li key={t.id} className={`rounded-2xl border bg-card ${isPast(t) ? "border-line opacity-70" : "border-line"}`}>
+              <div className="flex flex-wrap items-start justify-between gap-4 p-5">
+                <div className="min-w-0">
+                  <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">
+                    {t.when}{isPast(t) ? " · passata" : ""}{t.hidden ? " · nascosta dal sito" : ""}
+                  </p>
+                  <p className="display mt-1 text-[22px] leading-snug">{t.title}</p>
+                  <p className="text-[13px] text-ink-2">{t.stream}{t.it ? ` · ${t.it}` : ""}</p>
+                  <p className="mt-2 text-[13px]">
+                    {missing.length ? <span className="font-bold text-warn">Manca: {missing.join(", ")}</span> : <span className="font-bold">Tutor, call e pagamento pronti</span>}
+                    {t.tutor && <span className="text-ink-2"> · tutor: {t.tutor}</span>}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a href={`/open-talk/${t.id}`} target="_blank" className="btn btn-ghost">Pagina pubblica ↗</a>
+                  {editable && <button className="btn btn-ghost" onClick={() => setOpen(open === t.id ? null : t.id)}>{open === t.id ? "Chiudi" : "Modifica"}</button>}
+                </div>
+              </div>
+              {open === t.id && (
+                <div className="border-t border-line p-5">
+                  <Form talk={t} territories={territories} onCancel={() => setOpen(null)}
+                    onSaved={(x) => { upsert(x); setOpen(null); }}
+                    onDeleted={() => { setTalks((list) => list.filter((x) => x.id !== t.id)); setOpen(null); }} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {talks.length === 0 && <p className="text-muted">Nessuna Open Talk. Create la prima con &laquo;Nuova Open Talk&raquo;.</p>}
+    </div>
+  );
+}
+
+function Form({ talk, territories, onSaved, onCancel, onDeleted }: {
+  talk?: OpenTalk; territories: string[]; onSaved: (t: OpenTalk) => void; onCancel: () => void; onDeleted?: () => void;
+}) {
+  const [d, setD] = useState<Draft>(() => toDraft(talk, territories));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setD((x) => ({ ...x, [k]: v })); setError(null); };
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(talk ? `/api/open-talks/${talk.id}` : "/api/open-talks", {
+        method: talk ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(d),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Errore ${res.status}`);
+      onSaved(data as OpenTalk);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!talk || !confirm(`Eliminare "${talk.title}"? Sparisce anche dal sito. Le richieste già arrivate restano in Richieste.`)) return;
+    setBusy(true);
+    const res = await fetch(`/api/open-talks/${talk.id}`, { method: "DELETE" });
+    setBusy(false);
+    if (res.ok) onDeleted?.();
+    else setError("Non sono riuscito a eliminarla.");
+  }
+
+  const input = "mt-1 block w-full rounded-xl border border-line-2 bg-paper px-3 py-2 text-[14px]";
+  const label = "block text-[13px] font-semibold";
+
+  return (
+    <form onSubmit={save} className={`space-y-6 ${talk ? "" : "mb-6 rounded-2xl border-2 border-ink bg-card p-5"}`}>
+      {!talk && <p className="display text-[22px]">Nuova Open Talk</p>}
+
+      <fieldset className="grid gap-4 md:grid-cols-2">
+        <legend className="eyebrow mb-2">Sul sito</legend>
+        <label className={`${label} md:col-span-2`}>Titolo (in inglese)
+          <input className={input} value={d.title} onChange={(e) => set("title", e.target.value)} placeholder="Will AI take my job, or just the boring parts?" required />
+        </label>
+        <label className={`${label} md:col-span-2`}>Sottotitolo in italiano
+          <input className={input} value={d.it} onChange={(e) => set("it", e.target.value)} />
+        </label>
+        <label className={label}>Data e ora (ora italiana)
+          <input type="datetime-local" className={input} value={d.date} onChange={(e) => set("date", e.target.value)} required />
+        </label>
+        <label className={label}>Territorio
+          <select className={input} value={d.stream} onChange={(e) => set("stream", e.target.value)}>
+            {territories.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className={`${label} md:col-span-2`}>Domanda di riscaldamento (30 secondi a testa)
+          <input className={input} value={d.warmUp} onChange={(e) => set("warmUp", e.target.value)} />
+        </label>
+        <div className="md:col-span-2">
+          <p className={label}>Frasi da rubare (inglese · italiano)</p>
+          <div className="mt-1 space-y-2">
+            {d.phrases.map((p, i) => (
+              <div key={i} className="grid gap-2 sm:grid-cols-2">
+                <input className={input.replace("mt-1 ", "")} value={p.en} placeholder="English" onChange={(e) => set("phrases", d.phrases.map((x, k) => (k === i ? { ...x, en: e.target.value } : x)))} />
+                <input className={input.replace("mt-1 ", "")} value={p.it} placeholder="Italiano" onChange={(e) => set("phrases", d.phrases.map((x, k) => (k === i ? { ...x, it: e.target.value } : x)))} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="md:col-span-2">
+          <p className={label}>Le 3 domande della serata</p>
+          <div className="mt-1 space-y-2">
+            {d.questions.map((q, i) => (
+              <input key={i} className={input.replace("mt-1 ", "")} value={q} placeholder={`Domanda ${i + 1}`} onChange={(e) => set("questions", d.questions.map((x, k) => (k === i ? e.target.value : x)))} />
+            ))}
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-[14px] md:col-span-2">
+          <input type="checkbox" checked={d.hidden} onChange={(e) => set("hidden", e.target.checked)} />
+          Nascondi dal sito (bozza: la vedete solo voi)
+        </label>
+      </fieldset>
+
+      <fieldset className="grid gap-4 rounded-2xl bg-paper-2 p-4 md:grid-cols-3">
+        <legend className="eyebrow mb-2 px-1">Solo per voi (non compare sul sito)</legend>
+        <label className={label}>Tutor
+          <input className={input} value={d.tutor} onChange={(e) => set("tutor", e.target.value)} placeholder="Nome e cognome" />
+        </label>
+        <label className={label}>Link della call (Zoom o Meet)
+          <input className={input} value={d.callUrl} onChange={(e) => set("callUrl", e.target.value)} placeholder="https://…" />
+        </label>
+        <label className={label}>Link di pagamento (€10)
+          <input className={input} value={d.paymentUrl} onChange={(e) => set("paymentUrl", e.target.value)} placeholder="https://buy.stripe.com/…" />
+        </label>
+      </fieldset>
+
+      {error && <p className="rounded-xl bg-bad-soft px-4 py-3 text-[14px]" role="alert">{error}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Salvo…" : talk ? "Salva le modifiche" : "Crea la Open Talk"}</button>
+        <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>Annulla</button>
+        {talk && <button type="button" className="btn btn-ghost ml-auto text-bad" onClick={remove} disabled={busy}>Elimina</button>}
+      </div>
+    </form>
+  );
+}
