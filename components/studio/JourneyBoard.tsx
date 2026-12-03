@@ -61,7 +61,7 @@ export function JourneyBoard({ origin, talks, people, initialLead, initialTalk, 
         <p className="mt-3 text-[13px] text-muted">Il dettaglio è nel documento &laquo;Percorso del cliente&raquo; del progetto.</p>
       </details>
 
-      <section className="sticky top-[57px] z-10 mb-10 grid gap-3 rounded-2xl border-2 border-ink bg-paper/95 p-4 backdrop-blur sm:grid-cols-2 lg:grid-cols-4 md:top-0">
+      <section className="z-10 mb-10 grid gap-3 rounded-2xl border-2 border-ink bg-paper/95 p-4 backdrop-blur sm:grid-cols-2 lg:grid-cols-4 md:sticky md:top-0">
         <label className={label}>Persona (dalle richieste)
           <select className={input} value={personId} onChange={(e) => pickPerson(e.target.value)}>
             <option value="">— nessuna —</option>
