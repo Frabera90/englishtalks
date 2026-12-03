@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { bookingEmail, teamAlert } from "@/lib/emails";
+import { notifyAddress, sendMail, siteUrl } from "@/lib/mailer";
+import type { Lead } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { addLead } from "@/lib/store";
@@ -36,8 +39,17 @@ export async function POST(req: Request) {
       const session = talks.map((t) => openTalkBookable(t, counts[t.id] ?? 0)).find((s) => s.id === data.sessionId) ?? BOOKABLES.find((s) => s.id === data.sessionId);
       if (!session) return NextResponse.json({ error: "Sessione non trovata" }, { status: 400 });
       const waitlist = session.kind === "openTalk" && session.status === "full";
-      await addLead({ id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: data.level, note: data.note || undefined, waitlist: waitlist || undefined, createdAt: new Date().toISOString() });
+      const lead: Lead = { id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: data.level, note: data.note || undefined, waitlist: waitlist || undefined, createdAt: new Date().toISOString() };
+      await addLead(lead);
       if (session.kind === "openTalk") revalidatePath("/");
+      // Confirmation to the person and an alert to the team (Gmail). Never blocks or fails the booking.
+      const site = siteUrl(req);
+      const talk = talks.find((t) => t.id === session.id);
+      const team = notifyAddress();
+      await Promise.all([
+        sendMail(bookingEmail(lead, session, talk, site, waitlist)),
+        team ? sendMail(teamAlert(lead, session, site, waitlist, team)) : Promise.resolve(false),
+      ]);
       return NextResponse.json({ ok: true, waitlist });
     } else {
       await addLead({ id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() });

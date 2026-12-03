@@ -68,6 +68,7 @@ export function OpenTalkEditor({ initial, editable, territories, counts = {} }: 
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {!isPast(t) && booked > 0 && <RemindButton id={t.id} booked={booked} hasCall={Boolean(t.callUrl)} remindedAt={t.remindedAt} />}
                   <a href={`/open-talk/${t.id}`} target="_blank" className="btn btn-ghost">Pagina pubblica ↗</a>
                   {editable && <button className="btn btn-ghost" onClick={() => setOpen(open === t.id ? null : t.id)}>{open === t.id ? "Chiudi" : "Modifica"}</button>}
                 </div>
@@ -207,5 +208,27 @@ function Form({ talk, territories, onSaved, onCancel, onDeleted }: {
         {talk && <button type="button" className="btn btn-ghost ml-auto text-bad" onClick={remove} disabled={busy}>Elimina</button>}
       </div>
     </form>
+  );
+}
+
+/** The day before: emails the call link to everyone booked (one email each, from the team's Gmail). */
+function RemindButton({ id, booked, hasCall, remindedAt }: { id: string; booked: number; hasCall: boolean; remindedAt?: string }) {
+  const [state, setState] = useState<"idle" | "busy">("idle");
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(
+    remindedAt ? { text: `Link mandato il ${new Date(remindedAt).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` } : null);
+  async function send() {
+    if (!hasCall) { setMsg({ text: "Prima inserisci il link della call (Modifica).", bad: true }); return; }
+    if (!confirm(`Mandare il link della call a ${booked} ${booked === 1 ? "persona" : "persone"}?`)) return;
+    setState("busy");
+    const res = await fetch(`/api/open-talks/${id}/remind`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    setState("idle");
+    setMsg(res.ok ? { text: `Mandato a ${data.sent} su ${data.total}.`, bad: data.sent < data.total } : { text: data.error ?? "Non riuscito", bad: true });
+  }
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <button className="btn btn-lime" disabled={state === "busy"} onClick={send}>{state === "busy" ? "Invio…" : "Manda il link della call"}</button>
+      {msg && <span className={`text-[12px] font-semibold ${msg.bad ? "text-bad" : "text-ok"}`}>{msg.text}</span>}
+    </span>
   );
 }

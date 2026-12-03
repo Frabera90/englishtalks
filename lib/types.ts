@@ -190,6 +190,7 @@ export interface Database {
   weekPacks?: WeekPack[];
   socialPosts?: import("@/lib/social/types").SocialPost[];
   openTalks?: import("@/data/sessions").OpenTalk[];
+  members?: Member[];
 }
 
 // ── The programme (seasons → weeks). Curriculum lives in data/curriculum.ts;
@@ -249,4 +250,25 @@ export interface WeekPack {
   tutorGuide: { minute: string; title: string; instructions: string }[];
   roleCards: { role: string; brief: string }[];
   recaps: Recap[];
+}
+
+/** A club member: has access to the member area (/area) with a link sent by email. */
+export interface Member {
+  id: string;
+  name: string;
+  email: string; // lowercase
+  level: "B1" | "B2";
+  /** Monday of the member's week 1 (YYYY-MM-DD): week n opens on Monday n. */
+  startDate: string;
+  sessionDay?: string; // e.g. "giovedì"
+  sessionTime?: string; // e.g. "19:00"
+  callUrl?: string;
+  active: boolean;
+  /** Personal notes per lesson id, written in the member area. */
+  notes?: Record<string, string>;
+  /** Words saved with "+ Salva", kept in the account so they follow the member across devices. */
+  words?: { w: string; it: string; ex: string; source: string; sourceLabel: string; at: string }[];
+  leadId?: string;
+  createdAt: string;
+  updatedAt: string;
 }

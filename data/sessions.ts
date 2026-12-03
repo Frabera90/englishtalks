@@ -133,6 +133,8 @@ export interface OpenTalk extends OpenTopic {
   seats?: number; // default OPEN_TALK_SEATS
   /** The tutor's notes after the session: what worked, what to drop, what was missing. */
   feedback?: { worked?: string; drop?: string; missing?: string };
+  /** When the call link was emailed to everyone booked (Studio → "Manda il link della call"). */
+  remindedAt?: string;
   hidden?: boolean; // not shown on the public site
   updatedAt?: string;
 }

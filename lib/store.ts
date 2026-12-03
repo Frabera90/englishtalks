@@ -29,3 +29,8 @@ export const updateLead = (id: string, patch: Parameters<typeof store.updateLead
 export const listOpenTalks = () => store.listOpenTalks();
 export const saveOpenTalk = (t: Parameters<typeof store.saveOpenTalk>[0]) => store.saveOpenTalk(t);
 export const deleteOpenTalk = (id: string) => store.deleteOpenTalk(id);
+export const listMembers = () => store.listMembers();
+export const getMemberByEmail = (email: string) => store.getMemberByEmail(email);
+export const getMember = (id: string) => store.getMember(id);
+export const saveMember = (m: Parameters<typeof store.saveMember>[0]) => store.saveMember(m);
+export const deleteMember = (id: string) => store.deleteMember(id);

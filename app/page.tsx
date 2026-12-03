@@ -4,7 +4,6 @@ import { bookingCounts, upcomingOpenTalks } from "@/lib/openTalks";
 import { SEASONS, LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { BookButton, NewsletterForm } from "@/components/site/forms";
-import { TRIAL_WEEK } from "@/data/trialWeek";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
@@ -137,7 +136,10 @@ function Nav() {
           <a href="#temi" className="hover:link-lime">Di cosa si parla</a>
           <a href="#faq" className="hover:link-lime">Prezzi</a>
         </nav>
-        <a href="#percorso" className="btn btn-primary">Entra nel club</a>
+        <div className="flex items-center gap-4">
+          <a href="/area" className="hidden text-[14px] font-semibold hover:link-lime sm:inline">Area iscritti</a>
+          <a href="#open-talks" className="btn btn-primary">Prova gratis</a>
+        </div>
       </div>
     </header>
   );
@@ -215,6 +217,9 @@ export const revalidate = 300;
 export default async function Landing() {
   const openTalks = await upcomingOpenTalks();
   const counts = await bookingCounts();
+  // The hero books the first Open Talk with seats left (or the first one, for its waitlist).
+  const talkOptions = openTalks.map((t) => openTalkBookable(t, counts[t.id] ?? 0));
+  const heroTalk = talkOptions.find((b) => b.status !== "full") ?? talkOptions[0];
   const s1 = LAUNCH_SEASON;
   return (
     <div id="top" className="overflow-x-clip">
@@ -233,10 +238,12 @@ export default async function Landing() {
               Non è un corso: è un club. Ogni settimana ti ritrovi online in un piccolo gruppo del tuo livello, con un tutor, e si parla di tutto: lavoro e carriera, ma anche soldi, tecnologia, benessere, viaggi e cultura. I gruppi cambiano: conosci persone nuove, ascolti punti di vista diversi e il tuo inglese si abitua a tutto.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="#percorso" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Entra nel club <span aria-hidden>→</span></a>
+              {heroTalk
+                ? <BookButton session={heroTalk} label={heroTalk.status === "full" ? "Open Talk: lista d'attesa" : "Prenota un'Open Talk gratuita"} className="btn btn-lime !px-6 !py-3.5 text-[15px]" />
+                : <a href="#open-talks" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Vieni a un&apos;Open Talk gratuita <span aria-hidden>→</span></a>}
               <BookButton session={bookable("trial-week")} label="Prova gratis una settimana" className="btn btn-ghost !px-6 !py-3.5 text-[15px]" />
             </div>
-            <p className="mt-4 text-[14px] text-ink-2">Preferisci parlare subito? <a href="#open-talks" className="font-bold underline underline-offset-4">Vieni a un&apos;Open Talk gratuita</a> · {OPEN_TALK_SEATS} posti a serata.</p>
+            <p className="mt-4 text-[14px] text-ink-2">{heroTalk ? <>Prossima Open Talk: <strong>{heroTalk.when}</strong>, online, {OPEN_TALK_SEATS} posti. </> : null}Vuoi già entrare nel club? <a href="#percorso" className="font-bold underline underline-offset-4">Ecco come funziona</a>.</p>
             <p className="mt-2 text-[14px] text-ink-2">Non sai il tuo livello? <a href="/livello" className="font-bold underline underline-offset-4">Fai il test di livello</a> · 5 minuti, gratis.</p>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[13.5px] font-bold">
               <li className="flex items-center gap-2"><span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">{Icon.people}</span>Piccoli gruppi, max 5 persone</li>
@@ -443,7 +450,7 @@ export default async function Landing() {
             </article>
           </div>
           <p className="mt-5 text-[14px]">
-            <a href={`/settimana/${TRIAL_WEEK.B1}`} className="font-bold link-lime">Guarda la pagina di una settimana vera →</a>
+            <a href="/prova?livello=B1" className="font-bold link-lime">Guarda la pagina di una settimana vera →</a>
           </p>
         </section>
 
@@ -652,7 +659,12 @@ export default async function Landing() {
           <a href="#percorso" className="hover:link-lime">Il percorso</a>
           <a href="#faq" className="hover:link-lime">Prezzi</a>
         </nav>
-        <p className="text-[12px] text-muted">© {new Date().getFullYear()} English Talks</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-muted">
+          <a href="/area" className="hover:text-ink">Area iscritti</a>
+          <a href="mailto:englishtalksgroup@gmail.com" className="hover:text-ink">englishtalksgroup@gmail.com</a>
+          <a href="/privacy" className="hover:text-ink">Privacy</a>
+          <span>© {new Date().getFullYear()} English Talks</span>
+        </div>
       </footer>
     </div>
   );

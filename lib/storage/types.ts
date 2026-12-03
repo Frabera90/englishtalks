@@ -1,4 +1,4 @@
-import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
+import type { CalendarItem, Lead, Member, Topic, WeekPack } from "@/lib/types";
 import type { OpenTalk } from "@/data/sessions";
 import type { SocialPost } from "@/lib/social/types";
 
@@ -29,4 +29,10 @@ export interface Store {
   getSocialPost(id: string): Promise<SocialPost | undefined>;
   saveSocialPost(post: SocialPost): Promise<void>;
   deleteSocialPost(id: string): Promise<void>;
+  /** null when the members table does not exist yet (migration 006 not run). */
+  listMembers(): Promise<Member[] | null>;
+  getMemberByEmail(email: string): Promise<Member | undefined>;
+  getMember(id: string): Promise<Member | undefined>;
+  saveMember(member: Member): Promise<void>;
+  deleteMember(id: string): Promise<void>;
 }

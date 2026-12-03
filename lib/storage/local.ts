@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { CalendarItem, Database, Lead, Topic, WeekPack } from "@/lib/types";
+import type { CalendarItem, Database, Lead, Member, Topic, WeekPack } from "@/lib/types";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
 import { seed } from "@/data/seed";
@@ -144,6 +144,20 @@ export const localStore: Store = {
     await mutate((db) => {
       db.openTalks = (db.openTalks ?? structuredClone(OPEN_TOPICS)).filter((t) => t.id !== id);
     });
+  },
+  listMembers: async () => [...((await read()).members ?? [])].sort((a, b) => a.name.localeCompare(b.name)),
+  getMemberByEmail: async (email) => ((await read()).members ?? []).find((m) => m.email === email.toLowerCase()),
+  getMember: async (id) => ((await read()).members ?? []).find((m) => m.id === id),
+  saveMember: async (m: Member) => {
+    await mutate((db) => {
+      const list = (db.members ??= []);
+      const i = list.findIndex((x) => x.id === m.id);
+      if (i >= 0) list[i] = m;
+      else list.push(m);
+    });
+  },
+  deleteMember: async (id) => {
+    await mutate((db) => { db.members = (db.members ?? []).filter((m) => m.id !== id); });
   },
   listWeekPacks: async () => packsOf(await read()),
   getWeekPack: async (id) => packsOf(await read()).find((p) => p.id === id),

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { CalendarItem, Lead, Topic, WeekPack } from "@/lib/types";
+import type { CalendarItem, Lead, Member, Topic, WeekPack } from "@/lib/types";
 import type { SocialPost } from "@/lib/social/types";
 import { SAMPLE_WEEKS } from "@/data/weekSample";
 import type { Store } from "./types";
@@ -223,6 +223,30 @@ export const supabaseStore: Store = {
       return initial;
     }
     return rows.map((r) => r.doc);
+  },
+  async listMembers() {
+    const res = await supabase().from("members").select("doc");
+    if (res.error) {
+      if (res.error.code === "42P01" || res.error.code === "PGRST205" || /does not exist|schema cache/i.test(res.error.message)) return null;
+      throw new Error(`Supabase: ${res.error.message}`);
+    }
+    return (res.data as { doc: Member }[]).map((r) => r.doc).sort((a, b) => a.name.localeCompare(b.name));
+  },
+  async getMemberByEmail(email) {
+    const res = await supabase().from("members").select("doc").eq("email", email.toLowerCase()).maybeSingle();
+    if (res.error) return undefined;
+    return (res.data as { doc: Member } | null)?.doc;
+  },
+  async getMember(id) {
+    const res = await supabase().from("members").select("doc").eq("id", id).maybeSingle();
+    if (res.error) return undefined;
+    return (res.data as { doc: Member } | null)?.doc;
+  },
+  async saveMember(m) {
+    check(await supabase().from("members").upsert({ id: m.id, email: m.email.toLowerCase(), updated_at: new Date().toISOString(), doc: m }));
+  },
+  async deleteMember(id) {
+    check(await supabase().from("members").delete().eq("id", id));
   },
   async saveOpenTalk(talk) {
     check(await supabase().from("open_talks").upsert(openTalkRow(talk)));

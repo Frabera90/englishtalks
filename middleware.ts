@@ -4,10 +4,12 @@ import { authEnabled, SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 // The public site (/) and its public endpoints stay open; the Studio and every
 // other API route need a valid session.
 const PUBLIC_API = ["/api/leads", "/api/auth/login"];
+// The member area has its own access (signed link + cookie, checked in each route).
+const PUBLIC_PREFIX = ["/api/area/"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PUBLIC_API.some((p) => pathname === p)) return NextResponse.next();
+  if (PUBLIC_API.some((p) => pathname === p) || PUBLIC_PREFIX.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
   if (!authEnabled()) {
     // Local development without a password: open. In production: closed until configured.

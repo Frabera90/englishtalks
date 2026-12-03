@@ -1,11 +1,10 @@
 "use client";
-import { TRIAL_WEEK } from "@/data/trialWeek";
 import { useEffect, useRef, useState } from "react";
 import type { Bookable } from "@/data/sessions";
 
 const LEVELS = ["B1", "B2", "C1", "C2", "A2", "Non so"] as const;
 
-const trialUrl = (level: string) => `/settimana/${level === "B1" || level === "A2" ? TRIAL_WEEK.B1 : TRIAL_WEEK.B2}`;
+const trialUrl = (level: string) => `/prova?livello=${level === "B1" || level === "A2" ? "B1" : "B2"}`;
 
 /** "Book your seat": until payments are live, this collects a seat request we confirm by email. */
 export function BookButton({ session, className = "", label = "Book your seat", defaultLevel, extraNote }: {
@@ -144,6 +143,7 @@ export function BookButton({ session, className = "", label = "Book your seat", 
               <button className="btn btn-lime w-full justify-center !py-3" disabled={state === "sending"}>
                 {state === "sending" ? "Invio…" : kind === "trial" ? "Apri la settimana di prova" : waitlisted ? "Mettimi in lista d'attesa" : kind === "waitlist" ? "Avvisami" : "Riserva il mio posto"}
               </button>
+              <p className="text-[11.5px] leading-snug text-muted">Usiamo nome ed email solo per questa richiesta e per scriverti di English Talks. <a href="/privacy" target="_blank" className="underline">Privacy</a></p>
             </form>
           )}
         </div>

@@ -54,6 +54,16 @@ export function integrationStatus(): IntegrationStatus[] {
       envVars: ["BUFFER_ACCESS_TOKEN"],
     },
     {
+      key: "gmail",
+      name: "Gmail",
+      role: "Email automatiche: conferme, avvisi a voi, link della call, accesso iscritti",
+      connected: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+      detail: process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD
+        ? "Attivo: le email partono dal vostro Gmail."
+        : "Non attivo: servono l'indirizzo Gmail e una \"password per le app\" di Google (Account Google → Sicurezza → Verifica in due passaggi → Password per le app).",
+      envVars: ["GMAIL_USER", "GMAIL_APP_PASSWORD", "NOTIFY_EMAIL"],
+    },
+    {
       key: "brevo",
       name: "Brevo",
       role: "Newsletter The English Brief",

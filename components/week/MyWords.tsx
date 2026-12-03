@@ -21,6 +21,8 @@ export function MyWords() {
     const next = readWords().filter((s) => s.w !== w);
     writeJSON(WORDS_KEY, next);
     setList(next);
+    // Members: remove it from the account too (ignored when not signed in).
+    fetch("/api/area/words", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ words: [], remove: [w] }) }).catch(() => {});
   }
 
   if (list === null) return null;
