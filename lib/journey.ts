@@ -38,13 +38,13 @@ export const JOURNEY: JourneyPhase[] = [
   },
   {
     id: "open-talk",
-    title: "Open Talk (la prova da €10)",
+    title: "Open Talk (gratuita, 5 posti)",
     steps: [
-      { id: "prenota", title: "Prenotazione", what: "Modulo e messaggio «Il tuo posto è riservato. Ti scriviamo entro 48 ore…»", where: "Sito → arriva in Richieste", when: "Subito", status: "auto", link: { href: "/studio/richieste", label: "Richieste" } },
-      { id: "conferma", title: "Conferma e pagamento", what: "Conferma, link di pagamento, pagina di preparazione", where: "Email o WhatsApp (da decidere)", when: "Entro 48 ore: il sito lo promette", status: "manual", message: "conferma" },
+      { id: "prenota", title: "Prenotazione", what: "Modulo e messaggio «Il tuo posto è riservato. È gratis…» (oltre 7 prenotazioni: lista d'attesa)", where: "Sito → arriva in Richieste", when: "Subito", status: "auto", link: { href: "/studio/richieste", label: "Richieste" } },
+      { id: "conferma", title: "Conferma", what: "Conferma e pagina di preparazione", where: "Email o WhatsApp (da decidere)", when: "Entro 48 ore", status: "manual", message: "conferma" },
       { id: "promemoria", title: "Promemoria e link della call", what: "Data, ora, link", where: "Email o WhatsApp", when: "Il giorno prima", status: "manual", message: "promemoria" },
       { id: "serata", title: "La serata", what: "60 minuti con il tutor", where: "Zoom o Meet", when: "La data dell'Open Talk", status: "manual", link: { href: "/studio/open-talk", label: "Scaletta del tutor" } },
-      { id: "dopo", title: "Dopo la serata", what: "Grazie, offerta Gruppo fondatori, sondaggio", where: "Email o WhatsApp", when: "Entro 2 ore (piano, sez. 6)", status: "manual", message: "dopo" },
+      { id: "dopo", title: "Dopo la serata", what: "Grazie, offerta Gruppo fondatori €39 (qui si vede chi paga), sondaggio", where: "Email o WhatsApp", when: "Entro 2 ore (piano, sez. 6)", status: "manual", message: "dopo" },
       { id: "forse", title: "Chi ha detto «forse»", what: "Messaggio personale", where: "Email o WhatsApp", when: "Entro 48 ore (piano, sez. 6)", status: "manual", message: "forse" },
     ],
   },
@@ -90,8 +90,8 @@ export const MESSAGES: { id: MessageId; title: string; text: (c: MessageContext)
     id: "conferma",
     title: "Conferma della prenotazione",
     text: (c) => `Ciao ${or(c.name, "Nome")}, il tuo posto per l'Open Talk di ${or(c.talkWhen, "giorno e ora")} è riservato.
-Tema della serata: "${or(c.talkTitle, "titolo")}".
-Per confermarlo: ${or(c.paymentUrl, "link di pagamento, €10")}
+Tema della serata: "${or(c.talkTitle, "titolo")}". È gratis: siamo al massimo 5, con un tutor.
+Il giorno prima ti mando il link della call.
 Se vuoi arrivare pronto, qui ci sono le frasi e le domande della serata: ${or(c.prepUrl, "link alla pagina di preparazione")}
 A presto, ${or(c.firma, "firma")} – English Talks`,
   },

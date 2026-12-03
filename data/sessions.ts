@@ -9,7 +9,9 @@ import { SEASONS, type Territory } from "./curriculum";
 export type Tint = "lime" | "lilac" | "coral";
 
 export const SUBSCRIPTION_EUR = 39; // indicative: 4 weeks (audio, kit, live session, recap)
-export const SESSION_PRICE_EUR = 10; // indicative: one Open Talk
+/** Open Talks are free (decided 3 Dec 2026): 5 seats a date, up to 2 extra bookings for no-shows, then a waitlist. */
+export const OPEN_TALK_SEATS = 5;
+export const OPEN_TALK_OVERBOOK = 2;
 
 export type Stream = Territory;
 
@@ -98,6 +100,9 @@ export interface Bookable {
   title: string;
   eyebrow: string; // shown above the title in the booking dialog
   when?: string; // a fixed date, e.g. "Giovedì 18 dicembre, ore 19:00"
+  kind?: "openTalk" | "trial" | "waitlist" | "club";
+  /** Open Talks only: "last" = few seats left, "full" = bookings go to the waitlist. */
+  status?: "open" | "last" | "full";
 }
 
 export const BOOKABLES: Bookable[] = [
@@ -106,9 +111,11 @@ export const BOOKABLES: Bookable[] = [
     title: `Stagione ${i + 1} · ${s.title}`,
     eyebrow: s.status === "launch" ? "8 settimane · piccoli gruppi" : "In preparazione · ti avvisiamo",
   })),
-  ...OPEN_TOPICS.map((t) => ({ id: t.id, title: t.title, eyebrow: `Open Talk · ${t.stream}`, when: t.when })),
+  ...OPEN_TOPICS.map((t) => openTalkBookable(t)),
+  { id: "trial-week", title: "Una settimana di prova, gratis", eyebrow: "Prova il club da solo", kind: "trial" },
   { id: "sprint", title: "Sprint di 2 settimane", eyebrow: "In arrivo · ti avvisiamo" },
-  { id: "waitlist-a2", title: "Ti avvisiamo quando apre un gruppo per te", eyebrow: "Livello A2 · lista d'attesa" },
+  { id: "waitlist-a2", title: "Ti avvisiamo quando apre un gruppo per te", eyebrow: "Livello A2 · lista d'attesa", kind: "waitlist" },
+  { id: "waitlist-advanced", title: "Ti avvisiamo quando apre il gruppo avanzato", eyebrow: "Livello C1–C2 · lista d'attesa", kind: "waitlist" },
   { id: "company", title: "Il club per il tuo team", eyebrow: "Per aziende · ti ricontattiamo" },
 ];
 
@@ -122,7 +129,10 @@ export function nextOpenTalk<T extends OpenTopic>(now = new Date(), list: T[] = 
 export interface OpenTalk extends OpenTopic {
   tutor?: string;
   callUrl?: string; // Zoom or Meet
-  paymentUrl?: string; // e.g. a Stripe Payment Link
+  paymentUrl?: string; // optional since Open Talks are free
+  seats?: number; // default OPEN_TALK_SEATS
+  /** The tutor's notes after the session: what worked, what to drop, what was missing. */
+  feedback?: { worked?: string; drop?: string; missing?: string };
   hidden?: boolean; // not shown on the public site
   updatedAt?: string;
 }
@@ -139,7 +149,9 @@ export function whenLabel(date: string) {
   return `${weekday} ${d} ${MONTHS_IT[mo - 1]}, ore ${m[4]}:${m[5]}`;
 }
 
-/** What the booking dialog needs to reserve a seat at this Open Talk. */
-export function openTalkBookable(t: OpenTopic): Bookable {
-  return { id: t.id, title: t.title, eyebrow: `Open Talk · ${t.stream}`, when: t.when };
+/** What the booking dialog needs to reserve a seat at this Open Talk, given how many have booked. */
+export function openTalkBookable(t: OpenTopic & { seats?: number }, booked = 0): Bookable {
+  const seats = t.seats ?? OPEN_TALK_SEATS;
+  const status = booked >= seats + OPEN_TALK_OVERBOOK ? "full" : booked >= seats - 1 ? "last" : "open";
+  return { id: t.id, title: t.title, eyebrow: `Open Talk gratuita · ${t.stream}`, when: t.when, kind: "openTalk", status };
 }

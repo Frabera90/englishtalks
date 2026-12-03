@@ -97,7 +97,7 @@ export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } 
       <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">{copy.body}</p>
       {r.strong && (
         <p className="mt-3 max-w-2xl text-[15px] text-paper/85">
-          Sei anche sopra il B2: nel gruppo B2 ti troverai bene, e il tutor ti darà sfide in più.
+          Sei anche sopra il B2: nel gruppo B2 ti troverai bene, e il tutor ti darà sfide in più. Stiamo preparando un gruppo avanzato (C1–C2): se vuoi, ti avvisiamo quando apre.
         </p>
       )}
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -106,7 +106,8 @@ export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } 
         ) : (
           <>
             <BookButton session={season} label={`Entra nel gruppo ${r.level}`} className="btn btn-lime" defaultLevel={r.level} extraNote={note} />
-            {openTalk && <BookButton session={openTalk} label="Prima prova una Open Talk" className="btn btn-ghost !border-paper !text-paper" defaultLevel={r.level} extraNote={note} />}
+            {openTalk && <BookButton session={openTalk} label="Prima prova un'Open Talk gratuita" className="btn btn-ghost !border-paper !text-paper" defaultLevel={r.level} extraNote={note} />}
+            {r.strong && <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-advanced")!} label="Avvisami per il gruppo avanzato" className="btn btn-ghost !border-paper !text-paper" defaultLevel="C1" extraNote={note} />}
           </>
         )}
       </div>

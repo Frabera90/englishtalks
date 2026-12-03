@@ -1,19 +1,20 @@
 import { PageHeader } from "@/components/ui";
-import { OPEN_TALK_FLOW, SESSION_PRICE_EUR } from "@/data/sessions";
+import { OPEN_TALK_FLOW, OPEN_TALK_OVERBOOK, OPEN_TALK_SEATS } from "@/data/sessions";
 import { TERRITORIES } from "@/data/curriculum";
-import { getOpenTalks } from "@/lib/openTalks";
+import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { OpenTalkEditor } from "@/components/studio/OpenTalkEditor";
 
 export const dynamic = "force-dynamic";
 
 export default async function OpenTalkPage() {
   const { talks, editable, error } = await getOpenTalks({ includeHidden: true });
+  const counts = await bookingCounts();
   return (
     <div className="animate-rise">
-      <PageHeader eyebrow="Open Talk" title={<>Una serata al mese, <em>aperta a tutti.</em></>}>
+      <PageHeader eyebrow="Open Talk" title={<>Serate gratuite, <em>aperte a tutti.</em></>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Dal B1 in su, €{SESSION_PRICE_EUR}. Qui create e modificate le serate: data, tema, frasi, domande, tutor, link della call e link di pagamento.
-          Il sito si aggiorna appena salvate. Tutor, link della call e link di pagamento restano qui: sul sito non compaiono.
+          Dal B1 in su, gratis. {OPEN_TALK_SEATS} posti per serata: il sito accetta fino a {OPEN_TALK_SEATS + OPEN_TALK_OVERBOOK} prenotazioni (qualcuno non si presenta), poi mette in lista d&apos;attesa. Quando una serata è piena, createne un&apos;altra.
+          Il sito si aggiorna appena salvate. Tutor, link della call e appunti del tutor restano qui: sul sito non compaiono.
         </p>
       </PageHeader>
 
@@ -30,7 +31,7 @@ export default async function OpenTalkPage() {
         </div>
       )}
 
-      <OpenTalkEditor initial={talks} editable={editable} territories={[...TERRITORIES]} />
+      <OpenTalkEditor initial={talks} editable={editable} territories={[...TERRITORIES]} counts={counts} />
 
       <h2 className="eyebrow mt-16 mb-4">La scaletta del tutor (60 minuti, uguale per tutte le serate)</h2>
       <ol className="grid gap-3 md:grid-cols-5">

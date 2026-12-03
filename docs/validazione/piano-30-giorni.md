@@ -10,14 +10,14 @@ Regola: niente lavoro su prodotto o tecnologia che non serva a vendere o a conse
 
 > **Ci sono abbastanza italiani che pagano 39 € al mese per parlare inglese ogni settimana in piccoli gruppi del loro livello, e troviamo tutor bravi a un costo che lascia margine?**
 
-L'Open Talk da 10 € è un segnale intermedio. **La prova vera è la prevendita del "Gruppo fondatori"**: il primo mese di Club pagato in anticipo, con partenza nella settimana del 11 gennaio e soddisfatti o rimborsati dopo la prima sessione.
+L'Open Talk è **gratuita** (decisione del 3 dicembre: 5 posti a serata, fino a 7 prenotazioni, poi lista d'attesa e nuova data) ed è un passaggio intermedio. **La prova vera è la prevendita del "Gruppo fondatori"**: il primo mese di Club pagato in anticipo, con partenza nella settimana del 11 gennaio e soddisfatti o rimborsati dopo la prima sessione.
 
 ### Soglie di decisione (lunedì 11 gennaio)
 
 | Metrica | STOP | RIVEDERE | VAI |
 |---|---|---|---|
 | Fondatori paganti (39 €) | < 5 | 5–11 | **≥ 12 (3 gruppi)** |
-| Prenotazioni Open Talk pagate (2 sessioni) | < 10 | 10–24 | ≥ 25 |
+| Prenotazioni Open Talk gratuite (tutte le serate) | < 15 | 15–34 | ≥ 35 |
 | Presenti all'Open Talk / prenotati | < 50% | 50–69% | ≥ 70% |
 | Chi dopo l'Open Talk dice "voglio entrare nel Club" | < 20% | 20–39% | ≥ 40% |
 | Tutor qualificati disponibili a ≤ 25 €/sessione | 0 | 1 | ≥ 2 |
@@ -46,8 +46,9 @@ Fiscalità (partita IVA, IVA sui servizi digitali): da verificare con il commerc
 Contenuto / messaggio / community / ads
         ↓
 /livello  — test gratuito di 8 minuti (lascia l'email)
+   oppure "Prova gratis una settimana" — la settimana di esempio, con nome ed email
         ↓
-Open Talk 10 € (17 dic, 7 gen) — pagina "Come prepararti"
+Open Talk gratuita, 5 posti (17 dic, 7 gen, e nuove date quando si riempiono) — pagina "Come prepararti"
         ↓
 A fine sessione: offerta "Gruppo fondatori" con scadenza (10 gen)
         ↓
@@ -62,7 +63,7 @@ Ogni link condiviso ha un **UTM** (`?utm_source=linkedin&utm_campaign=lista100` 
 
 Solo cose che servono a incassare e a misurare:
 
-1. **Stripe Payment Links**: "Open Talk 10 €" e "Gruppo fondatori 39 €", senza codice. Il link va nel pulsante di prenotazione e nella email di conferma.
+1. **Stripe Payment Link** "Gruppo fondatori 39 €", senza codice. Va nell'email dopo l'Open Talk (l'Open Talk è gratuita).
 2. **Vercel Pro**: il piano Hobby non è per uso commerciale, va attivato prima di incassare.
 3. **Brevo**: l'email del test di livello finisce in lista e parte una sequenza di 3 email: il risultato del test, l'invito all'Open Talk, l'offerta fondatori.
 4. **Misurazione**: Vercel Analytics attivo, UTM su ogni link, un foglio o una pagina "Numeri" (vedi `scoreboard.md`).
@@ -186,7 +187,7 @@ Date: **17 dicembre** e **7 gennaio**, anticipando quella del 14 gennaio per ave
 |---|---|---|
 | **3–6 dic** | Preparazione (sez. 3), annuncio tutor, Lista 100 scritta | Pagamenti attivi, misurazione attiva, pagine social online |
 | **7–13 dic** | Messaggi Lista 100, LinkedIn personali, 20 partnership, chiamate tutor | 60 lead, 10 prenotazioni Open Talk, 1 tutor in prova |
-| **14–20 dic** | Ads al via, **Open Talk 17/12**, offerta fondatori, follow-up | 15 Open Talk pagate, 70% presenti, primi 3–5 fondatori |
+| **14–20 dic** | Ads al via, **Open Talk 17/12** (più date se si riempie), offerta fondatori, follow-up | 15 prenotazioni, 70% presenti, primi 3–5 fondatori |
 | **21 dic–3 gen** | Natale: contenuti programmati, nessun lancio; dal 27/12 campagna buoni propositi | Lista email in crescita, eventi per il 7/1 pubblicati |
 | **4–10 gen** | **Open Talk 7/1**, chiusura prevendita il 10, gruppi formati, tutor confermati | ≥ 12 fondatori, 2–3 tutor, orari dei gruppi decisi |
 | **11 gen** | **Decisione** con le soglie della sez. 1 | VAI, RIVEDERE o STOP |

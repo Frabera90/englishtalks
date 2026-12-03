@@ -1,6 +1,6 @@
 import "server-only";
 import { nextOpenTalk, OPEN_TOPICS, type OpenTalk } from "@/data/sessions";
-import { listOpenTalks } from "@/lib/store";
+import { listLeads, listOpenTalks } from "@/lib/store";
 
 // Open Talks come from the database (editable in the Studio). Until migration 005 is run,
 // or if the database is unreachable, the dates written in data/sessions.ts are used:
@@ -31,4 +31,15 @@ export async function upcomingOpenTalks() {
 export async function getNextOpenTalk() {
   const { talks } = await getOpenTalks();
   return nextOpenTalk(new Date(), talks);
+}
+
+/** Seats taken per Open Talk (waitlist excluded). Never throws: no counts means every date shows as open. */
+export async function bookingCounts(): Promise<Record<string, number>> {
+  try {
+    const counts: Record<string, number> = {};
+    for (const l of await listLeads()) if (l.kind === "session" && l.sessionId && !l.waitlist) counts[l.sessionId] = (counts[l.sessionId] ?? 0) + 1;
+    return counts;
+  } catch {
+    return {};
+  }
 }

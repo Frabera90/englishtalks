@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { openTalkBookable, SESSION_PRICE_EUR } from "@/data/sessions";
-import { getOpenTalks } from "@/lib/openTalks";
+import { OPEN_TALK_SEATS, openTalkBookable } from "@/data/sessions";
+import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { BookButton } from "@/components/site/forms";
 import { TalkCard } from "@/components/site/TalkCard";
 
@@ -25,7 +25,7 @@ export default async function OpenTalkPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const t = await findTalk(id);
   if (!t) notFound();
-  const booking = openTalkBookable(t);
+  const booking = openTalkBookable(t, (await bookingCounts())[t.id] ?? 0);
   return (
     <div className="min-h-screen bg-paper">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-5 py-6 md:px-8">
@@ -36,13 +36,13 @@ export default async function OpenTalkPage({ params }: { params: Promise<{ id: s
       </header>
       <main className="mx-auto max-w-4xl px-5 pb-20 md:px-8">
         <section className="rounded-[30px] bg-[#ffe9e4] p-7 md:p-10">
-          <p className="eyebrow mb-3">Open Talk · {t.stream} · €{SESSION_PRICE_EUR}</p>
+          <p className="eyebrow mb-3">Open Talk gratuita · {t.stream} · {t.seats ?? OPEN_TALK_SEATS} posti</p>
           <h1 className="display text-[38px] leading-[1.02] md:text-[56px]">{t.title}</h1>
           <p className="mt-3 text-[17px] text-ink-2">{t.it}</p>
           <p className="display mt-6 text-[24px]">{t.when}</p>
           <p className="text-[14px] text-ink-2">Online · 60 minuti · con un tutor · aperta a tutti dal B1</p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <BookButton session={booking} label="Prenota il tuo posto" className="btn btn-primary" />
+            <BookButton session={booking} label={booking.status === "full" ? "Completo: lista d'attesa" : "Prenota il tuo posto"} className="btn btn-primary" />
             <Link href="/livello" className="text-[14px] font-bold underline underline-offset-4">Non sai il tuo livello? Fai il test</Link>
           </div>
         </section>

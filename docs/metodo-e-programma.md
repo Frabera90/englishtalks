@@ -32,7 +32,7 @@ Nella prima e nell'ultima settimana della stagione ognuno registra la stessa pro
 ## Livelli e ingresso
 
 - Test di livello gratuito sul sito (`/livello`): 16 domande A2–C1 sull'inglese del lavoro + 2 di autovalutazione sul parlato. Risultato: gruppo B1 o B2 (chi è sotto il B1 va in lista d'attesa).
-- Ingresso consigliato: una Open Talk da €10, poi il club.
+- Ingresso consigliato: un'Open Talk gratuita (5 posti a serata) o la settimana di prova, poi il club.
 
 ## Il programma
 

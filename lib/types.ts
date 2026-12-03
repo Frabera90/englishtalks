@@ -169,6 +169,8 @@ export interface Lead {
   sessionTitle?: string;
   level?: string;
   note?: string;
+  /** Open Talk booked when the date was already full: on the waitlist. */
+  waitlist?: boolean;
   createdAt: string;
   /** What happened after the request, ticked by the founders in the Studio. Dates are ISO strings. */
   progress?: LeadProgress;

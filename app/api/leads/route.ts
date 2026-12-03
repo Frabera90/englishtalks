@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { addLead } from "@/lib/store";
 import { BOOKABLES, openTalkBookable } from "@/data/sessions";
-import { getOpenTalks } from "@/lib/openTalks";
+import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { errorResponse } from "@/lib/api";
 
 const Body = z.discriminatedUnion("kind", [
@@ -11,7 +12,7 @@ const Body = z.discriminatedUnion("kind", [
     sessionId: z.string(),
     name: z.string().trim().min(2, "Scrivi il tuo nome").max(80),
     email: z.email("Email non valida"),
-    level: z.enum(["A2", "B1", "B2", "C1", "Non so"]),
+    level: z.enum(["A2", "B1", "B2", "C1", "C2", "Non so"]),
     note: z.string().trim().max(500).optional(),
     website: z.string().optional(), // honeypot
   }),
@@ -31,9 +32,13 @@ export async function POST(req: Request) {
     const id = `l-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     if (data.kind === "session") {
       const { talks } = await getOpenTalks();
-      const session = talks.map(openTalkBookable).find((s) => s.id === data.sessionId) ?? BOOKABLES.find((s) => s.id === data.sessionId);
+      const counts = await bookingCounts();
+      const session = talks.map((t) => openTalkBookable(t, counts[t.id] ?? 0)).find((s) => s.id === data.sessionId) ?? BOOKABLES.find((s) => s.id === data.sessionId);
       if (!session) return NextResponse.json({ error: "Sessione non trovata" }, { status: 400 });
-      await addLead({ id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: data.level, note: data.note || undefined, createdAt: new Date().toISOString() });
+      const waitlist = session.kind === "openTalk" && session.status === "full";
+      await addLead({ id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: data.level, note: data.note || undefined, waitlist: waitlist || undefined, createdAt: new Date().toISOString() });
+      if (session.kind === "openTalk") revalidatePath("/");
+      return NextResponse.json({ ok: true, waitlist });
     } else {
       await addLead({ id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() });
     }

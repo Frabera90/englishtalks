@@ -2,7 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Bookable } from "@/data/sessions";
 
-const LEVELS = ["B1", "B2", "C1", "A2", "Non so"] as const;
+const LEVELS = ["B1", "B2", "C1", "C2", "A2", "Non so"] as const;
+
+/** The free trial week opens the sample lesson at the right level. */
+const trialUrl = (level: string) => (level === "B1" || level === "A2" ? "/settimana/s1-w3-b1" : "/settimana/s1-w3-b2");
 
 /** "Book your seat": until payments are live, this collects a seat request we confirm by email. */
 export function BookButton({ session, className = "", label = "Book your seat", defaultLevel, extraNote }: {
@@ -15,10 +18,13 @@ export function BookButton({ session, className = "", label = "Book your seat", 
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [waitlisted, setWaitlisted] = useState(session.status === "full");
+  const [level, setLevel] = useState<string>(defaultLevel ?? "B1");
+  const kind = session.kind;
 
   useEffect(() => {
     const d = dialog.current;
-    const onClose = () => { setState("idle"); setError(null); };
+    const onClose = () => { setState("idle"); setError(null); setWaitlisted(session.status === "full"); };
     d?.addEventListener("close", onClose);
     return () => d?.removeEventListener("close", onClose);
   }, []);
@@ -26,6 +32,7 @@ export function BookButton({ session, className = "", label = "Book your seat", 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    setLevel(String(f.get("level") ?? "B1"));
     setState("sending");
     setError(null);
     const res = await fetch("/api/leads", {
@@ -46,6 +53,8 @@ export function BookButton({ session, className = "", label = "Book your seat", 
       setState("idle");
       return;
     }
+    const data = await res.json().catch(() => ({}));
+    if (data?.waitlist) setWaitlisted(true);
     setState("done");
   }
 
@@ -66,20 +75,44 @@ export function BookButton({ session, className = "", label = "Book your seat", 
           </div>
           {state === "done" ? (
             <div aria-live="polite">
-              <p className="display mb-2 text-[24px]">Il tuo posto è <em>riservato.</em></p>
-              <p className="text-[14px] text-ink-2">
-                {session.when
-                  ? <>Ti scriviamo entro 48 ore con il link alla sessione e il pagamento. Intanto segna la data: {session.when}.</>
-                  : <>Ti scriviamo entro 48 ore con la data, il link alla sessione e il pagamento. Nel frattempo non devi fare nulla.</>}
-              </p>
-              <button type="button" className="btn btn-primary mt-6" onClick={() => dialog.current?.close()}>Perfetto</button>
+              {kind === "trial" ? (
+                <>
+                  <p className="display mb-2 text-[24px]">Ecco la tua <em>settimana di prova.</em></p>
+                  <p className="text-[14px] text-ink-2">Audio, frasi, esercizi, le domande del giovedì e &quot;Parla tu&quot;: quello che trovi nel club ogni lunedì.</p>
+                  <a href={trialUrl(level)} className="btn btn-lime mt-6">Apri la settimana <span aria-hidden>→</span></a>
+                </>
+              ) : waitlisted ? (
+                <>
+                  <p className="display mb-2 text-[24px]">Sei in <em>lista d&apos;attesa.</em></p>
+                  <p className="text-[14px] text-ink-2">Questa serata è piena. Se si libera un posto o apriamo una nuova data, ti scriviamo per primo.</p>
+                  <button type="button" className="btn btn-primary mt-6" onClick={() => dialog.current?.close()}>Va bene</button>
+                </>
+              ) : kind === "openTalk" ? (
+                <>
+                  <p className="display mb-2 text-[24px]">Il tuo posto è <em>riservato.</em></p>
+                  <p className="text-[14px] text-ink-2">È gratis. Il giorno prima ti mandiamo il link della call. Intanto segna la data: {session.when}.</p>
+                  <a href={`/open-talk/${session.id}`} className="btn btn-lime mt-6">Preparati: frasi e domande <span aria-hidden>→</span></a>
+                </>
+              ) : (
+                <>
+                  <p className="display mb-2 text-[24px]">Ci siamo <em>segnati tutto.</em></p>
+                  <p className="text-[14px] text-ink-2">Ti scriviamo entro 48 ore. Nel frattempo non devi fare nulla.</p>
+                  <button type="button" className="btn btn-primary mt-6" onClick={() => dialog.current?.close()}>Perfetto</button>
+                </>
+              )}
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               <p className="text-[13px] text-muted">
-                {session.when
-                  ? <>{session.when}. Online, 60 minuti. Lascia i tuoi dati: ti mandiamo il link e il pagamento. Paghi solo dopo la conferma.</>
-                  : <>Le date del primo ciclo sono in via di definizione: lascia i tuoi dati e ti riserviamo un posto. Il pagamento avviene solo dopo la conferma.</>}
+                {kind === "trial"
+                  ? <>Una settimana vera del club, da fare da solo: si apre subito al tuo livello. Lasciaci nome ed email.</>
+                  : kind === "openTalk"
+                    ? (session.status === "full"
+                      ? <>{session.when}. Questa serata è piena: lascia i tuoi dati e ti scriviamo se si libera un posto o apriamo una nuova data.</>
+                      : <>{session.when}. Online, 60 minuti, gratis. Massimo 5 persone con un tutor: ti mandiamo il link il giorno prima.</>)
+                    : kind === "waitlist"
+                      ? <>Lascia i tuoi dati: ti scriviamo appena apre.</>
+                      : <>Le date del primo ciclo sono in via di definizione: lascia i tuoi dati e ti riserviamo un posto. Il pagamento avviene solo dopo la conferma.</>}
               </p>
               <label className="block">
                 <span className="mb-1.5 block text-[12px] font-bold">Nome</span>
@@ -102,14 +135,14 @@ export function BookButton({ session, className = "", label = "Book your seat", 
                   ))}
                 </div>
               </fieldset>
-              <label className="block">
+              {kind !== "trial" && kind !== "openTalk" && <label className="block">
                 <span className="mb-1.5 block text-[12px] font-bold">Giorni e orari preferiti <span className="font-medium text-muted">(facoltativo)</span></span>
                 <input name="note" maxLength={500} placeholder="Es. martedì o giovedì sera" className="field" />
-              </label>
+              </label>}
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
               <button className="btn btn-lime w-full justify-center !py-3" disabled={state === "sending"}>
-                {state === "sending" ? "Invio…" : "Riserva il mio posto"}
+                {state === "sending" ? "Invio…" : kind === "trial" ? "Apri la settimana di prova" : waitlisted ? "Mettimi in lista d'attesa" : kind === "waitlist" ? "Avvisami" : "Riserva il mio posto"}
               </button>
             </form>
           )}
