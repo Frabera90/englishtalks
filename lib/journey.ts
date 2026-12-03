@@ -53,9 +53,9 @@ export const JOURNEY: JourneyPhase[] = [
     title: "Club (Gruppo fondatori, €39 al mese)",
     steps: [
       { id: "pagamento", title: "Pagamento", what: "Link di pagamento €39", where: "Da decidere", when: "Entro il 10 gennaio", status: "missing" },
-      { id: "benvenuto", title: "Benvenuto", what: "Gruppo, orario, tutor, link fisso della call, come funziona", where: "Email o WhatsApp", when: "Dopo il pagamento", status: "manual", message: "benvenuto" },
+      { id: "benvenuto", title: "Benvenuto", what: "Livello, orario, tutor, link fisso della call, come funziona", where: "Email o WhatsApp", when: "Dopo il pagamento", status: "manual", message: "benvenuto" },
       { id: "lunedi", title: "Lunedì", what: "Link alla pagina della settimana: audio, kit, esercizi, domande, Parla tu", where: "/settimana/… (solo lezioni riviste)", when: "Ogni lunedì", status: "manual", message: "lunedi", link: { href: "/studio/percorsi", label: "Lezioni" } },
-      { id: "giovedi", title: "Promemoria e sessione", what: "Link della call, 60 minuti con il gruppo", where: "Zoom o Meet", when: "Giorno della sessione", status: "manual", message: "sessione" },
+      { id: "giovedi", title: "Promemoria e sessione", what: "Link della call, 60 minuti in un piccolo gruppo del suo livello", where: "Zoom o Meet", when: "Giorno della sessione", status: "manual", message: "sessione" },
       { id: "venerdi", title: "Riepilogo personale", what: "Cosa ha detto bene, 3 correzioni, un compito", where: "Email o WhatsApp", when: "Venerdì", status: "manual", link: { href: "/studio/percorsi", label: "Dentro la lezione → Riepiloghi" } },
       { id: "rinnovo", title: "Rinnovo", what: "Pagamento del mese successivo", where: "Da decidere", when: "Ogni 4 settimane", status: "missing" },
     ],
@@ -107,7 +107,7 @@ Le domande della serata sono qui: ${or(c.prepUrl, "link alla pagina di preparazi
     id: "dopo",
     title: "Dopo l'Open Talk (entro 2 ore)",
     text: (c) => `Grazie per stasera, ${or(c.name, "Nome")}.
-Se ti è piaciuto parlare così, ogni settimana, con lo stesso piccolo gruppo: il Club parte nella settimana dell'11 gennaio.
+Se ti è piaciuto parlare così, ogni settimana, in un piccolo gruppo del tuo livello e con persone sempre nuove: il Club parte nella settimana dell'11 gennaio.
 Gruppo fondatori: €39 al mese, un'ora a settimana con un tutor, audio e kit ogni lunedì. Se dopo la prima sessione non ti convince, ti rimborsiamo.
 Posti fino al 10 gennaio: [link di pagamento €39]
 Tre domande veloci per migliorare le serate: [link al sondaggio]`,
@@ -121,7 +121,7 @@ Tre domande veloci per migliorare le serate: [link al sondaggio]`,
     id: "benvenuto",
     title: "Benvenuto nel Club",
     text: (c) => `Benvenuto/a nel Gruppo fondatori, ${or(c.name, "Nome")}.
-Il tuo gruppo: [livello], ogni [giorno] alle [ora], con [tutor].
+Il tuo orario: [livello], ogni [giorno] alle [ora], con [tutor]. I compagni cambiano di settimana in settimana: ogni volta persone nuove del tuo livello.
 Come funziona: il lunedì ti arriva la settimana (audio, frasi, esercizi, domande), ti prepari in circa 30 minuti, il [giorno] parliamo insieme per un'ora, il venerdì ricevi il tuo riepilogo.
 Link della call (sempre lo stesso): [link]`,
   },
