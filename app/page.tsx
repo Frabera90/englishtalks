@@ -7,7 +7,7 @@ import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
-  title: "English Talks — Il club dove il tuo inglese resta vivo, con persone come te.",
+  title: "English Talks — In italiano sai cosa dire. Qui lo dici anche in inglese.",
   description:
     "Non un corso, un club: ogni settimana parli inglese online con il tuo piccolo gruppo fisso di professionisti del tuo livello e un tutor. Di lavoro, idee e tutto ciò che ci gira intorno. Livello B1–B2. Open Talk gratuita per provare.",
 };
@@ -116,7 +116,7 @@ function HeroPhoto() {
             <Image src={p.src} alt="" width={400} height={400} className={`rounded-full ring-4 ring-paper shadow-[0_10px_24px_-10px_rgba(24,60,54,0.5)] ${p.size}`} />
           </div>
         ))}
-        <div className="animate-float-late absolute inset-0"><Bubble who="Marco" tail="bl" className="left-[13%] top-[0%]">I see your point, but I&apos;m not sure I agree.</Bubble></div>
+        <div className="animate-float-late absolute inset-0"><Bubble who="Marco" tail="bl" className="left-[13%] top-[0%]">Honestly? Three days in the office is enough.</Bubble></div>
         <div className="animate-float absolute inset-0 hidden sm:block"><Bubble who="Tutor" tone="lilac" tail="tr" className="right-[9%] top-[24%] max-w-[180px]">Nice. Now say it again, shorter.</Bubble></div>
         <div className="animate-float absolute inset-0"><Bubble who="Sara" tone="lime" tail="tr" className="bottom-[15%] right-[3%]">Let me play devil&apos;s advocate…</Bubble></div>
         <div className="absolute bottom-[3%] left-[12%] z-10 flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-bold text-paper md:text-[12px]">
@@ -159,17 +159,18 @@ function Eyebrow({ children, className = "text-ink-2" }: { children: React.React
   return <p className={`mb-3 text-[12px] font-extrabold uppercase tracking-[0.14em] ${className}`}>{children}</p>;
 }
 
-/** Lines people actually say in a session: the band that scrolls under the hero. */
-const PHRASES = [
-  "I see your point, but…", "Let me play devil's advocate.", "Can I jump in here?", "That's a fair point.",
-  "Correct me if I'm wrong…", "What I mean is…", "To be honest…", "Let me put it another way.",
+/** What the club talks about, in the words of the people it is for: the band under the hero. */
+const TOPICS = [
+  "Smart working o ufficio?", "Chiedere un aumento", "L'AI ci ruba il lavoro?", "Cambiare lavoro a 35 anni",
+  "Settimana corta: ci stai?", "Troppe riunioni", "Lavorare all'estero", "Il capo ideale", "Staccare davvero in vacanza", "Quanto basta per vivere bene?",
 ];
 
-function PhraseBand() {
-  const row = [...PHRASES, ...PHRASES];
+function TopicBand() {
+  const row = [...TOPICS, ...TOPICS];
   return (
-    <div aria-hidden className="relative overflow-hidden bg-ink py-4 text-paper md:py-5">
-      <div className="animate-marquee flex w-max gap-8 whitespace-nowrap">
+    <div className="relative overflow-hidden bg-ink py-4 text-paper md:py-5">
+      <p className="sr-only">Alcuni temi del club: {TOPICS.join(", ")}.</p>
+      <div aria-hidden className="animate-marquee flex w-max gap-8 whitespace-nowrap">
         {row.map((p, i) => (
           <span key={i} className="flex items-center gap-8">
             <span className={`display text-[22px] md:text-[28px] ${i % 2 ? "italic text-lime" : "text-paper"}`}>{p}</span>
@@ -221,10 +222,10 @@ const SEASON_STORY: { week: number; title: string; body: string; tint: Tint; pho
 ];
 
 const AUDIENCE: { tint: Tint; title: string; body: string }[] = [
-  { tint: "lime", title: "Lavori in inglese, ma parli poco", body: "Capisci call ed email, ma in riunione dici meno di quello che pensi." },
-  { tint: "lilac", title: "Stai per cambiare lavoro", body: "Colloqui e aziende internazionali: vuoi sentirti sicuro quando parli di te." },
-  { tint: "coral", title: "Lo parlavi, e si arrugginisce", body: "Erasmus, l'estero, un vecchio lavoro. Ora lo usi poco e vuoi tenerlo vivo." },
-  { tint: "lime", title: "Ti piace confrontarti", body: "Hai le tue idee su lavoro, soldi, tecnologia. Vuoi discuterle anche in inglese." },
+  { tint: "lime", title: "La call del lunedì", body: "Capisci tutto. Poi tocca a te, e dici la metà di quello che pensi." },
+  { tint: "lilac", title: "Il colloquio tra due settimane", body: "Un'azienda internazionale, il ruolo che vuoi. E la paura di bloccarti proprio lì." },
+  { tint: "coral", title: "Il pranzo con i colleghi stranieri", body: "Si ride, si parla di viaggi e di serie. Tu segui, ma a metà battuta ti perdi." },
+  { tint: "lime", title: "L'inglese che si arrugginisce", body: "Erasmus, anni all'estero, un vecchio lavoro. Ora lo usi poco e senti che scappa." },
 ];
 
 const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; ask: string; topics: string[] }[] = [
@@ -292,48 +293,32 @@ export default async function Landing() {
                   <span aria-hidden>→</span>
                 </a>
               )}
-              <h1 className="display text-[44px] leading-[0.95] tracking-[-0.03em] sm:text-[64px] md:text-[78px]">
-                Good ideas deserve good <Underlined><em>conversations.</em></Underlined>
+              <h1 className="display text-balance text-[40px] leading-[1] tracking-[-0.025em] sm:text-[56px] md:text-[62px]">
+                In italiano sai cosa dire. <span className="whitespace-nowrap">Qui lo dici</span> <Underlined><em>anche in inglese.</em></Underlined>
               </h1>
-              <p className="mt-5 max-w-lg text-[19px] font-semibold leading-snug md:mt-6 md:text-[24px]">
-                Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te.
+              <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
+                Il club di inglese per chi lavora. Ogni settimana, in un piccolo gruppo fisso del tuo livello, parli di lavoro, carriera e di tutto quello che ci gira intorno.
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
               </div>
-              <p className="mt-5 hidden max-w-md text-[14.5px] leading-relaxed text-ink-2 lg:block">
-                Un club online per chi lavora: un piccolo gruppo fisso del tuo livello, un tutor, un&apos;ora a settimana. Di lavoro, idee e tutto quello che ci gira intorno.
-              </p>
+              <div className="mt-6 hidden lg:block"><ComfortLine /></div>
             </div>
             <HeroPhoto />
             <div className="lg:hidden">
-              <p className="mb-5 text-[15.5px] leading-relaxed text-ink-2">
-                Un club online per chi lavora: un piccolo gruppo fisso del tuo livello, un tutor, un&apos;ora a settimana.
-              </p>
               <div className="flex flex-col gap-3 sm:flex-row"><HeroActions talk={heroTalk} /></div>
+              <div className="mt-5"><ComfortLine /></div>
             </div>
           </div>
         </section>
 
-        <PhraseBand />
-
-        {/* Facts */}
-        <section className="mx-auto max-w-6xl px-5 pt-10 md:px-8">
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {FACTS.map((f) => (
-              <li key={f.big} className="reveal rounded-[22px] border border-line bg-card px-5 py-4">
-                <p className="display text-[36px] leading-none md:text-[44px]">{f.big}</p>
-                <p className="mt-1.5 text-[13px] font-semibold text-ink-2">{f.small}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-[14px] text-ink-2">Non sai il tuo livello? <a href="/livello" className="font-bold link-lime">Fai il test</a> · 5 minuti, gratis.</p>
-        </section>
+        <TopicBand />
 
         {/* The pain, and who it's for */}
         <section id="per-chi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-16 md:px-8">
-          <h2 className="reveal display max-w-3xl text-[40px] leading-[0.98] sm:text-[52px] md:text-[60px]">I know what to say.<br /><em className="text-ink-2">Just not in English.</em></h2>
-          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-2">In italiano hai idee, opinioni, battute. In inglese ne esce la metà. Ti suona familiare?</p>
+          <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-ink-2">Per chi è</p>
+          <h2 className="reveal display max-w-3xl text-[44px] leading-[0.98] md:text-[60px]">Sound <Underlined>familiar?</Underlined></h2>
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-2">In italiano hai idee, opinioni, battute. In inglese, nei momenti che contano, ne esce la metà.</p>
           <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {AUDIENCE.map((a) => (
               <div key={a.title} className={`reveal relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[26px] p-6 sm:w-auto ${TINT[a.tint].card}`}>
@@ -346,6 +331,19 @@ export default async function Landing() {
           <p className="mt-5 text-[13.5px] text-muted">Professionisti tra i 25 e i 45 anni, dal B1 in su. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
         </section>
 
+        {/* Facts */}
+        <section className="mx-auto max-w-6xl px-5 pb-6 md:px-8">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {FACTS.map((f) => (
+              <li key={f.big} className="reveal rounded-[22px] border border-line bg-card px-5 py-4">
+                <p className="display text-[36px] leading-none md:text-[44px]">{f.big}</p>
+                <p className="mt-1.5 text-[13px] font-semibold text-ink-2">{f.small}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[14px] text-ink-2">Non sai il tuo livello? <a href="/livello" className="font-bold link-lime">Fai il test</a> · 5 minuti, gratis.</p>
+        </section>
+
         {/* The club: bento */}
         <section id="club" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
           <div className="grid gap-3 lg:grid-cols-3">
@@ -353,7 +351,7 @@ export default async function Landing() {
               <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-6 h-auto w-20 md:w-28" />
               <Eyebrow className="text-lime">Il club</Eyebrow>
               <h2 className="display max-w-3xl pr-14 text-[44px] leading-[0.98] text-paper md:text-[68px]">Not a class. <em className="text-lime">A club.</em></h2>
-              <p className="mt-5 max-w-xl text-[18px] font-semibold leading-snug text-paper/90 md:text-[20px]">Un posto e delle persone con cui usare il tuo inglese, ogni settimana. <em className="font-normal text-lime">Mistakes welcome here.</em></p>
+              <p className="mt-5 max-w-xl text-[18px] font-semibold leading-snug text-paper/90 md:text-[20px]">Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te. <em className="font-normal text-lime">Mistakes welcome here.</em></p>
             </div>
             {PILLARS.map((p) => (
               <div key={p.n} className={`reveal flex flex-col rounded-[30px] p-7 ${TINT[p.tint].card}`}>
@@ -661,7 +659,7 @@ export default async function Landing() {
         {/* Closing CTA */}
         <section className="mx-auto max-w-6xl px-5 py-6 md:px-8">
           <div className="reveal relative flex flex-col items-start gap-6 overflow-hidden rounded-[30px] bg-ink px-8 py-12 text-paper md:flex-row md:items-center md:justify-between md:px-12">
-            <h2 className="display text-[38px] leading-[1] text-paper md:text-[48px]">Have something to say?<br /><em className="text-lime">Say it in English.</em></h2>
+            <h2 className="display text-[38px] leading-[1] text-paper md:text-[48px]">Good ideas deserve<br /><em className="text-lime">good conversations.</em></h2>
             <div className="relative z-10 flex flex-col gap-3 md:mr-16">
               {heroTalk && <BookButton session={heroTalk} label="Prenota un'Open Talk gratuita" className="btn btn-lime !px-6 !py-3.5 text-[15px]" />}
               <a href="#percorso" className="text-[14px] font-bold text-paper underline underline-offset-4">Oppure entra nel club →</a>
@@ -718,5 +716,18 @@ function HeroActions({ talk }: { talk?: ReturnType<typeof openTalkBookable> }) {
         : <a href="#open-talks" className="btn btn-lime justify-center !px-6 !py-4 text-[15.5px]">Vieni a un&apos;Open Talk gratuita <span aria-hidden>→</span></a>}
       <BookButton session={bookable("trial-week")} label="Prova gratis una settimana" className="btn btn-ghost justify-center bg-white/70 !px-6 !py-4 text-[15.5px]" />
     </>
+  );
+}
+
+/** Who you'll be with, and how it feels: right under the hero actions. */
+function ComfortLine() {
+  const faces = ["/photos/avatar-networking.webp", "/photos/avatar-riunioni.webp", "/photos/avatar-present.webp", "/photos/avatar-culture_m.webp"];
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex shrink-0 -space-x-2.5" aria-hidden>
+        {faces.map((f) => <Image key={f} src={f} alt="" width={400} height={400} className="h-9 w-9 rounded-full object-cover ring-2 ring-paper" />)}
+      </div>
+      <p className="text-[13.5px] leading-snug text-ink-2"><strong className="text-ink">Persone come te</strong>, tra i 25 e i 45 anni, tutte del tuo livello. Nessuno ti giudica.</p>
+    </div>
   );
 }
