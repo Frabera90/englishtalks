@@ -26,7 +26,7 @@
   - Brevo: email;
   - Vercel: deploy;
   - Canva.
-- **Buffer, con il suo server MCP ufficiale:** serve per programmare e pubblicare su Instagram e LinkedIn dalla chat. Da collegare quando le pagine esistono. Il codice prevede già `BUFFER_ACCESS_TOKEN`.
+- **Pubblicazione social:** non serve Buffer: dal 5 dicembre c'è il pilota automatico del sito (`docs/social-autopilot.md`), che pubblica con le API ufficiali di Instagram e LinkedIn.
 - **`coreyhaines31/marketingskills`** (GitHub): skill di marketing per Claude Code. Da copiare **solo 3–4 skill** in `.claude/skills/` (contesto prodotto, copywriting, email e referral), non tutto il pacchetto, perché ogni skill installata occupa spazio.
 - **Attività programmate di Claude:** ogni lunedì mattina un riepilogo dei numeri e dei prossimi passi.
 - **Da evitare per ora:** sistemi di project management per sviluppo software come CCPM. Sono pensati per spedire codice, non per validare un servizio in 30 giorni; un file di attività e lo scoreboard bastano.
