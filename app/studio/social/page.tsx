@@ -9,6 +9,10 @@ import { listSocialPosts } from "@/lib/store";
 import { isClaudeConfigured } from "@/lib/engine/claude";
 import { SOCIAL_SAMPLES } from "@/data/socialSamples";
 import type { SocialPost } from "@/lib/social/types";
+import { autopilotMode } from "@/lib/social/autopilotServer";
+import { AUTOPILOT_MODES, SLOT_TIME } from "@/lib/social/autopilot";
+import { instagramReady } from "@/lib/publish/instagram";
+import { linkedinReady } from "@/lib/publish/linkedin";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +41,8 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           (4 a settimana seguono il tema del club); tu rivedi, correggi, approvi e scarichi i file. Le regole grafiche sono in <code>docs/art-direction-social.md</code>.
         </p>
       </PageHeader>
+
+      <AutopilotBox />
 
       {error && (
         <p className="mb-8 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">
@@ -75,5 +81,29 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         </div>
       </details>
     </div>
+  );
+}
+
+/** Where the autopilot stands. Switches live in Vercel (no secret is printed here). */
+function AutopilotBox() {
+  const mode = autopilotMode();
+  const ig = instagramReady();
+  const li = linkedinReady();
+  const token = (process.env.AUTOMATION_TOKEN?.trim().length ?? 0) >= 24;
+  const Dot = ({ on }: { on: boolean }) => <span className={`inline-block h-2.5 w-2.5 rounded-full ${on ? "bg-lime ring-1 ring-ink/30" : "bg-line"}`} />;
+  return (
+    <section className="mb-8 rounded-[22px] border border-line bg-card p-5">
+      <h2 className="text-[15px] font-extrabold">Pilota automatico</h2>
+      <p className="mt-1 text-[14px] text-ink-2">{AUTOPILOT_MODES[mode]}.</p>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+        <li className="flex items-center gap-2"><Dot on={token} /> Collegamento con il runner {token ? "attivo" : "da configurare"}</li>
+        <li className="flex items-center gap-2"><Dot on={ig} /> Instagram {ig ? "collegato" : "non collegato"}</li>
+        <li className="flex items-center gap-2"><Dot on={li} /> LinkedIn {li ? "collegato" : "non collegato"}</li>
+      </ul>
+      <p className="mt-3 text-[13px] text-muted">
+        Orari di uscita: Instagram {SLOT_TIME.ig} e {SLOT_TIME.ig2}, LinkedIn {SLOT_TIME.li}. Senza Instagram o LinkedIn collegati prepara solo i file, per prova.
+        Come si accende: <code>docs/social-autopilot.md</code>.
+      </p>
+    </section>
   );
 }

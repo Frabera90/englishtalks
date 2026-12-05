@@ -102,5 +102,13 @@ export type SocialPost = FormatContent & {
   voice?: ReelVoice;
   /** Automatic checks after generation (slop formulas, emoji, length). */
   qc?: string[];
+  /** Autopilot: the files rendered for publishing (public URLs). Cleared when the post changes. */
+  media?: { kind: "images" | "video"; urls: string[]; pdfUrl?: string; at: string };
+  /** Autopilot: where and when the post went out. */
+  published?: { at: string; remoteId?: string; url?: string; dryRun?: boolean };
+  /** Autopilot: a publish in progress (Instagram reels are processed before they can go out). */
+  pending?: { containerId: string; since: string };
+  /** Autopilot: the last publishing error, shown in the Studio. */
+  publishError?: string;
   updatedAt: string;
 };

@@ -2,6 +2,8 @@ import "server-only";
 import { isClaudeConfigured, MODEL } from "./engine/claude";
 import { isTtsConfigured } from "./engine/tts";
 import { isSupabaseConfigured, supabaseUrl } from "./storage/supabase";
+import { instagramReady } from "./publish/instagram";
+import { linkedinReady } from "./publish/linkedin";
 
 export interface IntegrationStatus {
   key: string;
@@ -46,12 +48,28 @@ export function integrationStatus(): IntegrationStatus[] {
       envVars: ["ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_HOST", "ELEVENLABS_VOICE_GUEST"],
     },
     {
-      key: "buffer",
-      name: "Buffer",
-      role: "Pubblicazione LinkedIn e Instagram",
-      connected: false,
-      detail: "Connettore di pubblicazione non ancora implementato: i contenuti restano in calendario.",
-      envVars: ["BUFFER_ACCESS_TOKEN"],
+      key: "instagram",
+      name: "Instagram",
+      role: "Pubblicazione automatica di caroselli e reel",
+      connected: instagramReady(),
+      detail: instagramReady() ? "Account collegato: il pilota automatico può pubblicare." : "Non collegato: il pilota automatico prepara solo i file. Guida: docs/social-autopilot.md.",
+      envVars: ["INSTAGRAM_USER_ID", "INSTAGRAM_ACCESS_TOKEN"],
+    },
+    {
+      key: "linkedin",
+      name: "LinkedIn",
+      role: "Pubblicazione automatica sulla pagina aziendale",
+      connected: linkedinReady(),
+      detail: linkedinReady() ? "Pagina collegata: il pilota automatico può pubblicare." : "Non collegata: serve l'accesso alle API di LinkedIn per le pagine. Guida: docs/social-autopilot.md.",
+      envVars: ["LINKEDIN_ACCESS_TOKEN", "LINKEDIN_ORG_ID"],
+    },
+    {
+      key: "autopilot",
+      name: "Pilota automatico social",
+      role: "Scrive, prepara e pubblica i post da solo (GitHub Actions)",
+      connected: (process.env.AUTOMATION_TOKEN?.trim().length ?? 0) >= 24 && ["approved", "auto"].includes(process.env.SOCIAL_AUTOPILOT?.trim() ?? ""),
+      detail: `Modo: ${process.env.SOCIAL_AUTOPILOT?.trim() || "off"} (off, approved, auto).`,
+      envVars: ["SOCIAL_AUTOPILOT", "AUTOMATION_TOKEN"],
     },
     {
       key: "gmail",

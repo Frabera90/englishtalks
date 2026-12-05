@@ -7,8 +7,20 @@ const PUBLIC_API = ["/api/leads", "/api/auth/login"];
 // The member area has its own access (signed link + cookie, checked in each route).
 const PUBLIC_PREFIX = ["/api/area/"];
 
+/** The scheduled runner (GitHub Actions) signs in with AUTOMATION_TOKEN, only on its own routes. */
+const AUTOMATION_PREFIX = ["/api/automation/", "/render/"];
+function automationOk(req: NextRequest) {
+  const expected = process.env.AUTOMATION_TOKEN?.trim() ?? "";
+  const given = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  if (expected.length < 24 || given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ given.charCodeAt(i);
+  return diff === 0;
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (AUTOMATION_PREFIX.some((p) => pathname.startsWith(p)) && automationOk(req)) return NextResponse.next();
   if (PUBLIC_API.some((p) => pathname === p) || PUBLIC_PREFIX.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
   if (!authEnabled()) {
@@ -27,4 +39,4 @@ export async function middleware(req: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/studio/:path*", "/api/:path*"] };
+export const config = { matcher: ["/studio/:path*", "/api/:path*", "/render/:path*"] };

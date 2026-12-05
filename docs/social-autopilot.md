@@ -1,0 +1,66 @@
+# Pilota automatico social
+
+La macchina che, da sola, **scrive** i post della settimana dopo, **prepara i file** (stessa grafica dello Studio) e li **pubblica** su Instagram e LinkedIn agli orari giusti. Costruita il 5 dicembre 2026, provata end-to-end in locale con un finto Instagram e un finto LinkedIn. Spenta finché non la accendete.
+
+## Come funziona
+
+- **Tre volte al giorno** (circa 08:40, 12:40 e 18:40, ora di Roma) parte un lavoro su GitHub Actions (`.github/workflows/social-autopilot.yml`, script `scripts/autopilot/run.mjs`).
+- Chiede al sito cosa fare (`/api/automation/social`). Il sito decide tutto: modo, approvazioni, orari.
+- **Scrive** i post mancanti della settimana in corso (solo quelli ancora da uscire) e della settimana dopo, fino a 8 per passaggio; per i reel registra anche la voce. Servono i crediti Anthropic (circa 3 $ al mese) ed ElevenLabs.
+- **Prepara i file** dei post arrivati all'ora di uscita, aprendo la pagina `/render/social/<id>` in un browser vero: le slide in JPEG (Instagram), un PDF (LinkedIn), il reel registrato e convertito in MP4 con ffmpeg. I file vanno nel bucket `media` di Supabase.
+- **Pubblica** con le API ufficiali: Instagram (carosello o reel) e la pagina aziendale LinkedIn (documento PDF). Nello Studio, sotto ogni post: quando esce, oppure "Pubblicato" con il link.
+
+Orari di uscita: Instagram 08:30 (primo post) e 18:30 (secondo), LinkedIn 12:30. Un post più vecchio di 30 ore viene saltato, non pubblicato fuori giornata.
+
+## I tre modi (`SOCIAL_AUTOPILOT` su Vercel)
+
+| Modo | Cosa fa |
+|---|---|
+| `off` (predefinito) | Niente. |
+| `approved` | Scrive da solo; pubblica **solo i post che avete approvato** nello Studio. Per cominciare. |
+| `auto` | Scrive e pubblica da solo. I post con avvisi del controllo qualità aspettano la vostra approvazione. |
+
+I post approvati escono in tutti e due i modi. Per fermare tutto: `SOCIAL_AUTOPILOT=off` e redeploy.
+
+Senza Instagram o LinkedIn collegati, il pilota prepara solo i file (prova a secco) e non pubblica nulla.
+
+## Accenderlo: passo 1, il collegamento (10 minuti)
+
+1. Create una parola d'ordine lunga e casuale (almeno 32 caratteri, per esempio dal gestore di password). Non scrivetela in chat.
+2. **Vercel** → progetto → Settings → Environment Variables: `AUTOMATION_TOKEN` = quella parola, `SOCIAL_AUTOPILOT` = `approved`. Poi Redeploy.
+3. **GitHub** → repository `Frabera90/englishtalks` → Settings → Secrets and variables → Actions:
+   - Secret `AUTOMATION_TOKEN` = la stessa parola;
+   - Variable `SITE_URL` = `https://englishtalks-zeta.vercel.app` (o il dominio, quando c'è).
+4. GitHub → Actions → "Social autopilot" → Run workflow: deve finire in verde. Nello Studio → Social il riquadro "Pilota automatico" mostra "Collegamento con il runner attivo".
+
+GitHub vi manda una email quando un passaggio non riesce.
+
+## Passo 2: Instagram
+
+1. Account Instagram **professionale** (Business), collegato a una **pagina Facebook** di English Talks.
+2. Su developers.facebook.com create un'app di tipo Business, aggiungete Instagram ("API setup with Facebook login"), con permessi `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management`. Per pubblicare sui vostri account basta che voi siate amministratori dell'app.
+3. Ottenete un token della pagina di lunga durata e l'ID dell'account Instagram (`instagram_business_account`). Vi guido io passo passo quando siete lì.
+4. Vercel: `INSTAGRAM_USER_ID` e `INSTAGRAM_ACCESS_TOKEN`. Redeploy.
+
+## Passo 3: LinkedIn
+
+1. **Pagina aziendale** LinkedIn (non profilo personale).
+2. Su linkedin.com/developers create un'app collegata alla pagina e chiedete il prodotto **Community Management API**. LinkedIn la esamina: possono servire giorni o settimane, e chiede dati dell'attività (nome legale, sito, privacy). Chiedetela appena c'è la pagina.
+3. Con l'accesso approvato: token con permesso `w_organization_social` e il numero della pagina.
+4. Vercel: `LINKEDIN_ACCESS_TOKEN` e `LINKEDIN_ORG_ID`. Redeploy.
+
+Il token LinkedIn scade dopo circa 60 giorni: quando scade, lo Studio mostra l'errore sotto il post e va rinnovato. Se LinkedIn non concede l'accesso, i post LinkedIn restano da pubblicare a mano (PDF dallo Studio) e Instagram va avanti da solo.
+
+## Costi
+
+- Scrittura: circa 3 $ al mese di crediti Anthropic (Sonnet).
+- Voci dei reel: 3 reel a settimana su ElevenLabs.
+- GitHub Actions: circa 90 passaggi al mese da pochi minuti, dentro il gratuito.
+- Instagram e LinkedIn: gratis.
+
+## Per chi lavora sul codice
+
+- Regole condivise: `lib/social/autopilot.ts` (orari, modi, chi può uscire). Decisioni e pubblicazione: `lib/social/autopilotServer.ts`, `lib/publish/instagram.ts`, `lib/publish/linkedin.ts`.
+- Il token apre solo `/api/automation/*` e `/render/*` (`middleware.ts`), non il resto dello Studio.
+- Prova in locale: avviate il sito con `AUTOMATION_TOKEN` e `SOCIAL_AUTOPILOT`, poi `SITE_URL=http://localhost:3000 AUTOMATION_TOKEN=… NOW=<data ISO> node scripts/autopilot/run.mjs` (Playwright e ffmpeg installati). `INSTAGRAM_GRAPH_HOST` e `LINKEDIN_API_BASE` accettano un indirizzo completo per provare contro un server finto.
+- Modificare testo o contenuto di un post cancella i file preparati, che vengono rifatti al passaggio successivo.

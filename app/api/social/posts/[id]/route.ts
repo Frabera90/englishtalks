@@ -18,6 +18,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       (next as { content: unknown }).content = body.content;
       delete next.voice; // the recorded voice no longer matches the text
     }
+    // Changed text means the rendered files no longer match.
+    if (typeof body.hook === "string" || typeof body.caption === "string" || body.content) delete next.media;
     if (body.status === "draft" || body.status === "approved" || body.status === "published") next.status = body.status;
     next.updatedAt = new Date().toISOString();
     next.qc = qcPost(next);

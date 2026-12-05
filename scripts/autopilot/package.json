@@ -1,0 +1,7 @@
+{
+  "name": "english-talks-autopilot",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled runner for the social autopilot (GitHub Actions). Not part of the Vercel app.",
+  "dependencies": { "playwright": "1.49.1" }
+}

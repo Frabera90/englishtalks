@@ -1,0 +1,40 @@
+name: Social autopilot
+
+# Writes, renders and publishes the English Talks social posts. Every rule (mode, approval,
+# times) lives on the site: this job only asks it what to do. Rome times ≈ 08:40, 12:40, 18:40
+# in winter (one hour later in summer, which is fine: posts go out when their time has passed).
+on:
+  schedule:
+    - cron: "40 7 * * *"
+    - cron: "40 11 * * *"
+    - cron: "40 17 * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Solo questo post (id), facoltativo"
+        required: false
+
+concurrency: social-autopilot
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the runner
+        working-directory: scripts/autopilot
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Run
+        working-directory: scripts/autopilot
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          AUTOMATION_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+          ONLY: ${{ inputs.only }}
+        run: node run.mjs

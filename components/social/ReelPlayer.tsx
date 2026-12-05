@@ -245,7 +245,11 @@ function frame(ctx: CanvasRenderingContext2D, post: SocialPost, scenes: Scene[],
   ctx.restore();
 }
 
-export function ReelPlayer({ post, onVoice, voiceBusy }: { post: SocialPost; onVoice?: () => void; voiceBusy?: boolean }) {
+export function ReelPlayer({ post, onVoice, voiceBusy, onRecorderReady }: {
+  post: SocialPost; onVoice?: () => void; voiceBusy?: boolean;
+  /** Autopilot: receives a function that records the whole reel and returns the video. */
+  onRecorderReady?: (record: () => Promise<Blob>) => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<Assets | null>(null);
   const [ready, setReady] = useState(false);
@@ -267,6 +271,7 @@ export function ReelPlayer({ post, onVoice, voiceBusy }: { post: SocialPost; onV
       if (!alive) return;
       assets.current = { logo, logoLight, commas: { lime, green } };
       setReady(true);
+      onRecorderReady?.(() => new Promise<Blob>((resolve, reject) => { run(true, resolve).catch(reject); }));
     })();
     return () => { alive = false; stopRef.current(); };
   }, []);
@@ -276,7 +281,7 @@ export function ReelPlayer({ post, onVoice, voiceBusy }: { post: SocialPost; onV
     if (ready && ctx && assets.current && !playing) frame(ctx, post, scenes, t, assets.current);
   }, [ready, post, scenes, t, playing]);
 
-  async function run(record: boolean) {
+  async function run(record: boolean, onBlob?: (b: Blob) => void) {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx || !assets.current) return;
     setError(null);
@@ -304,6 +309,7 @@ export function ReelPlayer({ post, onVoice, voiceBusy }: { post: SocialPost; onV
         recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
         recorder.onstop = () => {
           const mime = recorder!.mimeType || "video/webm";
+          if (onBlob) { onBlob(new Blob(chunks, { type: mime })); return; }
           const url = URL.createObjectURL(new Blob(chunks, { type: mime }));
           const a = document.createElement("a");
           a.href = url;

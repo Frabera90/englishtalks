@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { SocialPost } from "@/lib/social/types";
 import { formatById } from "@/lib/social/formats";
+import { publishAt, SLOT_TIME, slotOf } from "@/lib/social/autopilot";
 import { dayLabel, defaultClubWeek, planWeek, shiftWeek, type Slot } from "@/lib/social/plan";
 import { LAUNCH_SEASON } from "@/data/curriculum";
 import { PostPreview } from "./PostPreview";
@@ -160,6 +161,7 @@ function SocialCard(props: { post: SocialPost; busy: boolean; error?: string; di
         <button className="btn btn-ghost" disabled={busy || props.disabled} onClick={props.onRegenerate}>{busy ? "Riscrivo…" : "Riscrivi"}</button>
         <button className="btn btn-ghost text-bad" onClick={props.onDelete}>Elimina</button>
       </div>
+      <AutopilotLine post={post} />
       {post.qc && post.qc.length > 0 && (
         <ul className="mt-2 rounded-xl bg-warn-soft px-4 py-2 text-[13px] text-warn">{post.qc.map((q) => <li key={q}>{q}</li>)}</ul>
       )}
@@ -237,5 +239,27 @@ function Field({ label, value, onChange, long }: { label: string; value: string;
         <input value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 block w-full rounded-lg border border-line-2 bg-paper px-3 py-2 text-[14px]" />
       )}
     </label>
+  );
+}
+
+/** When the post goes out by itself, or where it went. */
+function AutopilotLine({ post }: { post: SocialPost }) {
+  if (post.published) {
+    const at = new Date(post.published.at).toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return (
+      <p className="mt-2 px-1 text-[13px] text-ink-2">
+        Pubblicato dal pilota automatico il {at}
+        {post.published.url && <> · <a className="font-semibold underline" href={post.published.url} target="_blank" rel="noreferrer">apri il post ↗</a></>}
+      </p>
+    );
+  }
+  const past = publishAt(post).getTime() < Date.now();
+  return (
+    <p className="mt-2 px-1 text-[13px] text-muted">
+      {past ? "Era previsto" : "Esce"} {dayLabel(post.week, post.day).toLowerCase()} alle {SLOT_TIME[slotOf(post)]}
+      {post.media && " · file pronti"}
+      {post.pending && " · Instagram sta elaborando il video"}
+      {post.publishError && <span className="block font-semibold text-bad">Ultimo tentativo non riuscito: {post.publishError}</span>}
+    </p>
   );
 }
