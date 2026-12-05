@@ -191,14 +191,33 @@ const FACTS = [
 const PILLARS: { n: string; title: string; body: string; tint: Tint }[] = [
   { n: "01", title: "Lo tieni allenato", body: "Un appuntamento fisso e un gruppo che ti aspetta. Esserci diventa un'abitudine, e l'inglese non si arrugginisce.", tint: "lime" },
   { n: "02", title: "Lo migliori", body: "Arrivi preparato, parli, il tutor ti corregge e riprovi subito. Partendo dagli errori tipici di noi italiani.", tint: "lilac" },
-  { n: "03", title: "Lo condividi", body: "Lo stesso gruppo per tutta la stagione: prendete confidenza, vi conoscete, e parlare diventa naturale.", tint: "coral" },
+  { n: "03", title: "Lo condividi", body: "Le tue idee, le loro idee, in inglese. Con persone del tuo livello che, settimana dopo settimana, diventano il tuo gruppo.", tint: "coral" },
 ];
 
-const COMMUNITY = [
-  { icon: "people" as const, title: "Il tuo gruppo fisso", body: "Stesse persone e stesso orario per 8 settimane. Dopo un paio di sessioni parli come tra amici." },
-  { icon: "globe" as const, title: "Open Talks, ogni mese", body: "Serate aperte a tutta la community: facce nuove, temi nuovi." },
-  { icon: "doc" as const, title: "La chat del club", body: "Tra una sessione e l'altra: un link, un dubbio, un vocale." },
-  { icon: "spark" as const, title: "Presto dal vivo", body: "Aperitivi in inglese nelle città dove siamo in tanti." },
+/** An illustrative Thursday: one question, the group's different points of view. Invented, and labelled as an example. */
+const EVENING = [
+  { name: "Giulia", who: "UX designer, Milano", avatar: "/photos/avatar-networking.webp", says: "Yes, tomorrow. I'd finally use Fridays for my side project." },
+  { name: "Davide", who: "sales, Bari", avatar: "/photos/avatar-riunioni.webp", says: "No way. In sales, four days means the same targets in less time." },
+  { name: "Elena", who: "ingegnera, 3 anni a Monaco", avatar: "/photos/avatar-present.webp", says: "My team in Germany tried it. People were happier, but meetings were crazy." },
+  { name: "Luca", who: "project manager, Torino", avatar: "/photos/avatar-culture_m.webp", says: "Can I play devil's advocate? Maybe the problem is the meetings, not the days." },
+  { name: "Kate", who: "tutor, Dublino", avatar: "/photos/avatar-tutor.webp", host: true, says: "At home we're having the same debate. So: who changed their mind tonight?" },
+];
+
+const TAKEAWAYS = [
+  { title: "Un'idea che non avevi", body: "Perché ognuno, intorno al tavolo, vede la stessa cosa a modo suo." },
+  { title: "Persone che conosci meglio", body: "Ogni giovedì un po' di più. Il gruppo è sempre quello." },
+  { title: "Una frase per lunedì", body: "“Can I play devil's advocate?” Pronta per la prossima riunione." },
+];
+
+/** What usually happens in a season with the same group. */
+const SEASON_STORY: { week: number; title: string; body: string; tint: Tint; photo?: string; alt: string; chat: { who: string; text: string }[] }[] = [
+  { week: 1, title: "Le presentazioni", body: "Un po' rigidi, nessuno sa chi parla per primo. Normale: è la prima volta.", tint: "lilac", alt: "",
+    chat: [{ who: "Giulia", text: "Hi, I'm Giulia. I work in… design?" }, { who: "Tutor", text: "Great start. Tell us more!" }] },
+  { week: 3, title: "La prima risata", body: "Una battuta in inglese fa ridere tutti. Da lì si parla più volentieri.", tint: "lime", alt: "",
+    chat: [{ who: "Davide", text: "My boss calls it a quick call. It's always 45 minutes." }, { who: "Elena", text: "Same in Germany. Exactly the same!" }] },
+  { week: 5, title: "La chat si accende", body: "Un articolo, un vocale, un dubbio. Il gruppo vive anche tra un giovedì e l'altro.", tint: "coral", alt: "",
+    chat: [{ who: "Elena", text: "Found the article about the 4-day week!" }, { who: "Luca", text: "Voice note 0:42 · My answer, finally." }] },
+  { week: 8, title: "Il talk finale", body: "Tre minuti a testa, senza fogli. Senti quanto sei cambiato, poi un brindisi alla stagione.", tint: "lime", photo: "networking", alt: "Persone che ridono e chiacchierano con un caffè in mano", chat: [] },
 ];
 
 const AUDIENCE: { tint: Tint; title: string; body: string }[] = [
@@ -240,7 +259,6 @@ const FAQ = [
   { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e dopo un paio di settimane vi conoscete. Arrivi preparato e si parte da cose semplici." },
   { q: "Come vengono formati i gruppi?", a: "Per livello e orario: 3–5 persone dello stesso livello, che restano insieme per tutta la stagione. Così prendete confidenza e il gruppo diventa il vostro club." },
   { q: "Conoscerò anche altre persone?", a: "Sì. Oltre al tuo gruppo ci sono gli Open Talks ogni mese, aperti a tutta la community, e la chat del club." },
-  { q: "Che differenza c'è con un'app o con le lezioni online?", a: "Un'app ti fa esercitare da solo; una lezione ti mette davanti a un insegnante. Qui hai un gruppo fisso del tuo livello, un tema preparato e un tutor che ti corregge: parli davvero, ogni settimana." },
   { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo. Se hai tempo, una lettura breve e un esercizio a voce." },
   { q: "E se salto una settimana?", a: "Hai comunque audio, kit e domande. Se c'è posto recuperi con un altro gruppo, poi torni nel tuo." },
   { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana e un gruppo che ti aspetta torna fluido in fretta, e non si arrugginisce più." },
@@ -312,79 +330,11 @@ export default async function Landing() {
           <p className="mt-4 text-[14px] text-ink-2">Non sai il tuo livello? <a href="/livello" className="font-bold link-lime">Fai il test</a> · 5 minuti, gratis.</p>
         </section>
 
-        {/* Problem */}
-        <section className="reveal mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:px-8 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <h2 className="display text-[40px] leading-[0.98] sm:text-[52px] md:text-[60px]">I know what to say.<br /><em className="text-ink-2">Just not in English.</em></h2>
-            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-2">
-              Capisci call ed email. Ma quando tocca a te, cerchi le parole e dici meno di quello che pensi. Oppure lo parlavi bene, e senza usarlo si arrugginisce.
-            </p>
-            <p className="mt-4 max-w-md text-[17px] font-semibold leading-relaxed">Non ti manca la grammatica. Ti mancano un posto e delle persone con cui usarlo.</p>
-          </div>
-          <div className="relative">
-            <Image src="/brand/comma-coral.png" alt="" width={500} height={670} aria-hidden className="absolute -left-6 -top-8 z-10 h-auto w-20 sm:w-28 lg:-left-12 lg:w-36" />
-            <div className="relative overflow-hidden rounded-[40px_110px_40px_110px] shadow-[0_30px_60px_-30px_rgba(24,60,54,0.45)]">
-              <Image src="/brand/videocall.webp" alt="Tre persone sorridono in una videochiamata su un portatile" width={1400} height={933} className="h-auto w-full" sizes="(min-width: 1024px) 55vw, 100vw" />
-            </div>
-          </div>
-        </section>
-
-        {/* The club: bento */}
-        <section id="club" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
-          <div className="grid gap-3 lg:grid-cols-3">
-            <div className="reveal relative overflow-hidden rounded-[30px] bg-ink px-7 py-9 text-paper lg:col-span-3 lg:px-12 lg:py-12">
-              <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-6 h-auto w-20 md:w-28" />
-              <Eyebrow className="text-lime">Un club, non un corso</Eyebrow>
-              <h2 className="display max-w-3xl pr-14 text-[44px] leading-[0.98] text-paper md:text-[68px]">Not a class. <em className="text-lime">A club.</em></h2>
-              <p className="mt-5 max-w-xl text-[18px] font-semibold leading-snug text-paper/90 md:text-[20px]">Non ti insegniamo l&apos;inglese. Ti diamo un posto e delle persone con cui usarlo, ogni settimana.</p>
-            </div>
-            {PILLARS.map((p) => (
-              <div key={p.n} className={`reveal flex flex-col rounded-[30px] p-7 ${TINT[p.tint].card}`}>
-                <p className="display text-[56px] leading-none text-ink/15">{p.n}</p>
-                <h3 className="display mt-4 text-[30px] leading-[1.02]">{p.title}</h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{p.body}</p>
-              </div>
-            ))}
-            <div className="reveal flex flex-col gap-3 rounded-[30px] border border-line bg-card px-7 py-6 lg:col-span-3 lg:flex-row lg:items-center lg:justify-between">
-              <p className="max-w-2xl text-[15px] leading-relaxed text-ink-2">L&apos;AI ti spiega la grammatica e ti fa esercitare da solo. Un gruppo di persone vere con cui confrontarti, sentirti a tuo agio e crescere insieme, no.</p>
-              <p className="display shrink-0 text-[26px]"><em>Mistakes welcome here.</em></p>
-            </div>
-          </div>
-        </section>
-
-        {/* The community */}
-        <section id="community" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
-          <div className="reveal grid gap-3 lg:grid-cols-[0.95fr_1.2fr]">
-            <div className="relative">
-              <Photo slug="networking" alt="Tre persone ridono e chiacchierano con un caffè in mano" tint="lime" position="50% 30%" className="h-[380px] w-full rounded-[30px_110px_30px_110px] md:h-[460px] lg:h-full lg:min-h-[520px]" sizes="(min-width: 1024px) 40vw, 100vw" />
-              <span className="absolute bottom-5 left-5 rounded-full bg-paper/95 px-4 py-2 text-[13px] font-extrabold shadow">Stesso gruppo, tutta la stagione</span>
-            </div>
-            <div className="rounded-[30px] bg-[#eefadd] p-7 md:p-10">
-              <Eyebrow>La community</Eyebrow>
-              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Find your <Underlined>people.</Underlined></h2>
-              <p className="mt-5 max-w-xl text-[16.5px] leading-relaxed text-ink-2">
-                Il cuore del club è il tuo gruppo: 3–5 professionisti del tuo livello, gli stessi per tutta la stagione. Settimana dopo settimana prendete confidenza, vi lanciate, ridete degli errori. E quando vuoi facce nuove, ci sono gli Open Talks.
-              </p>
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {COMMUNITY.map((c) => (
-                  <li key={c.title} className="flex gap-3 rounded-[20px] bg-white/75 p-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime text-ink [&_svg]:h-5 [&_svg]:w-5">{Icon[c.icon]}</span>
-                    <span>
-                      <span className="block text-[15px] font-extrabold leading-snug">{c.title}</span>
-                      <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">{c.body}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* Who it's for */}
-        <section id="per-chi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-12 md:px-8">
-          <Eyebrow>Per chi è</Eyebrow>
-          <h2 className="display mb-8 text-[44px] leading-[0.98] md:text-[60px]">È per te se…</h2>
-          <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        {/* The pain, and who it's for */}
+        <section id="per-chi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-16 md:px-8">
+          <h2 className="reveal display max-w-3xl text-[40px] leading-[0.98] sm:text-[52px] md:text-[60px]">I know what to say.<br /><em className="text-ink-2">Just not in English.</em></h2>
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-2">In italiano hai idee, opinioni, battute. In inglese ne esce la metà. Ti suona familiare?</p>
+          <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {AUDIENCE.map((a) => (
               <div key={a.title} className={`reveal relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[26px] p-6 sm:w-auto ${TINT[a.tint].card}`}>
                 <Image src={TINT[a.tint].comma} alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-4 h-auto w-14 opacity-90" />
@@ -393,7 +343,99 @@ export default async function Landing() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[13.5px] text-muted">Professionisti tra i 25 e i 45 anni, livello B1–B2. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
+          <p className="mt-5 text-[13.5px] text-muted">Professionisti tra i 25 e i 45 anni, dal B1 in su. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
+        </section>
+
+        {/* The club: bento */}
+        <section id="club" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
+          <div className="grid gap-3 lg:grid-cols-3">
+            <div className="reveal relative overflow-hidden rounded-[30px] bg-ink px-7 py-9 text-paper lg:col-span-3 lg:px-12 lg:py-12">
+              <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-6 h-auto w-20 md:w-28" />
+              <Eyebrow className="text-lime">Il club</Eyebrow>
+              <h2 className="display max-w-3xl pr-14 text-[44px] leading-[0.98] text-paper md:text-[68px]">Not a class. <em className="text-lime">A club.</em></h2>
+              <p className="mt-5 max-w-xl text-[18px] font-semibold leading-snug text-paper/90 md:text-[20px]">Un posto e delle persone con cui usare il tuo inglese, ogni settimana. <em className="font-normal text-lime">Mistakes welcome here.</em></p>
+            </div>
+            {PILLARS.map((p) => (
+              <div key={p.n} className={`reveal flex flex-col rounded-[30px] p-7 ${TINT[p.tint].card}`}>
+                <p className="display text-[56px] leading-none text-ink/15">{p.n}</p>
+                <h3 className="display mt-4 text-[30px] leading-[1.02]">{p.title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* A Thursday evening: one question, many points of view (illustrative) */}
+        <section id="serata" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
+          <div className="reveal rounded-[30px] bg-[#efecff] p-6 md:p-10">
+            <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+              <div>
+                <Eyebrow>Un giovedì sera, per esempio</Eyebrow>
+                <h2 className="display text-[40px] leading-[0.98] md:text-[54px]">One question. <em>Five ways to see it.</em></h2>
+                <div className="mt-6 rounded-[22px] bg-ink p-5 text-paper">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-lime">La domanda della serata</p>
+                  <p className="display mt-2 text-[26px] leading-[1.1] text-paper">&ldquo;Would you take a four-day week for less money?&rdquo;</p>
+                </div>
+                <p className="mt-5 text-[12.5px] text-muted">Serata di esempio: nomi e risposte sono inventati per mostrarti com&apos;è.</p>
+              </div>
+              <ul className="grid gap-2.5">
+                {EVENING.map((v) => (
+                  <li key={v.name} className={`flex gap-3 rounded-[20px] p-4 ${v.host ? "bg-lime" : "bg-white/85"}`}>
+                    <Image src={v.avatar} alt="" width={400} height={400} className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-paper" />
+                    <div>
+                      <p className="text-[12px] font-extrabold text-ink-2">{v.name} <span className="font-semibold text-muted">· {v.who}</span></p>
+                      <p className="mt-0.5 text-[15.5px] font-semibold leading-snug">{v.says}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-8 border-t border-ink/10 pt-6">
+              <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-ink-2">A fine serata ti porti a casa</p>
+              <ul className="grid gap-2.5 sm:grid-cols-3">
+                {TAKEAWAYS.map((t) => (
+                  <li key={t.title} className="rounded-[18px] bg-white/70 px-4 py-3.5">
+                    <p className="display text-[20px] leading-tight">{t.title}</p>
+                    <p className="mt-1 text-[13px] text-ink-2">{t.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* The community: a season with your group */}
+        <section id="community" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10 md:px-8">
+          <div className="mb-8 grid gap-4 md:grid-cols-2 md:items-end">
+            <div>
+              <Eyebrow>La community</Eyebrow>
+              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Find your <Underlined>people.</Underlined></h2>
+            </div>
+            <p className="max-w-md text-[16px] text-ink-2">Il tuo gruppo resta lo stesso per tutta la stagione. Ecco cosa succede, di solito, in otto settimane.</p>
+          </div>
+          <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {SEASON_STORY.map((m) => (
+              <li key={m.week} className={`reveal flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-[28px] sm:w-auto ${TINT[m.tint].card}`}>
+                {m.photo ? (
+                  <Photo slug={m.photo} alt={m.alt} tint={m.tint} position="50% 30%" className="aspect-[5/4] w-full" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" />
+                ) : (
+                  <div className="flex aspect-[5/4] w-full flex-col justify-center gap-2 p-5" aria-hidden>
+                    {m.chat.map((c, i) => (
+                      <span key={i} className={`max-w-[88%] rounded-[16px] px-3.5 py-2 text-[13.5px] font-semibold leading-snug shadow-[0_6px_14px_-10px_rgba(24,60,54,0.5)] ${i % 2 ? "self-end rounded-br-[4px] bg-ink text-paper" : "self-start rounded-bl-[4px] bg-white"}`}>
+                        <span className="block text-[10px] font-extrabold uppercase tracking-[0.08em] opacity-60">{c.who}</span>{c.text}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="p-5 pt-4">
+                  <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Settimana {m.week}</p>
+                  <h3 className="display mt-1 text-[24px] leading-[1.05]">{m.title}</h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{m.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 text-[14.5px] text-ink-2">E quando vuoi facce nuove: <a href="#open-talks" className="font-bold link-lime">gli Open Talks</a>, ogni mese, aperti a tutta la community.</p>
         </section>
 
         {/* How it works */}
@@ -564,7 +606,7 @@ export default async function Landing() {
             <span className="grid h-11 w-11 place-items-center rounded-full bg-lime text-ink [&_svg]:h-6 [&_svg]:w-6">{Icon.people}</span>
             <h2 className="display whitespace-nowrap text-[26px]">Meet your tutors.</h2>
             <span aria-hidden className="hidden h-6 w-px bg-line-2 sm:block" />
-            <p className="text-[14px] text-ink-2">Madrelingua o bilingui, abituati a lavorare con professionisti. Seguono tutti la stessa guida settimanale. Li presentiamo prima dell&apos;avvio.</p>
+            <p className="text-[14px] text-ink-2">Madrelingua o bilingui. Non salgono in cattedra: fanno da padroni di casa, ti correggono quando serve e portano al tavolo il loro paese e il loro punto di vista. Li presentiamo prima dell&apos;avvio.</p>
           </div>
         </section>
 
