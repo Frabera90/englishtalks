@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { OPEN_TALK_OVERBOOK, OPEN_TALK_SEATS, type OpenTalk } from "@/data/sessions";
+import { type OpenTalk } from "@/data/sessions";
 
 // Create and edit Open Talks. Public fields go to the site; tutor and links stay in the Studio.
 
 type Draft = {
   title: string; it: string; stream: string; date: string; warmUp: string;
   phrases: { en: string; it: string }[]; questions: string[];
-  tutor: string; callUrl: string; paymentUrl: string; hidden: boolean; seats: number;
+  tutor: string; callUrl: string; paymentUrl: string; hidden: boolean;
   feedback: { worked: string; drop: string; missing: string };
 };
 
@@ -22,7 +22,6 @@ function toDraft(t?: OpenTalk, territories: string[] = []): Draft {
   return {
     title: t?.title ?? "", it: t?.it ?? "", stream: t?.stream ?? territories[0] ?? "", date: t?.date ?? "", warmUp: t?.warmUp ?? "",
     phrases, questions, tutor: t?.tutor ?? "", callUrl: t?.callUrl ?? "", paymentUrl: t?.paymentUrl ?? "", hidden: Boolean(t?.hidden),
-    seats: t?.seats ?? OPEN_TALK_SEATS,
     feedback: { worked: t?.feedback?.worked ?? "", drop: t?.feedback?.drop ?? "", missing: t?.feedback?.missing ?? "" },
   };
 }
@@ -50,7 +49,6 @@ export function OpenTalkEditor({ initial, editable, territories, counts = {} }: 
       <ul className="space-y-3">
         {talks.map((t) => {
           const missing = [!t.tutor && "tutor", !t.callUrl && "link della call"].filter(Boolean) as string[];
-          const seats = t.seats ?? OPEN_TALK_SEATS;
           const booked = counts[t.id] ?? 0;
           return (
             <li key={t.id} className={`rounded-2xl border bg-card ${isPast(t) ? "border-line opacity-70" : "border-line"}`}>
@@ -62,7 +60,7 @@ export function OpenTalkEditor({ initial, editable, territories, counts = {} }: 
                   <p className="display mt-1 text-[22px] leading-snug">{t.title}</p>
                   <p className="text-[13px] text-ink-2">{t.stream}{t.it ? ` · ${t.it}` : ""}</p>
                   <p className="mt-2 text-[13px]">
-                    <span className={`font-bold ${booked >= seats + OPEN_TALK_OVERBOOK ? "text-bad" : ""}`}>Prenotati {booked} su {seats} posti{booked >= seats + OPEN_TALK_OVERBOOK ? " · completa: apritene un'altra" : ""}</span>
+                    <span className="font-bold">Prenotati {booked}</span>
                     {" · "}{missing.length ? <span className="font-bold text-warn">Manca: {missing.join(", ")}</span> : <span className="font-bold">Tutor e call pronti</span>}
                     {t.tutor && <span className="text-ink-2"> · tutor: {t.tutor}</span>}
                   </p>
@@ -177,16 +175,13 @@ function Form({ talk, territories, onSaved, onCancel, onDeleted }: {
         </label>
       </fieldset>
 
-      <fieldset className="grid gap-4 rounded-2xl bg-paper-2 p-4 md:grid-cols-3">
+      <fieldset className="grid gap-4 rounded-2xl bg-paper-2 p-4 md:grid-cols-2">
         <legend className="eyebrow mb-2 px-1">Solo per voi (non compare sul sito)</legend>
         <label className={label}>Tutor
           <input className={input} value={d.tutor} onChange={(e) => set("tutor", e.target.value)} placeholder="Nome e cognome" />
         </label>
         <label className={label}>Link della call (Zoom o Meet)
           <input className={input} value={d.callUrl} onChange={(e) => set("callUrl", e.target.value)} placeholder="https://…" />
-        </label>
-        <label className={label}>Posti (il sito accetta {d.seats + OPEN_TALK_OVERBOOK} prenotazioni)
-          <input className={input} type="number" min={1} max={20} inputMode="numeric" value={d.seats} onChange={(e) => set("seats", Number(e.target.value) || OPEN_TALK_SEATS)} />
         </label>
       </fieldset>
 

@@ -38,7 +38,7 @@ export const JOURNEY: JourneyPhase[] = [
   },
   {
     id: "open-talk",
-    title: "Open Talk (gratuita, 5 posti)",
+    title: "Open Talk (gratuita)",
     steps: [
       { id: "prenota", title: "Prenotazione", what: "Modulo e messaggio «Il tuo posto è riservato. È gratis…» (oltre 7 prenotazioni: lista d'attesa)", where: "Sito → arriva in Richieste", when: "Subito", status: "auto", link: { href: "/studio/richieste", label: "Richieste" } },
       { id: "conferma", title: "Conferma", what: "Conferma e pagina di preparazione", where: "Email o WhatsApp (da decidere)", when: "Entro 48 ore", status: "manual", message: "conferma" },
@@ -107,7 +107,7 @@ Le domande della serata sono qui: ${or(c.prepUrl, "link alla pagina di preparazi
     id: "dopo",
     title: "Dopo l'Open Talk (entro 2 ore)",
     text: (c) => `Grazie per stasera, ${or(c.name, "Nome")}.
-Se ti è piaciuto parlare così, ogni settimana, in un piccolo gruppo del tuo livello e con persone sempre nuove: il Club parte nella settimana dell'11 gennaio.
+Se ti è piaciuto parlare così, ogni settimana, con un piccolo gruppo fisso del tuo livello, sempre le stesse persone: il Club parte nella settimana dell'11 gennaio.
 Gruppo fondatori: €39 al mese, un'ora a settimana con un tutor, audio e kit ogni lunedì. Se dopo la prima sessione non ti convince, ti rimborsiamo.
 Posti fino al 10 gennaio: [link di pagamento €39]
 Tre domande veloci per migliorare le serate: [link al sondaggio]`,
@@ -121,7 +121,7 @@ Tre domande veloci per migliorare le serate: [link al sondaggio]`,
     id: "benvenuto",
     title: "Benvenuto nel Club",
     text: (c) => `Benvenuto/a nel Gruppo fondatori, ${or(c.name, "Nome")}.
-Il tuo orario: [livello], ogni [giorno] alle [ora], con [tutor]. I compagni cambiano di settimana in settimana: ogni volta persone nuove del tuo livello.
+Il tuo orario: [livello], ogni [giorno] alle [ora], con [tutor]. Il gruppo resta lo stesso per tutta la stagione: settimana dopo settimana vi conoscete e parlare diventa più facile.
 Come funziona: il lunedì ti arriva la settimana (audio, frasi, esercizi, domande), ti prepari in circa 30 minuti, il [giorno] parliamo insieme per un'ora, il venerdì ricevi il tuo riepilogo.
 Link della call (sempre lo stesso): [link]`,
   },

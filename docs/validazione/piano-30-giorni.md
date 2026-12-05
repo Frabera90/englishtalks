@@ -10,7 +10,7 @@ Regola: niente lavoro su prodotto o tecnologia che non serva a vendere o a conse
 
 > **Ci sono abbastanza italiani che pagano 39 € al mese per parlare inglese ogni settimana in piccoli gruppi del loro livello, e troviamo tutor bravi a un costo che lascia margine?**
 
-L'Open Talk è **gratuita** (decisione del 3 dicembre: 5 posti a serata, fino a 7 prenotazioni, poi lista d'attesa e nuova data) ed è un passaggio intermedio. **La prova vera è la prevendita del "Gruppo fondatori"**: il primo mese di Club pagato in anticipo, con partenza nella settimana del 11 gennaio e soddisfatti o rimborsati dopo la prima sessione.
+L'Open Talk è **gratuita** (decisione del 3 dicembre; dal 5 dicembre senza limite di posti) ed è un passaggio intermedio. **La prova vera è la prevendita del "Gruppo fondatori"**: il primo mese di Club pagato in anticipo, con partenza nella settimana del 11 gennaio e soddisfatti o rimborsati dopo la prima sessione.
 
 ### Soglie di decisione (lunedì 11 gennaio)
 
@@ -48,7 +48,7 @@ Contenuto / messaggio / community / ads
 /livello  — test gratuito di 8 minuti (lascia l'email)
    oppure "Prova gratis una settimana" — la settimana di esempio, con nome ed email
         ↓
-Open Talk gratuita, 5 posti (17 dic, 7 gen, e nuove date quando si riempiono) — pagina "Come prepararti"
+Open Talk gratuita, senza limite di posti (17 dic, 7 gen, e nuove date) — pagina "Come prepararti"
         ↓
 A fine sessione: offerta "Gruppo fondatori" con scadenza (10 gen)
         ↓

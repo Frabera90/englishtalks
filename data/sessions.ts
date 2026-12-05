@@ -1,5 +1,5 @@
 // What the landing page sells.
-//  - The programme: seasons of 8 weeks (data/curriculum.ts), small groups of the same level whose members rotate week to week,
+//  - The programme: seasons of 8 weeks (data/curriculum.ts), small groups of the same level that stay together for the whole season (decided 5 Dec 2026),
 //    paid month by month.
 //  - Open Talks: one open session a month, to try the method before joining a group.
 // Dates and prices are not final yet: the page says so.
@@ -9,9 +9,7 @@ import { SEASONS, type Territory } from "./curriculum";
 export type Tint = "lime" | "lilac" | "coral";
 
 export const SUBSCRIPTION_EUR = 39; // indicative: 4 weeks (audio, kit, live session, recap)
-/** Open Talks are free (decided 3 Dec 2026): 5 seats a date, up to 2 extra bookings for no-shows, then a waitlist. */
-export const OPEN_TALK_SEATS = 5;
-export const OPEN_TALK_OVERBOOK = 2;
+/** Open Talks are free (decided 3 Dec 2026) and have no seat limit (decided 5 Dec 2026): everyone who books is in. */
 
 export type Stream = Territory;
 
@@ -130,7 +128,7 @@ export interface OpenTalk extends OpenTopic {
   tutor?: string;
   callUrl?: string; // Zoom or Meet
   paymentUrl?: string; // optional since Open Talks are free
-  seats?: number; // default OPEN_TALK_SEATS
+  seats?: number; // legacy: no longer used (no seat limit since 5 Dec 2026)
   /** The tutor's notes after the session: what worked, what to drop, what was missing. */
   feedback?: { worked?: string; drop?: string; missing?: string };
   /** When the call link was emailed to everyone booked (Studio → "Manda il link della call"). */
@@ -153,7 +151,6 @@ export function whenLabel(date: string) {
 
 /** What the booking dialog needs to reserve a seat at this Open Talk, given how many have booked. */
 export function openTalkBookable(t: OpenTopic & { seats?: number }, booked = 0): Bookable {
-  const seats = t.seats ?? OPEN_TALK_SEATS;
-  const status = booked >= seats + OPEN_TALK_OVERBOOK ? "full" : booked >= seats - 1 ? "last" : "open";
-  return { id: t.id, title: t.title, eyebrow: `Open Talk gratuita · ${t.stream}`, when: t.when, kind: "openTalk", status };
+  void booked; // no seat limit: every Open Talk stays open
+  return { id: t.id, title: t.title, eyebrow: `Open Talk gratuita · ${t.stream}`, when: t.when, kind: "openTalk", status: "open" };
 }

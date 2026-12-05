@@ -8,7 +8,7 @@ English Talks è **il club online dove ogni settimana parli inglese in un piccol
 
 | Formato | Cos'è | Prezzo |
 | --- | --- | --- |
-| Il Club | Piccoli gruppi di 3–5 persone dello stesso livello (B1 o B2), con compagni che cambiano di settimana in settimana, un'ora a settimana con un tutor, materiali ogni settimana | €39 al mese |
+| Il Club | Piccoli gruppi di 3–5 persone dello stesso livello (B1 o B2), sempre le stesse persone per tutta la stagione, un'ora a settimana con un tutor, materiali ogni settimana | €39 al mese |
 | Open Talks | Una sessione al mese aperta a tutti dal B1: la prova per chi arriva, l'incontro tra gruppi per i membri | €10 |
 | Sprint | 2 settimane intensive per un bisogno vicino (in arrivo) | da definire |
 | Aziende | Lo stesso club per team di colleghi (più avanti) | da definire |
@@ -32,7 +32,7 @@ Nella prima e nell'ultima settimana della stagione ognuno registra la stessa pro
 ## Livelli e ingresso
 
 - Test di livello gratuito sul sito (`/livello`): 16 domande A2–C1 sull'inglese del lavoro + 2 di autovalutazione sul parlato. Risultato: gruppo B1 o B2 (chi è sotto il B1 va in lista d'attesa).
-- Ingresso consigliato: un'Open Talk gratuita (5 posti a serata) o la settimana di prova, poi il club.
+- Ingresso consigliato: un'Open Talk gratuita (senza limite di posti) o la settimana di prova, poi il club.
 
 ## Il programma
 

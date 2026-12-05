@@ -195,7 +195,28 @@
 }
 .animate-bubble { animation: bubble 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
+/* Landing: phrases that scroll, bubbles that float, sections that rise in as you scroll. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee 48s linear infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-float-late { animation: float 7s ease-in-out -3s infinite; }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .animate-marquee, .animate-float, .animate-float-late, .reveal { animation: none; }
   .animate-rise, .animate-bob, .animate-bob-late, .animate-breathe, .animate-ping-soft, .animate-eq, .animate-bubble { animation: none; }
 }

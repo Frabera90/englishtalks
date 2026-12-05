@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/ui";
-import { OPEN_TALK_FLOW, OPEN_TALK_OVERBOOK, OPEN_TALK_SEATS } from "@/data/sessions";
+import { OPEN_TALK_FLOW } from "@/data/sessions";
 import { TERRITORIES } from "@/data/curriculum";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { OpenTalkEditor } from "@/components/studio/OpenTalkEditor";
@@ -13,7 +13,7 @@ export default async function OpenTalkPage() {
     <div className="animate-rise">
       <PageHeader eyebrow="Open Talk" title={<>Serate gratuite, <em>aperte a tutti.</em></>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Dal B1 in su, gratis. {OPEN_TALK_SEATS} posti per serata: il sito accetta fino a {OPEN_TALK_SEATS + OPEN_TALK_OVERBOOK} prenotazioni (qualcuno non si presenta), poi mette in lista d&apos;attesa. Quando una serata è piena, createne un&apos;altra.
+          Dal B1 in su, gratis e senza limite di posti: chi prenota entra. Se una serata diventa troppo grande per un tutor, createne un&apos;altra o dividete in stanze.
           Il sito si aggiorna appena salvate. Tutor, link della call e appunti del tutor restano qui: sul sito non compaiono.
         </p>
       </PageHeader>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OPEN_TALK_SEATS, openTalkBookable } from "@/data/sessions";
+import { openTalkBookable } from "@/data/sessions";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { BookButton } from "@/components/site/forms";
 import { TalkCard } from "@/components/site/TalkCard";
@@ -36,7 +36,7 @@ export default async function OpenTalkPage({ params }: { params: Promise<{ id: s
       </header>
       <main className="mx-auto max-w-4xl px-5 pb-20 md:px-8">
         <section className="rounded-[30px] bg-[#ffe9e4] p-7 md:p-10">
-          <p className="eyebrow mb-3">Open Talk gratuita · {t.stream} · {t.seats ?? OPEN_TALK_SEATS} posti</p>
+          <p className="eyebrow mb-3">Open Talk gratuita · {t.stream}</p>
           <h1 className="display text-[38px] leading-[1.02] md:text-[56px]">{t.title}</h1>
           <p className="mt-3 text-[17px] text-ink-2">{t.it}</p>
           <p className="display mt-6 text-[24px]">{t.when}</p>
