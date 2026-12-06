@@ -25,13 +25,16 @@ export const perSession = (eur: number, n: number) => Math.round((eur / n) * 100
 
 export type WeeklyTopic = { id: string; title: string; it: string; territory: string; mission: string; tint: Tint };
 
+// January calendar (6 Dec 2026, positioning C: growth in every form, work as the entry door).
+// Each topic: a question with no right answer, open to people with or without a job, B1-friendly,
+// and a mission anyone can do in a week. Reserve topic: "Sport: passion or duty?" (benessere e sport).
 export const WEEKLY_TOPICS: WeeklyTopic[] = [
-  { id: "office-or-sofa", title: "Office or sofa?", it: "Smart working: libertà o solitudine?", territory: "Lavoro", tint: "lime",
-    mission: "Chiedi a un collega o a un amico quanti giorni lavora da casa, e se tornerebbe indietro." },
-  { id: "renting-abroad", title: "Renting abroad", it: "Cercare casa all'estero: storie di sopravvivenza", territory: "Mondo e cultura", tint: "coral",
+  { id: "habits-that-stuck", title: "Habits that stuck", it: "Quale abitudine ti ha cambiato davvero?", territory: "Crescita personale", tint: "lilac",
+    mission: "Prova una mini-abitudine per 5 giorni (10 minuti al giorno, quella che vuoi) e racconta al gruppo com'è andata." },
+  { id: "renting-abroad", title: "Renting abroad", it: "Cercare casa all'estero: storie di sopravvivenza", territory: "Vita all'estero", tint: "coral",
     mission: "Trova un annuncio vero di un affitto a Londra, Berlino o Dublino e porta il prezzo al gruppo." },
-  { id: "ai-at-work", title: "AI at work: helper or threat?", it: "L'AI ci aiuta o ci ruba il lavoro?", territory: "Tech e AI", tint: "lilac",
-    mission: "Fai fare a un'AI un pezzo del tuo lavoro e racconta com'è andata." },
-  { id: "worth-paying-for", title: "Worth paying for", it: "Su cosa non risparmieresti mai?", territory: "Soldi e costo della vita", tint: "lime",
+  { id: "office-home-cafe", title: "Office, home or café?", it: "Dove rendi meglio, e perché?", territory: "Lavoro e studio", tint: "lime",
+    mission: "Chiedi a due persone dove lavorano o studiano meglio, e perché. Porta le loro risposte al gruppo." },
+  { id: "worth-paying-for", title: "Worth paying for", it: "Su cosa non risparmieresti mai?", territory: "Soldi", tint: "coral",
     mission: "Scegli una cosa su cui non risparmieresti mai e preparati a difenderla." },
 ];
