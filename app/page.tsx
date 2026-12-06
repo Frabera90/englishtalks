@@ -288,10 +288,9 @@ export default async function Landing() {
               <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
                 Un club, non un corso: qui non vieni solo a praticare l&apos;inglese, ma a parlare in inglese di argomenti interessanti. Ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello.
               </p>
-              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] font-bold text-ink-2">
-                <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full bg-[#7cc21f]" />{SESSION_PLACE}</span>
-                <span aria-hidden>·</span><span>60 minuti</span>
-                <span aria-hidden>·</span><span>{SESSION_DAYS}</span>
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-bold text-ink-2">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden className="h-2 w-2 rounded-full bg-[#7cc21f]" />{SESSION_PLACE} · 60 minuti</span>
+                <span className="whitespace-nowrap">· {SESSION_DAYS}</span>
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
