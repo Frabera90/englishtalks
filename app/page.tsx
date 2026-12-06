@@ -225,13 +225,6 @@ const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; ask: st
   { name: "Tech e AI", tint: "lime", ask: "What did you ask AI this week?", topics: ["Phone-free evenings?", "Apps that actually help"] },
   { name: "Benessere ed equilibrio", tint: "lilac", ask: "Running, gym or nothing at all?", topics: ["Sport: passion or duty?", "Switching off on holiday"] },
   { name: "Mondo e cultura", tint: "coral", ask: "Which city would you move to tomorrow, and why?", topics: ["Travelling solo", "A place that changed me"] },
-]; tint: Tint; ask: string; topics: string[] }[] = [
-  { name: "Lavoro", tint: "lime", ask: "Great boss or great salary: which would you choose?", topics: ["Too many meetings?", "Office, hybrid or remote?"] },
-  { name: "Carriera e crescita", tint: "lilac", ask: "If you could change job tomorrow, what would you do?", topics: ["Changing jobs at 35", "Freelance or employee?"] },
-  { name: "Soldi e costo della vita", tint: "coral", ask: "What will you never spend less on?", topics: ["Let's talk about salaries", "Side projects: passion or pressure?"] },
-  { name: "Tech e AI", tint: "lime", ask: "What did you ask AI this week?", topics: ["Is AI making us lazy at work?", "Always on Slack?"] },
-  { name: "Benessere ed equilibrio", tint: "lilac", ask: "Would you take a four-day week for less money?", topics: ["Running, gym or nothing?", "What does success mean to you?"] },
-  { name: "Mondo e cultura", tint: "coral", ask: "Which city would you move to tomorrow, and why?", topics: ["Working abroad: would you go?", "A place that changed me"] },
 ];
 
 const WEEK = [
