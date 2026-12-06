@@ -10,7 +10,7 @@ import { Photo } from "@/components/site/Photo";
 export const metadata = {
   title: "English Talks — L'inglese ce l'hai. Ti manca con chi parlarlo.",
   description:
-    "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di lavoro, idee e tutto ciò che ci gira intorno. Dal B1 in su. Open Talk gratuita per provare.",
+    "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di tutto quello che ti fa crescere: lavoro, soldi, viaggi, benessere, vita all'estero. Dal B1 in su. Open Talk gratuita per provare.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -117,7 +117,7 @@ function HeroPhoto() {
             <Image src={p.src} alt="" width={400} height={400} className={`rounded-full ring-4 ring-paper shadow-[0_10px_24px_-10px_rgba(24,60,54,0.5)] ${p.size}`} />
           </div>
         ))}
-        <div className="animate-float-late absolute inset-0"><Bubble who="Marco" tail="bl" className="left-[13%] top-[0%]">Honestly? Three days in the office is enough.</Bubble></div>
+        <div className="animate-float-late absolute inset-0"><Bubble who="Marco" tail="bl" className="left-[13%] top-[0%]">Honestly? I stopped scrolling in bed. Life-changing.</Bubble></div>
         <div className="animate-float absolute inset-0 hidden sm:block"><Bubble who="Tutor" tone="lilac" tail="tr" className="right-[9%] top-[24%] max-w-[180px]">Nice. Now say it again, shorter.</Bubble></div>
         <div className="animate-float absolute inset-0"><Bubble who="Sara" tone="lime" tail="tr" className="bottom-[15%] right-[3%]">Let me play devil&apos;s advocate…</Bubble></div>
         <div className="absolute bottom-[3%] left-[12%] z-10 flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-bold text-paper md:text-[12px]">
@@ -162,8 +162,8 @@ function Eyebrow({ children, className = "text-ink-2" }: { children: React.React
 
 /** What the club talks about, in the words of the people it is for: the band under the hero. */
 const TOPICS = [
-  "Smart working o ufficio?", "Chiedere un aumento", "L'AI ci ruba il lavoro?", "Cambiare lavoro a 35 anni",
-  "Settimana corta: ci stai?", "Troppe riunioni", "Lavorare all'estero", "Il capo ideale", "Staccare davvero in vacanza", "Quanto basta per vivere bene?",
+  "Abitudini che restano", "Affittare casa all'estero", "Ufficio, casa o bar?", "Per cosa vale la pena spendere?",
+  "Sport: passione o dovere?", "Viaggiare da soli", "Chiedere un aumento", "Cambiare città a 35 anni", "Staccare davvero in vacanza", "Quanto basta per vivere bene?",
 ];
 
 function TopicBand() {
@@ -198,27 +198,34 @@ const PILLARS: { n: string; title: string; body: string; tint: Tint }[] = [
 
 /** An illustrative Thursday: one question, the group's different points of view. Invented, and labelled as an example. */
 const EVENING = [
-  { name: "Giulia", who: "UX designer, Milano", avatar: "/photos/avatar-networking.webp", says: "Yes, tomorrow. I'd finally use Fridays for my side project." },
-  { name: "Davide", who: "sales, Bari", avatar: "/photos/avatar-riunioni.webp", says: "No way. In sales, four days means the same targets in less time." },
-  { name: "Elena", who: "ingegnera, 3 anni a Monaco", avatar: "/photos/avatar-present.webp", says: "My team in Germany tried it. People were happier, but meetings were crazy." },
-  { name: "Luca", who: "project manager, Torino", avatar: "/photos/avatar-culture_m.webp", says: "Can I play devil's advocate? Maybe the problem is the meetings, not the days." },
-  { name: "Kate", who: "tutor, Dublino", avatar: "/photos/avatar-tutor.webp", host: true, says: "At home we're having the same debate. So: who changed their mind tonight?" },
+  { name: "Giulia", who: "UX designer, Milano", avatar: "/photos/avatar-networking.webp", says: "Good coffee. Every single day. I've done the maths and I don't care." },
+  { name: "Davide", who: "sales, Bari", avatar: "/photos/avatar-riunioni.webp", says: "Flights. I'd rather eat pasta for a month and go somewhere new." },
+  { name: "Elena", who: "ingegnera, 3 anni a Monaco", avatar: "/photos/avatar-present.webp", says: "In Munich I learned to pay for a good mattress. Best money I've ever spent." },
+  { name: "Luca", who: "project manager, Torino", avatar: "/photos/avatar-culture_m.webp", says: "Can I play devil's advocate? Maybe we pay so we don't have to think about it." },
+  { name: "Kate", who: "tutor, Dublino", avatar: "/photos/avatar-tutor.webp", host: true, says: "In Dublin we'd all say rent, sadly. So: who changed their mind tonight?" },
 ];
 
 const TAKEAWAYS = [
   { title: "Un'idea che non avevi", body: "Perché ognuno, intorno al tavolo, vede la stessa cosa a modo suo." },
   { title: "Persone nuove", body: "Di città e lavori diversi, tutte del tuo livello." },
-  { title: "Una frase per lunedì", body: "“Can I play devil's advocate?” Pronta per la prossima riunione." },
+  { title: "Una frase da riusare", body: "“Can I play devil's advocate?” Pronta per la prossima discussione, al lavoro o a cena." },
 ];
 
 const AUDIENCE: { tint: Tint; title: string; body: string }[] = [
   { tint: "lime", title: "La call del lunedì", body: "Capisci tutto. Poi tocca a te, e dici la metà di quello che pensi." },
-  { tint: "lilac", title: "Il colloquio tra due settimane", body: "Un'azienda internazionale, il ruolo che vuoi. E la paura di bloccarti proprio lì." },
-  { tint: "coral", title: "Il pranzo con i colleghi stranieri", body: "Si ride, si parla di viaggi e di serie. Tu segui, ma a metà battuta ti perdi." },
+  { tint: "lilac", title: "La casa all'estero", body: "Un annuncio perfetto, una chiamata con l'agenzia. Capisci metà delle condizioni e dici sì a tutto." },
+  { tint: "coral", title: "La cena con amici stranieri", body: "Si ride, si parla di viaggi e di serie. Tu segui, ma a metà battuta ti perdi." },
   { tint: "lime", title: "L'inglese che si arrugginisce", body: "Erasmus, anni all'estero, un vecchio lavoro. Ora lo usi poco e senti che scappa." },
 ];
 
 const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; ask: string; topics: string[] }[] = [
+  { name: "Lavoro", tint: "lime", ask: "Great boss or great salary: which would you choose?", topics: ["Office, home or café?", "Asking for a raise"] },
+  { name: "Carriera e crescita", tint: "lilac", ask: "What's one habit that actually changed your life?", topics: ["Changing city at 35", "Starting something new as an adult"] },
+  { name: "Soldi e costo della vita", tint: "coral", ask: "What will you never spend less on?", topics: ["Renting abroad", "Splitting the bill"] },
+  { name: "Tech e AI", tint: "lime", ask: "What did you ask AI this week?", topics: ["Phone-free evenings?", "Apps that actually help"] },
+  { name: "Benessere ed equilibrio", tint: "lilac", ask: "Running, gym or nothing at all?", topics: ["Sport: passion or duty?", "Switching off on holiday"] },
+  { name: "Mondo e cultura", tint: "coral", ask: "Which city would you move to tomorrow, and why?", topics: ["Travelling solo", "A place that changed me"] },
+]; tint: Tint; ask: string; topics: string[] }[] = [
   { name: "Lavoro", tint: "lime", ask: "Great boss or great salary: which would you choose?", topics: ["Too many meetings?", "Office, hybrid or remote?"] },
   { name: "Carriera e crescita", tint: "lilac", ask: "If you could change job tomorrow, what would you do?", topics: ["Changing jobs at 35", "Freelance or employee?"] },
   { name: "Soldi e costo della vita", tint: "coral", ask: "What will you never spend less on?", topics: ["Let's talk about salaries", "Side projects: passion or pressure?"] },
@@ -242,7 +249,7 @@ const SESSION_FLOW = [
   { t: "00′", title: "Riscaldamento", body: "Una frase a testa, senza correzioni." },
   { t: "10′", title: "A coppie", body: "Posizioni assegnate, poi ci si scambia." },
   { t: "25′", title: "Tutti insieme", body: "Ognuno dissente almeno una volta, con le frasi del kit." },
-  { t: "45′", title: "Al lavoro", body: "Una scena vera: 90 secondi a testa, e si riprova." },
+  { t: "45′", title: "In scena", body: "Una situazione vera: 90 secondi a testa, e si riprova." },
   { t: "55′", title: "Correzioni", body: "Gli errori di oggi, detti come un madrelingua." },
 ];
 
@@ -250,7 +257,7 @@ const FAQ = [
   { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e arrivi preparato: frasi e missione le hai già fatte. Si parte da cose semplici." },
   { q: "Devo venire tutte le settimane?", a: "No. Puoi venire una volta sola, prendere un carnet da 4 sessioni da usare quando vuoi, oppure seguire il percorso di 8 settimane. Chi viene spesso ritrova facce note, e ne conosce di nuove." },
   { q: "Dove e quando?", a: "Online, su Zoom: ti basta un computer o il telefono con le cuffie. Le sessioni durano 60 minuti, la sera (martedì, mercoledì e giovedì). Il link arriva per email il giorno prima." },
-  { q: "Cos'è la missione della settimana?", a: "Una piccola cosa da fare prima della sessione: una ricerca, una domanda a un collega, un annuncio da trovare. In sessione la racconti al gruppo: è da lì che parte la conversazione." },
+  { q: "Cos'è la missione della settimana?", a: "Una piccola cosa da fare prima della sessione: una ricerca, una domanda a un amico, un annuncio da trovare. In sessione la racconti al gruppo: è da lì che parte la conversazione." },
   { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo." },
   { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana su temi che ti interessano torna fluido in fretta, e non si arrugginisce più." },
   { q: "Si parla solo di lavoro?", a: "No. Il lavoro è il punto di partenza, poi tutto quello che ti fa crescere: carriera, soldi, tecnologia, benessere e sport, viaggi, vita all'estero, cultura. Mai di politica." },
@@ -373,7 +380,7 @@ export default async function Landing() {
                 <h2 className="display text-[40px] leading-[0.98] md:text-[54px]">One question. <em>Five ways to see it.</em></h2>
                 <div className="mt-6 rounded-[22px] bg-ink p-5 text-paper">
                   <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-lime">La domanda della serata</p>
-                  <p className="display mt-2 text-[26px] leading-[1.1] text-paper">&ldquo;Would you take a four-day week for less money?&rdquo;</p>
+                  <p className="display mt-2 text-[26px] leading-[1.1] text-paper">&ldquo;What&apos;s one thing you&apos;ll always pay more for?&rdquo;</p>
                 </div>
                 <p className="mt-5 text-[12.5px] text-muted">Serata di esempio: nomi e risposte sono inventati per mostrarti com&apos;è.</p>
               </div>
@@ -629,7 +636,7 @@ export default async function Landing() {
           <div className="relative flex flex-col gap-5 overflow-hidden rounded-[30px] bg-[#efecff] px-8 py-8 md:flex-row md:items-center md:justify-between md:px-12">
             <div className="relative">
               <h2 className="display text-[30px]">The English Brief</h2>
-              <p className="text-[14px] text-ink-2">Ogni settimana: frasi utili per il lavoro, un tema da discutere e le prossime date.</p>
+              <p className="text-[14px] text-ink-2">Ogni settimana: frasi pronte da usare, un tema da discutere e le prossime date.</p>
             </div>
             <NewsletterForm />
           </div>
