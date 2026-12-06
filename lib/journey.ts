@@ -107,9 +107,9 @@ Le domande della serata sono qui: ${or(c.prepUrl, "link alla pagina di preparazi
     id: "dopo",
     title: "Dopo l'Open Talk (entro 2 ore)",
     text: (c) => `Grazie per stasera, ${or(c.name, "Nome")}.
-Se ti è piaciuto parlare così, ogni settimana, con un piccolo gruppo fisso del tuo livello, sempre le stesse persone: il Club parte nella settimana dell'11 gennaio.
-Gruppo fondatori: €39 al mese, un'ora a settimana con un tutor, audio e kit ogni lunedì. Se dopo la prima sessione non ti convince, ti rimborsiamo.
-Posti fino al 10 gennaio: [link di pagamento €39]
+Se ti è piaciuto parlare così: da gennaio ogni settimana c'è un tema nuovo, in un piccolo gruppo del tuo livello con un tutor. Prenoti solo i temi che ti interessano.
+Prezzo di lancio per chi era qui stasera: €10 a sessione invece di €15, valido fino a [data].
+I prossimi temi e le prenotazioni: [link alla pagina]
 Tre domande veloci per migliorare le serate: [link al sondaggio]`,
   },
   {
@@ -121,7 +121,7 @@ Tre domande veloci per migliorare le serate: [link al sondaggio]`,
     id: "benvenuto",
     title: "Benvenuto nel Club",
     text: (c) => `Benvenuto/a nel Gruppo fondatori, ${or(c.name, "Nome")}.
-Il tuo orario: [livello], ogni [giorno] alle [ora], con [tutor]. Il gruppo resta lo stesso per tutta la stagione: settimana dopo settimana vi conoscete e parlare diventa più facile.
+La tua sessione: [tema], [livello], [giorno] alle [ora], con [tutor]. Nel gruppo ci sono persone del tuo livello: chi torna spesso ritrova facce note.
 Come funziona: il lunedì ti arriva la settimana (audio, frasi, esercizi, domande), ti prepari in circa 30 minuti, il [giorno] parliamo insieme per un'ora, il venerdì ricevi il tuo riepilogo.
 Link della call (sempre lo stesso): [link]`,
   },

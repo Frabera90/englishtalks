@@ -1,5 +1,6 @@
+import { LAUNCH_EUR, WEEKLY_TOPICS } from "./weeklyTopics";
 // What the landing page sells.
-//  - The programme: seasons of 8 weeks (data/curriculum.ts), small groups of the same level that stay together for the whole season (decided 5 Dec 2026),
+//  - The programme: seasons of 8 weeks (data/curriculum.ts), since 6 Dec 2026 weekly themed sessions (data/weeklyTopics.ts): no fixed group, people book the weeks they want,
 //    paid month by month.
 //  - Open Talks: one open session a month, to try the method before joining a group.
 // Dates and prices are not final yet: the page says so.
@@ -110,6 +111,7 @@ export const BOOKABLES: Bookable[] = [
     eyebrow: s.status === "launch" ? "8 settimane · piccoli gruppi" : "In preparazione · ti avvisiamo",
   })),
   ...OPEN_TOPICS.map((t) => openTalkBookable(t)),
+  ...WEEKLY_TOPICS.map((t) => ({ id: `week-${t.id}`, title: `${t.title} · ${t.it}`, eyebrow: `Sessione settimanale · €${LAUNCH_EUR} prezzo di lancio`, kind: "club" as const })),
   { id: "trial-week", title: "Una settimana di prova, gratis", eyebrow: "Prova il club da solo", kind: "trial" },
   { id: "sprint", title: "Sprint di 2 settimane", eyebrow: "In arrivo · ti avvisiamo" },
   { id: "waitlist-a2", title: "Ti avvisiamo quando apre un gruppo per te", eyebrow: "Livello A2 · lista d'attesa", kind: "waitlist" },

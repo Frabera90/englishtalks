@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { BOOKABLES, openTalkBookable, SUBSCRIPTION_EUR, type Tint } from "@/data/sessions";
+import { BOOKABLES, openTalkBookable, type Tint } from "@/data/sessions";
+import { LAUNCH_EUR, SESSION_EUR, WEEKLY_TOPICS } from "@/data/weeklyTopics";
 import { bookingCounts, upcomingOpenTalks } from "@/lib/openTalks";
-import { SEASONS, LAUNCH_SEASON, TERRITORIES } from "@/data/curriculum";
+import { TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
@@ -9,7 +10,7 @@ import { Photo } from "@/components/site/Photo";
 export const metadata = {
   title: "English Talks — In italiano sai cosa dire. Qui lo dici anche in inglese.",
   description:
-    "Non un corso, un club: ogni settimana parli inglese online con il tuo piccolo gruppo fisso di professionisti del tuo livello e un tutor. Di lavoro, idee e tutto ciò che ci gira intorno. Livello B1–B2. Open Talk gratuita per provare.",
+    "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di lavoro, idee e tutto ciò che ci gira intorno. Dal B1 in su. Open Talk gratuita per provare.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -138,7 +139,7 @@ function Nav() {
         <nav aria-label="Principale" className="hidden gap-7 text-[14px] font-semibold lg:flex">
           <a href="#club" className="hover:link-lime">Il club</a>
           <a href="#come-funziona" className="hover:link-lime">Come funziona</a>
-          <a href="#temi" className="hover:link-lime">Di cosa si parla</a>
+          <a href="#prossimi" className="hover:link-lime">Prossimi temi</a>
           <a href="#open-talks" className="hover:link-lime">Open Talks</a>
           <a href="#prezzi" className="hover:link-lime">Prezzi</a>
         </nav>
@@ -183,16 +184,16 @@ function TopicBand() {
 }
 
 const FACTS = [
-  { big: "3–5", small: "persone, sempre le stesse" },
+  { big: "3–5", small: "persone del tuo livello" },
   { big: "60′", small: "dal vivo, ogni settimana" },
-  { big: "8", small: "settimane a stagione" },
+  { big: `€${LAUNCH_EUR}`, small: "a sessione, prezzo di lancio" },
   { big: "B1+", small: "dal B1 in su" },
 ];
 
 const PILLARS: { n: string; title: string; body: string; tint: Tint }[] = [
-  { n: "01", title: "Lo tieni allenato", body: "Un appuntamento fisso e un gruppo che ti aspetta. Esserci diventa un'abitudine, e l'inglese non si arrugginisce.", tint: "lime" },
+  { n: "01", title: "Lo tieni allenato", body: "Un appuntamento ogni settimana, su un tema nuovo. Esserci diventa un'abitudine, e l'inglese non si arrugginisce.", tint: "lime" },
   { n: "02", title: "Lo migliori", body: "Arrivi preparato, parli, il tutor ti corregge e riprovi subito. Partendo dagli errori tipici di noi italiani.", tint: "lilac" },
-  { n: "03", title: "Lo condividi", body: "Le tue idee, le loro idee, in inglese. Con persone del tuo livello che, settimana dopo settimana, diventano il tuo gruppo.", tint: "coral" },
+  { n: "03", title: "Lo condividi", body: "Le tue idee, le loro idee, in inglese. Con persone del tuo livello, di città e lavori diversi.", tint: "coral" },
 ];
 
 /** An illustrative Thursday: one question, the group's different points of view. Invented, and labelled as an example. */
@@ -206,19 +207,8 @@ const EVENING = [
 
 const TAKEAWAYS = [
   { title: "Un'idea che non avevi", body: "Perché ognuno, intorno al tavolo, vede la stessa cosa a modo suo." },
-  { title: "Persone che conosci meglio", body: "Ogni giovedì un po' di più. Il gruppo è sempre quello." },
+  { title: "Persone nuove", body: "Di città e lavori diversi, tutte del tuo livello." },
   { title: "Una frase per lunedì", body: "“Can I play devil's advocate?” Pronta per la prossima riunione." },
-];
-
-/** What usually happens in a season with the same group. */
-const SEASON_STORY: { week: number; title: string; body: string; tint: Tint; photo?: string; alt: string; chat: { who: string; text: string }[] }[] = [
-  { week: 1, title: "Le presentazioni", body: "Un po' rigidi, nessuno sa chi parla per primo. Normale: è la prima volta.", tint: "lilac", alt: "",
-    chat: [{ who: "Giulia", text: "Hi, I'm Giulia. I work in… design?" }, { who: "Tutor", text: "Great start. Tell us more!" }] },
-  { week: 3, title: "La prima risata", body: "Una battuta in inglese fa ridere tutti. Da lì si parla più volentieri.", tint: "lime", alt: "",
-    chat: [{ who: "Davide", text: "My boss calls it a quick call. It's always 45 minutes." }, { who: "Elena", text: "Same in Germany. Exactly the same!" }] },
-  { week: 5, title: "La chat si accende", body: "Un articolo, un vocale, un dubbio. Il gruppo vive anche tra un giovedì e l'altro.", tint: "coral", alt: "",
-    chat: [{ who: "Elena", text: "Found the article about the 4-day week!" }, { who: "Luca", text: "Voice note 0:42 · My answer, finally." }] },
-  { week: 8, title: "Il talk finale", body: "Tre minuti a testa, senza fogli. Senti quanto sei cambiato, poi un brindisi alla stagione.", tint: "lime", photo: "networking", alt: "Persone che ridono e chiacchierano con un caffè in mano", chat: [] },
 ];
 
 const AUDIENCE: { tint: Tint; title: string; body: string }[] = [
@@ -241,7 +231,7 @@ const WEEK = [
   { when: "Lunedì", title: "Ascolti", tint: "lilac" as Tint, photo: "prima", alt: "Una persona sul divano ascolta un audio con le cuffiette e prende appunti",
     body: "Un audio di 7–8 minuti al tuo livello, con il testo: due persone discutono il tema della settimana." },
   { when: "Prima della sessione", title: "Ti prepari", tint: "lime" as Tint, photo: "", alt: "",
-    body: "Il kit: le frasi da usare, gli errori da italiani, qualche esercizio e le domande di giovedì." },
+    body: "Le frasi da usare e la missione della settimana: una piccola ricerca o una domanda da fare, da raccontare al gruppo." },
   { when: "Giovedì · 60 minuti", title: "Parli", tint: "lime" as Tint, photo: "videocall", alt: "Una sessione in videochiamata con tre partecipanti",
     body: "Con il tuo gruppo e il tutor. Arrivi sapendo cosa dire, quindi parli davvero." },
   { when: "Venerdì", title: "Rivedi", tint: "coral" as Tint, photo: "dopo", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
@@ -257,15 +247,14 @@ const SESSION_FLOW = [
 ];
 
 const FAQ = [
-  { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e dopo un paio di settimane vi conoscete. Arrivi preparato e si parte da cose semplici." },
-  { q: "Come vengono formati i gruppi?", a: "Per livello e orario: 3–5 persone dello stesso livello, che restano insieme per tutta la stagione. Così prendete confidenza e il gruppo diventa il vostro club." },
-  { q: "Conoscerò anche altre persone?", a: "Sì. Oltre al tuo gruppo ci sono gli Open Talks ogni mese, aperti a tutta la community, e la chat del club." },
-  { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo. Se hai tempo, una lettura breve e un esercizio a voce." },
-  { q: "E se salto una settimana?", a: "Hai comunque audio, kit e domande. Se c'è posto recuperi con un altro gruppo, poi torni nel tuo." },
-  { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana e un gruppo che ti aspetta torna fluido in fretta, e non si arrugginisce più." },
-  { q: "Si parla solo di lavoro?", a: "Il lavoro è il punto di partenza: si parla anche di carriera, soldi, tecnologia, benessere e cultura. Mai di politica." },
+  { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e arrivi preparato: frasi e missione le hai già fatte. Si parte da cose semplici." },
+  { q: "Devo venire tutte le settimane?", a: "No. Ogni settimana c'è un tema nuovo: prenoti quelli che ti interessano. Chi viene spesso ritrova facce note, e ne conosce di nuove." },
+  { q: "Cos'è la missione della settimana?", a: "Una piccola cosa da fare prima della sessione: una ricerca, una domanda a un collega, un annuncio da trovare. In sessione la racconti al gruppo: è da lì che parte la conversazione." },
+  { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo." },
+  { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana su temi che ti interessano torna fluido in fretta, e non si arrugginisce più." },
+  { q: "Si parla solo di lavoro?", a: "No: lavoro, innovazione, soldi, vita all'estero, benessere, cultura. Mai di politica." },
   { q: "Che livello serve?", a: "Dal B1 in su. Per ora i gruppi sono B1 e B2; il gruppo avanzato (C1–C2) arriva presto. Non è adatto a chi parte da zero. Non sai il tuo livello? Fai il test: 5 minuti, gratis." },
-  { q: "Quando pago?", a: "Ora riservi solo il posto. Ti scriviamo con orario e prezzo definitivo: paghi solo dopo la conferma." },
+  { q: "Quando pago?", a: "Ora riservi solo il posto. Ti scriviamo con giorno, orario e link per pagare: paghi solo dopo la conferma." },
 ];
 
 // Open Talks are edited in the Studio; saving there refreshes this page right away.
@@ -276,7 +265,6 @@ export default async function Landing() {
   const counts = await bookingCounts();
   const talkOptions = openTalks.map((t) => openTalkBookable(t, counts[t.id] ?? 0));
   const heroTalk = talkOptions[0];
-  const s1 = LAUNCH_SEASON;
   return (
     <div id="top" className="overflow-x-clip pb-24 md:pb-0">
       <Nav />
@@ -297,7 +285,7 @@ export default async function Landing() {
                 In italiano sai cosa dire. <span className="whitespace-nowrap">Qui lo dici</span> <Underlined><em>anche in inglese.</em></Underlined>
               </h1>
               <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
-                Un club, non un corso: qui non vieni solo a praticare l&apos;inglese, ma a parlare in inglese di argomenti interessanti. Ogni settimana, con lo stesso piccolo gruppo del tuo livello.
+                Un club, non un corso: qui non vieni solo a praticare l&apos;inglese, ma a parlare in inglese di argomenti interessanti. Ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello.
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
@@ -402,38 +390,30 @@ export default async function Landing() {
           </div>
         </section>
 
-        {/* The community: a season with your group */}
-        <section id="community" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10 md:px-8">
+        {/* Upcoming weekly themes: book the weeks you want */}
+        <section id="prossimi" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10 md:px-8">
           <div className="mb-8 grid gap-4 md:grid-cols-2 md:items-end">
             <div>
-              <Eyebrow>La community</Eyebrow>
-              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Find your <Underlined>people.</Underlined></h2>
+              <Eyebrow>I prossimi temi</Eyebrow>
+              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Next on <Underlined>the table.</Underlined></h2>
             </div>
-            <p className="max-w-md text-[16px] text-ink-2">Il tuo gruppo resta lo stesso per tutta la stagione. Ecco cosa succede, di solito, in otto settimane.</p>
+            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo. Scegli quelli che ti interessano e prenoti solo quelle settimane. Si parte a gennaio.</p>
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-            {SEASON_STORY.map((m) => (
-              <li key={m.week} className={`reveal flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-[28px] sm:w-auto ${TINT[m.tint].card}`}>
-                {m.photo ? (
-                  <Photo slug={m.photo} alt={m.alt} tint={m.tint} position="50% 30%" className="aspect-[5/4] w-full" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" />
-                ) : (
-                  <div className="flex aspect-[5/4] w-full flex-col justify-center gap-2 p-5" aria-hidden>
-                    {m.chat.map((c, i) => (
-                      <span key={i} className={`max-w-[88%] rounded-[16px] px-3.5 py-2 text-[13.5px] font-semibold leading-snug shadow-[0_6px_14px_-10px_rgba(24,60,54,0.5)] ${i % 2 ? "self-end rounded-br-[4px] bg-ink text-paper" : "self-start rounded-bl-[4px] bg-white"}`}>
-                        <span className="block text-[10px] font-extrabold uppercase tracking-[0.08em] opacity-60">{c.who}</span>{c.text}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <div className="p-5 pt-4">
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Settimana {m.week}</p>
-                  <h3 className="display mt-1 text-[24px] leading-[1.05]">{m.title}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{m.body}</p>
+            {WEEKLY_TOPICS.map((t, i) => (
+              <li key={t.id} className={`reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-6 sm:w-auto ${TINT[t.tint].card}`}>
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Settimana {i + 1} · {t.territory}</p>
+                <h3 className="display mt-2 text-[28px] leading-[1.02]">{t.title}</h3>
+                <p className="mt-1 text-[14.5px] font-semibold text-ink-2">{t.it}</p>
+                <div className="mt-4 rounded-[16px] bg-white/75 px-4 py-3">
+                  <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink/60">La missione</p>
+                  <p className="mt-0.5 text-[13.5px] leading-snug">{t.mission}</p>
                 </div>
+                <div className="mt-auto pt-5"><BookButton session={bookable(`week-${t.id}`)} label="Prenota questa settimana" className="btn btn-ghost bg-white/70" /></div>
               </li>
             ))}
           </ol>
-          <p className="mt-5 text-[14.5px] text-ink-2">E quando vuoi facce nuove: <a href="#open-talks" className="font-bold link-lime">gli Open Talks</a>, ogni mese, aperti a tutta la community.</p>
+          <p className="mt-5 text-[14.5px] text-ink-2">Vuoi provare prima? <a href="#open-talks" className="font-bold link-lime">L&apos;Open Talk è gratuita</a>.</p>
         </section>
 
         {/* How it works */}
@@ -512,59 +492,6 @@ export default async function Landing() {
           </ul>
         </section>
 
-        {/* The path */}
-        <section id="percorso" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
-          <div className="mb-8 grid gap-4 md:grid-cols-2 md:items-end">
-            <div>
-              <Eyebrow>Il percorso</Eyebrow>
-              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Three seasons. <Underlined>One you.</Underlined></h2>
-            </div>
-            <p className="max-w-md text-[16px] text-ink-2">Tre stagioni da 8 settimane, con il tuo gruppo. Nella prima e nell&apos;ultima settimana registri la stessa prova: senti quanto sei cambiato.</p>
-          </div>
-
-          <article className={`reveal grid gap-3 rounded-[30px] p-3 lg:grid-cols-[0.9fr_1.3fr] ${TINT[s1.tint].card}`}>
-            <div className="relative">
-              <Photo slug={s1.slug} alt="Una donna sorride mentre parla in videochiamata" tint={s1.tint} position="50% 25%" className="h-[300px] w-full rounded-[22px_90px_22px_90px] md:h-[380px] lg:h-full lg:min-h-[540px]" sizes="(min-width: 1024px) 40vw, 100vw" />
-              <span className="absolute left-4 top-4 rounded-full bg-paper px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em]">Si parte da qui</span>
-            </div>
-            <div className="p-4 md:p-7">
-              <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink-2">Stagione 1 · 8 settimane</p>
-              <h3 className="display mt-1 text-[38px] leading-[1.02] md:text-[46px]">{s1.title}</h3>
-              <p className="mt-1 text-[16px] font-bold text-ink-2">{s1.it}</p>
-              <p className="mt-4 border-l-[3px] border-ink pl-3 text-[15px]"><strong>Alla fine:</strong> {s1.promise}</p>
-              <ol className="mt-6 grid gap-x-6 sm:grid-cols-2">
-                {s1.weeks.map((w) => (
-                  <li key={w.n} className="flex gap-3 border-b border-ink/10 py-2.5">
-                    <span className="display w-6 shrink-0 text-[15px] text-ink/50">{w.n}</span>
-                    <span>
-                      <span className="block text-[14px] font-extrabold leading-snug">{w.move}</span>
-                      <span className="block text-[13px] italic leading-snug text-ink-2">{w.topic}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-                <p><span className="display text-[34px]">€{SUBSCRIPTION_EUR}</span> <span className="text-[14px] font-bold">/ mese</span></p>
-                <BookButton session={bookable("season-s1")} label="Entra nel club" />
-              </div>
-            </div>
-          </article>
-
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {SEASONS.slice(1).map((s, i) => (
-              <article key={s.id} className={`reveal flex items-center gap-4 rounded-[26px] p-3 ${TINT[s.tint].card}`}>
-                <Photo slug={s.slug} alt="" tint={s.tint} className={`aspect-square w-[34%] shrink-0 ${FRAME}`} sizes="(min-width: 768px) 15vw, 35vw" />
-                <div className="flex flex-1 flex-col py-2 pr-2">
-                  <p className="text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-2">Stagione {i + 2} · in preparazione</p>
-                  <h3 className="display mt-1 text-[24px] leading-[1.05]">{s.title}</h3>
-                  <p className="text-[13.5px] font-bold text-ink-2">{s.it}</p>
-                  <div className="mt-3"><BookButton session={bookable(`season-${s.id}`)} label="Avvisami" className="btn btn-ghost" /></div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
         {/* Open Talks */}
         <section id="open-talks" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
           <div className="reveal relative grid gap-3 rounded-[30px] bg-[#ffe9e4] p-3 lg:grid-cols-[1fr_1.15fr]">
@@ -616,11 +543,12 @@ export default async function Landing() {
             <div className="grid gap-3">
               <div className="reveal relative overflow-hidden rounded-[26px] bg-ink p-7 text-paper">
                 <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -bottom-10 -right-5 h-auto w-20" />
-                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Il club</span>
-                <p className="relative mt-5"><span className="display text-[64px] leading-none text-paper">€{SUBSCRIPTION_EUR}</span> <span className="text-[15px] font-bold">/ mese</span></p>
+                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Prezzo di lancio</span>
+                <p className="relative mt-5"><span className="display text-[64px] leading-none text-paper">€{LAUNCH_EUR}</span> <span className="text-[15px] font-bold">/ sessione</span> <span className="ml-1 text-[15px] text-paper/60 line-through">€{SESSION_EUR}</span></p>
                 <ul className="relative mt-4 space-y-1.5 text-[14px] text-paper/85">
-                  {["4 sessioni dal vivo con il tuo gruppo fisso", "Audio, kit ed esercizi ogni settimana", "Il tuo riepilogo dopo ogni sessione", "Open Talks e chat del club inclusi"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                  {["60 minuti dal vivo, in un piccolo gruppo del tuo livello", "Audio, frasi e missione della settimana", "Il tuo riepilogo dopo la sessione", "Prenoti solo le settimane che vuoi"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
                 </ul>
+                <div className="relative mt-6"><a href="#prossimi" className="btn btn-lime">Scegli il tuo tema <span aria-hidden>→</span></a></div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="reveal rounded-[26px] bg-[#ffe9e4] p-6">
@@ -639,7 +567,7 @@ export default async function Landing() {
                 <p className="text-[14px]"><strong>Per aziende:</strong> il club per il tuo team.</p>
                 <BookButton session={bookable("company")} label="Scrivici" className="btn btn-ghost shrink-0" />
               </div>
-              <p className="px-1 text-[12.5px] text-muted">Prezzi del primo ciclo, confermati prima di qualsiasi pagamento.</p>
+              <p className="px-1 text-[12.5px] text-muted">Prezzo di lancio per le prime settimane, confermato prima di qualsiasi pagamento.</p>
             </div>
             <div id="faq" className="scroll-mt-24 rounded-[26px] border border-line bg-card p-2">
               <h3 className="sr-only">Domande frequenti</h3>
@@ -662,7 +590,7 @@ export default async function Landing() {
             <h2 className="display text-[38px] leading-[1] text-paper md:text-[48px]">Good ideas deserve<br /><em className="text-lime">good conversations.</em></h2>
             <div className="relative z-10 flex flex-col gap-3 md:mr-16">
               {heroTalk && <BookButton session={heroTalk} label="Prenota un'Open Talk gratuita" className="btn btn-lime !px-6 !py-3.5 text-[15px]" />}
-              <a href="#percorso" className="text-[14px] font-bold text-paper underline underline-offset-4">Oppure entra nel club →</a>
+              <a href="#prossimi" className="text-[14px] font-bold text-paper underline underline-offset-4">Oppure scegli il tuo tema →</a>
             </div>
             <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -right-3 -top-8 hidden h-auto w-24 md:block" />
           </div>
