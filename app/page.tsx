@@ -261,6 +261,14 @@ const FAQ = [
 // Open Talks are edited in the Studio; saving there refreshes this page right away.
 export const revalidate = 300;
 
+// Illustrative photos for the weekly themes (generated images, not members).
+const TOPIC_ALT: Record<string, string> = {
+  "habits-that-stuck": "Una ragazza seduta sul tappeto di casa scrive i suoi propositi su un quaderno",
+  "renting-abroad": "Una coppia sorridente con le chiavi di un appartamento nuovo, tra gli scatoloni",
+  "office-home-cafe": "Un ragazzo lavora al portatile in un caffè all'aperto, con le cuffie al collo",
+  "worth-paying-for": "Due amiche al tavolino di un bar parlano di una borsa appena comprata",
+};
+
 export default async function Landing() {
   const openTalks = await upcomingOpenTalks();
   const counts = await bookingCounts();
@@ -406,7 +414,11 @@ export default async function Landing() {
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {WEEKLY_TOPICS.map((t, i) => (
-              <li key={t.id} className={`reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-6 sm:w-auto ${TINT[t.tint].card}`}>
+              <li key={t.id} className={`reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-3 sm:w-auto ${TINT[t.tint].card}`}>
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px]">
+                  <Image src={`/photos/topics/${t.id}.webp`} alt={TOPIC_ALT[t.id] ?? ""} fill className="object-cover" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" />
+                </div>
+                <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
                 <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Settimana {i + 1} · {t.territory}</p>
                 <p className="mt-1 text-[12px] font-bold text-ink-2/80">Online · 60′ · €{LAUNCH_EUR}</p>
                 <h3 className="display mt-2 text-[28px] leading-[1.02]">{t.title}</h3>
@@ -416,6 +428,7 @@ export default async function Landing() {
                   <p className="mt-0.5 text-[13.5px] leading-snug">{t.mission}</p>
                 </div>
                 <div className="mt-auto pt-5"><BookButton session={bookable(`week-${t.id}`)} label="Prenota questa settimana" className="btn btn-ghost bg-white/70" /></div>
+                </div>
               </li>
             ))}
           </ol>
