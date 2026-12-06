@@ -44,13 +44,13 @@ export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } 
   if (step === 0)
     return (
       <div className="rounded-[30px] bg-lilac p-7 md:p-10">
-        <p className="eyebrow mb-3">3 minuti · 12 domande · con un ascolto · gratis</p>
+        <p className="eyebrow mb-3">3 minuti · 12 domande · con ascolto · gratis</p>
         <h1 className="display text-[40px] leading-[1.02] md:text-[56px]">Sei pronto <em>per il club?</em></h1>
         <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-2">
           Nel club non si fa lezione: si parla in inglese per un&apos;ora, in un piccolo gruppo dello stesso livello. Perché la conversazione scorra e nessuno resti indietro, si entra dal B1. Questo test ti dice se sei pronto e in quale gruppo ti troverai meglio: B1 o B2.
         </p>
         <ul className="mt-4 space-y-1 text-[14.5px] text-ink-2">
-          <li>• Domande di grammatica, parole e situazioni, più due brevi ascolti: alza il volume.</li>
+          <li>• Domande di grammatica, parole e situazioni, più un breve ascolto (due, se vai avanti): alza il volume.</li>
           <li>• Se non sai, scegli quella che ti suona meglio. Niente trabocchetti.</li>
           <li>• Vedi subito il risultato. L&apos;email la chiediamo solo dopo, se vuoi il dettaglio.</li>
         </ul>
@@ -200,8 +200,12 @@ function ClipPlayer({ clip }: { clip: Clip }) {
     cancelled.current = false;
     setPlaying(true);
     setPlays((p) => p + 1);
+    // Some browsers have the API but no voice at all: if nothing starts within 3 s, show the text instead.
+    let started = false;
+    const guard = window.setTimeout(() => { if (!started) { synth.cancel(); setPlaying(false); setNoVoice(true); } }, 3000);
     clip.forEach((line, i) => {
       const u = new SpeechSynthesisUtterance(line.text);
+      if (i === 0) u.onstart = () => { started = true; window.clearTimeout(guard); };
       const v = pickVoice(line.voice);
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
       u.rate = 0.95;
