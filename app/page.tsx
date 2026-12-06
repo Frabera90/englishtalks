@@ -278,7 +278,7 @@ export default function Landing() {
             <div className="relative z-10">
               <a href="#prossimi" className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold shadow-[0_6px_18px_-12px_rgba(24,60,54,0.5)]">
                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-80 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7cc21f]" /></span>
-                La prima sessione è gratis · si parte a gennaio
+                La prima sessione è gratis · da gennaio
                 <span aria-hidden>→</span>
               </a>
               <h1 className="display text-balance text-[40px] leading-[1] tracking-[-0.025em] sm:text-[56px] md:text-[62px]">
