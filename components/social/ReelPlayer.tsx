@@ -238,7 +238,7 @@ function frame(ctx: CanvasRenderingContext2D, post: SocialPost, scenes: Scene[],
     const comma = a.commas.lime;
     if (comma.width) ctx.drawImage(comma, RW - 330, 400, 240, 322);
     const h = karaoke(ctx, "Allenati *dal vivo,* con un piccolo gruppo.", undefined, t, MX, 820, 860, 120, PAPER, LIME, LIME, true);
-    const y = paragraph(ctx, "English Talks è un club online: ogni settimana parli inglese su un tema nuovo, con 3–5 persone e un tutor. Si inizia con una Open Talk gratuita, link in bio.", MX, 820 + h + 110, 860, 44, PAPER, 600);
+    const y = paragraph(ctx, "English Talks è un club online: ogni settimana parli inglese su un tema nuovo, con 3–5 persone e un tutor. La prima sessione è gratis, link in bio.", MX, 820 + h + 110, 860, 44, PAPER, 600);
     paragraph(ctx, ripeti ? "Intanto salvalo e ripetilo domani mattina." : "Intanto salvalo e ripetila tre volte ad alta voce.", MX, y + 40, 860, 36, PAPER, 500);
   }
 

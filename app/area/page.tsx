@@ -20,7 +20,7 @@ export default async function AreaPage({ searchParams }: { searchParams: Promise
         <h1 className="display mt-8 text-[40px] leading-none">La tua area</h1>
         <p className="mb-6 mt-3 text-[15.5px] text-ink-2">Le tue settimane, i tuoi appunti, le parole salvate e i riepiloghi del tutor. Solo per chi è iscritto al club.</p>
         <AreaLogin expired={Boolean(scaduto)} />
-        <p className="mt-6 text-[14px] text-ink-2">Non sei ancora iscritto? <a href="/#open-talks" className="font-bold underline underline-offset-4">Vieni a un&apos;Open Talk gratuita</a>.</p>
+        <p className="mt-6 text-[14px] text-ink-2">Non sei ancora iscritto? <a href="/#prossimi" className="font-bold underline underline-offset-4">La prima sessione è gratuita</a>.</p>
       </main>
     );
 

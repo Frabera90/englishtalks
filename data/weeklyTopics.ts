@@ -11,17 +11,11 @@ export const LAUNCH_EUR = 10; // launch price ("prezzo di lancio", not a Christm
 export const SESSION_PLACE = "Online su Zoom";
 export const SESSION_DAYS = "martedì, mercoledì e giovedì sera";
 
-/**
- * Ways to join (decided 6 Dec 2026): one session, a pack of 4, or a whole 8-week path.
- * Launch prices start from the €10 single session and go down per session as you commit more
- * (€10 → €9 → €8); full prices follow the same ladder from €15 (€15 → €13 → €12).
- */
-export const PLANS = [
-  { id: "single", name: "Una sessione", sessions: 1, launch: 10, full: 15, note: "Un tema, quando vuoi. Nessun impegno." },
-  { id: "pack-4", name: "Carnet da 4", sessions: 4, launch: 36, full: 52, note: "4 temi a scelta, da usare entro 8 settimane." },
-  { id: "path-8", name: "Percorso di 8 settimane", sessions: 8, launch: 64, full: 96, note: "Una stagione intera: un tema a settimana, con kit, missioni e riepiloghi." },
-] as const;
-export const perSession = (eur: number, n: number) => Math.round((eur / n) * 100) / 100;
+/** How to join (decided 7 Dec 2026, replaces the plans of 6 Dec): only single weekly sessions, the first one free,
+ *  then €10 at launch (€15 later). No packs, no path, no separate Open Talks on the site.
+ *  The mission of each topic goes inside the week's material sent after booking, not on the landing. */
+export const FIRST_SESSION_FREE = true;
+
 
 export type WeeklyTopic = { id: string; title: string; it: string; territory: string; mission: string; tint: Tint };
 

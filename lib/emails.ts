@@ -23,7 +23,7 @@ ${site}/prova?livello=${level}
 
 È una settimana vera del club: un dialogo da ascoltare (puoi toccare le parole per la traduzione), le frasi della settimana, gli esercizi, le domande della sessione e "Parla tu" per allenarti a voce.
 
-Nel club la stessa settimana finisce con un'ora dal vivo, in un piccolo gruppo del tuo livello con un tutor. Se vuoi provare anche quella, le Open Talk sono gratuite: ${site}/#open-talks
+Nel club la stessa settimana finisce con un'ora dal vivo, in un piccolo gruppo del tuo livello con un tutor. La prima sessione è gratis: scegli il tema qui ${site}/#prossimi
 
 ${SIGN}`,
     };
@@ -65,6 +65,20 @@ ${SIGN}`,
       }],
     };
   }
+  if (session.id.startsWith("week-"))
+    return {
+      to: lead.email,
+      subject: `Il tuo posto è riservato: ${session.title}`,
+      text: `Ciao ${name},
+abbiamo ricevuto la tua prenotazione per "${session.title}".
+
+Ti scriviamo entro 48 ore con giorno, orario e link della sessione (online, 60 minuti, in un piccolo gruppo del tuo livello con un tutor).
+Prima della sessione ti mandiamo il materiale della settimana: l'audio, le frasi da usare, le domande e una piccola missione da raccontare al gruppo.
+
+Se è la tua prima sessione, è gratis. Dalla seconda paghi solo dopo la conferma della data.
+
+${SIGN}`,
+    };
   return {
     to: lead.email,
     subject: `Abbiamo ricevuto la tua richiesta: ${session.title}`,
@@ -158,8 +172,8 @@ export function testResultEmail(lead: Lead, r: PlacementResult, site: string): M
   const next = r.group === "A2"
     ? `I gruppi del club partono dal B1, perché si parla da subito per un'ora. Ti abbiamo messo in lista: ti scriviamo noi. Puoi rifare il test quando vuoi: ${site}/livello`
     : `Il prossimo passo:
-– La settimana 1 è un regalo: audio, frasi e missione al tuo livello. ${site}/prova?livello=${r.group}
-– Vieni all'Open Talk gratuita, online: ${site}/#open-talks`;
+– Scegli il tema della settimana che ti interessa: la prima sessione è gratis. ${site}/#prossimi
+– Dopo la prenotazione ti mandiamo il materiale della settimana: audio, frasi e domande al tuo livello.`;
   return {
     to: lead.email,
     subject: `${LEVEL_TITLE[r.level]} · il tuo test English Talks`,

@@ -20,7 +20,7 @@ Read `CLAUDE.md`, `docs/art-direction-social.md` and `docs/metodo-e-programma.md
 - Every post: `qc` empty (no slop formulas, no emoji in slides, no hashtags on LinkedIn, cover hook ≤ 80 characters).
 - Layout: for each slide, no `<p>` beyond the 1080×1350 frame (check `getBoundingClientRect` in the Studio page, or render with Playwright from /tmp with `NODE_PATH=$(npm root -g)` and look at the images).
 - Content: English natural and correct for the situation, Italian explanations accurate, no repeated hooks or words from the last 60 posts, no politics, no real brands or people, no invented statistics.
-- Closing slides and reel outros invite to the club concretely ("Allenati dal vivo, con un piccolo gruppo", what the club is, Open Talk gratuita).
+- Closing slides and reel outros invite to the club concretely ("Allenati dal vivo, con un piccolo gruppo", what the club is, first session free).
 
 ## Voice and look (short version)
 - A contemporary cultural brand, not an English school: curious, intelligent, warm, a little ironic. Situation first, never grammar first. Italian framing, English lines.
