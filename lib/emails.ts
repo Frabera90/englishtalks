@@ -2,6 +2,7 @@ import "server-only";
 import type { Bookable, OpenTalk } from "@/data/sessions";
 import type { Lead, Member } from "@/lib/types";
 import { icsInvite, type Mail } from "@/lib/mailer";
+import type { PlacementResult, Skill } from "@/data/placement";
 
 // The texts of the automatic emails. Plain, warm, short; signed by the team. Replies go to info@englishtalks.it.
 
@@ -122,6 +123,59 @@ ecco il tuo link per entrare nella tua area di English Talks:
 ${link}
 
 Lì trovi le tue settimane (audio, frasi, esercizi, domande), i tuoi appunti, le parole salvate e i riepiloghi del tutor. Il link vale 30 giorni: quando scade, ne chiedi uno nuovo con la tua email su ${link.split("/area")[0]}/area.
+
+${SIGN}`,
+  };
+}
+
+const SKILL_LINES: Record<Skill, { good: string; work: string }> = {
+  Struttura: { good: "Le frasi le costruisci bene: tempi e strutture sono al loro posto.", work: "Struttura delle frasi: tempi e forme che in italiano funzionano diversamente. Le alleniamo parlando, non con la grammatica." },
+  Parole: { good: "Hai un buon vocabolario e scegli la parola giusta.", work: "Parole: i falsi amici e le espressioni che un madrelingua usa davvero." },
+  Situazioni: { good: "Sai cosa dire nelle situazioni reali, con il tono giusto.", work: "Situazioni: dire le cose con garbo e con il registro giusto, senza tradurre dall'italiano." },
+  Ascolto: { good: "Capisci bene chi parla, anche quando non dice tutto esplicitamente.", work: "Ascolto: seguire chi parla in modo naturale e cogliere quello che intende." },
+};
+
+const LEVEL_PHRASES: Record<"A2" | "B1" | "B2", string[]> = {
+  A2: ["Could you say that again, please?", "What does … mean?", "I think that…, because…"],
+  B1: ["In my opinion…", "That's a good point, but…", "Can I add something?"],
+  B2: ["I see where you're coming from, but…", "Let me play devil's advocate.", "To be fair, …"],
+};
+
+const LEVEL_TITLE: Record<PlacementResult["level"], string> = {
+  A2: "Sei sulla strada giusta (A2)",
+  "B1?": "Il tuo gruppo è il B1 (al confine con il B2)",
+  B1: "Il tuo gruppo è il B1",
+  B2: "Il tuo gruppo è il B2",
+  "C1+": "Sei oltre il B2: entri nel gruppo B2",
+};
+
+/** The detailed result of the entry test, asked for after seeing the level. */
+export function testResultEmail(lead: Lead, r: PlacementResult, site: string): Mail {
+  const lines = (Object.keys(r.bySkill) as Skill[]).filter((k) => r.bySkill[k].asked > 0).map((k) => {
+    const s = r.bySkill[k];
+    return `• ${s.right / s.asked >= 0.67 ? SKILL_LINES[k].good : SKILL_LINES[k].work}`;
+  });
+  const next = r.group === "A2"
+    ? `I gruppi del club partono dal B1, perché si parla da subito per un'ora. Ti abbiamo messo in lista: ti scriviamo noi. Puoi rifare il test quando vuoi: ${site}/livello`
+    : `Il prossimo passo:
+– La settimana 1 è un regalo: audio, frasi e missione al tuo livello. ${site}/prova?livello=${r.group}
+– Vieni all'Open Talk gratuita, online: ${site}/#open-talks`;
+  return {
+    to: lead.email,
+    subject: `${LEVEL_TITLE[r.level]} · il tuo test English Talks`,
+    text: `Ciao ${lead.name},
+
+grazie per aver fatto il test. ${LEVEL_TITLE[r.level]}.
+
+Cosa abbiamo visto:
+${lines.join("\n")}
+
+Tre frasi utili per il tuo livello:
+${LEVEL_PHRASES[r.group].map((p) => `– ${p}`).join("\n")}
+
+${next}
+
+Il test è indicativo: alla prima sessione il tutor conferma con te il gruppo giusto.
 
 ${SIGN}`,
   };
