@@ -8,7 +8,7 @@ description: Run English Talks' content machine for Instagram and LinkedIn (plan
 Read `CLAUDE.md`, `docs/art-direction-social.md` and `docs/metodo-e-programma.md` first. Talk to the founders in Italian.
 
 ## What a week is
-- 14 posts: 1 Instagram + 1 LinkedIn per day. Instagram reels on Tuesday, Thursday, Saturday ("Ripeti con me", "Pronuncia trappola"); every other slot is a carousel from the format library (`lib/social/formats.ts`).
+- 21 posts: Instagram, LinkedIn and a second Instagram carousel (`ig2`) every day. At most one post in three about the office: the rest covers money, travel and life abroad, wellbeing and sport, tech, culture, growth (positioning C, 6 Dec 2026). Instagram reels on Tuesday, Thursday, Saturday ("Ripeti con me", "Pronuncia trappola"); every other slot is a carousel from the format library (`lib/social/formats.ts`).
 - The plan is deterministic per ISO week (`lib/social/plan.ts`): half the posts follow the club week's theme and move, half range across the six territories. Never two identical formats on consecutive days of a platform, at most two per week.
 
 ## Producing a week (Studio → Social, or the API)
@@ -20,7 +20,7 @@ Read `CLAUDE.md`, `docs/art-direction-social.md` and `docs/metodo-e-programma.md
 - Every post: `qc` empty (no slop formulas, no emoji in slides, no hashtags on LinkedIn, cover hook ≤ 80 characters).
 - Layout: for each slide, no `<p>` beyond the 1080×1350 frame (check `getBoundingClientRect` in the Studio page, or render with Playwright from /tmp with `NODE_PATH=$(npm root -g)` and look at the images).
 - Content: English natural and correct for the situation, Italian explanations accurate, no repeated hooks or words from the last 60 posts, no politics, no real brands or people, no invented statistics.
-- Closing slides and reel outros invite to the club concretely ("Allenati dal vivo, con un piccolo gruppo", what the club is, Open Talk da 10 €).
+- Closing slides and reel outros invite to the club concretely ("Allenati dal vivo, con un piccolo gruppo", what the club is, Open Talk gratuita).
 
 ## Voice and look (short version)
 - A contemporary cultural brand, not an English school: curious, intelligent, warm, a little ironic. Situation first, never grammar first. Italian framing, English lines.

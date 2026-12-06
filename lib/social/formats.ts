@@ -14,9 +14,9 @@ export type FormatInfo = {
 
 export const FORMATS: FormatInfo[] = [
   { id: "momento", name: "Il momento", tint: "lime", platforms: ["instagram", "linkedin"],
-    mechanic: "Una situazione di lavoro e tre risposte: sicura, naturale, da madrelingua." },
+    mechanic: "Una situazione (lavoro, viaggio, vita all'estero) e tre risposte: sicura, naturale, da madrelingua." },
   { id: "cosa-intendono", name: "Cosa intendono davvero", tint: "lilac", platforms: ["instagram", "linkedin"],
-    mechanic: "Frasi da ufficio decodificate: cosa dicono e cosa vogliono dire." },
+    mechanic: "Frasi che senti in inglese, decodificate: cosa dicono e cosa vogliono dire." },
   { id: "prima-dopo", name: "Prima e dopo", tint: "coral", platforms: ["linkedin", "instagram"],
     mechanic: "Un messaggio scritto da un italiano, riscritto da un madrelingua, con le modifiche spiegate." },
   { id: "come-suoni", name: "Come suoni", tint: "coral", platforms: ["instagram"],
@@ -26,13 +26,13 @@ export const FORMATS: FormatInfo[] = [
   { id: "rispondi-tu", name: "Rispondi tu", tint: "lilac", platforms: ["instagram", "linkedin"],
     mechanic: "Una situazione, tre opzioni: si risponde nei commenti, la soluzione è nell'ultima slide." },
   { id: "parola-trappola", name: "Parola trappola", tint: "lime", platforms: ["instagram"],
-    mechanic: "Un falso amico da ufficio: cosa sembra, cosa vuol dire, cosa usare invece." },
+    mechanic: "Un falso amico: cosa sembra, cosa vuol dire, cosa usare invece." },
   { id: "trenta-secondi", name: "30 secondi per…", tint: "lilac", platforms: ["instagram", "linkedin"],
     mechanic: "Il copione pronto da dire in un momento preciso, con le frasi da rubare." },
   { id: "ripeti-con-me", name: "Ripeti con me", tint: "lime", platforms: ["instagram"], kind: "reel",
-    mechanic: "Reel: una voce madrelingua dice 4–5 frasi per un momento di lavoro, le parole si colorano mentre le dice, poi tocca a te ripeterle." },
+    mechanic: "Reel: una voce madrelingua dice 4–5 frasi per un momento preciso, le parole si colorano mentre le dice, poi tocca a te ripeterle." },
   { id: "pronuncia-trappola", name: "Pronuncia trappola", tint: "coral", platforms: ["instagram"], kind: "reel",
-    mechanic: "Reel: una parola da lavoro che pronunciamo male, sillaba per sillaba, poi dentro una frase." },
+    mechanic: "Reel: una parola che pronunciamo male, sillaba per sillaba, poi dentro una frase." },
 ];
 
 export const isReel = (id: FormatId) => FORMATS.find((f) => f.id === id)?.kind === "reel";
