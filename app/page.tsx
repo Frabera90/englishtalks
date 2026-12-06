@@ -298,7 +298,7 @@ export default async function Landing() {
               </p>
               <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-bold text-ink-2">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden className="h-2 w-2 rounded-full bg-[#7cc21f]" />{SESSION_PLACE} · 60 minuti</span>
-                <span className="whitespace-nowrap">· {SESSION_DAYS}</span>
+                <span className="whitespace-nowrap"><span aria-hidden className="hidden sm:inline">· </span>{SESSION_DAYS}</span>
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
