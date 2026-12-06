@@ -297,7 +297,7 @@ export default async function Landing() {
                 In italiano sai cosa dire. <span className="whitespace-nowrap">Qui lo dici</span> <Underlined><em>anche in inglese.</em></Underlined>
               </h1>
               <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
-                Il club dove ogni settimana parli inglese in un piccolo gruppo fisso del tuo livello: di lavoro, di idee e di tutto quello che ci gira intorno.
+                Un club, non un corso: l&apos;inglese non è la materia, è la lingua in cui parli di cose che ti interessano. Ogni settimana, con lo stesso piccolo gruppo del tuo livello.
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
