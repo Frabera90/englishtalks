@@ -297,7 +297,7 @@ export default async function Landing() {
                 In italiano sai cosa dire. <span className="whitespace-nowrap">Qui lo dici</span> <Underlined><em>anche in inglese.</em></Underlined>
               </h1>
               <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
-                Il club di inglese per chi lavora. Ogni settimana, in un piccolo gruppo fisso del tuo livello, parli di lavoro, carriera e di tutto quello che ci gira intorno.
+                Il club dove ogni settimana parli inglese in un piccolo gruppo fisso del tuo livello: di lavoro, di idee e di tutto quello che ci gira intorno.
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
@@ -328,7 +328,7 @@ export default async function Landing() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[13.5px] text-muted">Professionisti tra i 25 e i 45 anni, dal B1 in su. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
+          <p className="mt-5 text-[13.5px] text-muted">Persone tra i 25 e i 45 anni, dal B1 in su. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
         </section>
 
         {/* Facts */}
