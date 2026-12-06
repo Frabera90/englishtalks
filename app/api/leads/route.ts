@@ -9,6 +9,7 @@ import { addLead } from "@/lib/store";
 import { BOOKABLES, openTalkBookable } from "@/data/sessions";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { errorResponse } from "@/lib/api";
+import { syncLeadToNotion } from "@/lib/notion";
 
 const Body = z.discriminatedUnion("kind", [
   z.object({
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
       await Promise.all([
         sendMail(bookingEmail(lead, session, talk, site, waitlist)),
         team ? sendMail(teamAlert(lead, session, site, waitlist, team)) : Promise.resolve(false),
+        syncLeadToNotion(lead, { id: session.id, title: session.title, kind: session.kind, date: talk?.date }),
       ]);
       return NextResponse.json({ ok: true, waitlist });
     } else if (data.kind === "test") {
@@ -73,10 +75,13 @@ export async function POST(req: Request) {
       await Promise.all([
         sendMail(testResultEmail(lead, r, site)),
         team ? sendMail(teamAlert(lead, session, site, false, team)) : Promise.resolve(false),
+        syncLeadToNotion(lead),
       ]);
       return NextResponse.json({ ok: true, level: r.level });
     } else {
-      await addLead({ id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() });
+      const lead: Lead = { id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() };
+      await addLead(lead);
+      await syncLeadToNotion(lead);
     }
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -8,7 +8,7 @@ import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
-  title: "English Talks — In italiano sai cosa dire. Qui lo dici anche in inglese.",
+  title: "English Talks — L'inglese ce l'hai. Ti manca con chi parlarlo.",
   description:
     "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di lavoro, idee e tutto ciò che ci gira intorno. Dal B1 in su. Open Talk gratuita per provare.",
 };
@@ -291,7 +291,7 @@ export default async function Landing() {
                 </a>
               )}
               <h1 className="display text-balance text-[40px] leading-[1] tracking-[-0.025em] sm:text-[56px] md:text-[62px]">
-                In italiano sai cosa dire. <span className="whitespace-nowrap">Qui lo dici</span> <Underlined><em>anche in inglese.</em></Underlined>
+                L&apos;inglese ce l&apos;hai. Ti manca <Underlined><em>con chi parlarlo.</em></Underlined>
               </h1>
               <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
                 Un club, non un corso: qui non vieni solo a praticare l&apos;inglese, ma a parlare in inglese di argomenti interessanti. Ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello.

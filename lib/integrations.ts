@@ -5,6 +5,7 @@ import { isSupabaseConfigured, supabaseUrl } from "./storage/supabase";
 import { instagramReady } from "./publish/instagram";
 import { linkedinReady } from "./publish/linkedin";
 import { mailerReady, mailerSender } from "./mailer";
+import { notionReady } from "./notion";
 
 export interface IntegrationStatus {
   key: string;
@@ -81,6 +82,16 @@ export function integrationStatus(): IntegrationStatus[] {
         ? `Attivo: le email partono da ${mailerSender()?.address} (${mailerSender()?.via}).`
         : "Non attivo: servono SMTP_USER (info@englishtalks.it), SMTP_PASSWORD (la password della casella) e SMTP_HOST (smtps.aruba.it).",
       envVars: ["SMTP_USER", "SMTP_PASSWORD", "SMTP_HOST", "SMTP_PORT", "NOTIFY_EMAIL"],
+    },
+    {
+      key: "notion",
+      name: "Notion (CRM di Antonio)",
+      role: "Ogni richiesta dal sito diventa una scheda in Persone; le prenotazioni anche in Sessioni e Presenze",
+      connected: notionReady(),
+      detail: notionReady()
+        ? "Collegato. Per copiare anche le richieste arrivate prima: POST /api/notion/backfill (si può rifare, non crea doppioni)."
+        : "Non collegato: crea un'integrazione interna su notion.so/profile/integrations, condividi con lei la pagina \"English Talks – CRM\" e metti il token su Vercel come NOTION_TOKEN.",
+      envVars: ["NOTION_TOKEN"],
     },
     {
       key: "brevo",
