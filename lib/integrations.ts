@@ -4,6 +4,7 @@ import { isTtsConfigured } from "./engine/tts";
 import { isSupabaseConfigured, supabaseUrl } from "./storage/supabase";
 import { instagramReady } from "./publish/instagram";
 import { linkedinReady } from "./publish/linkedin";
+import { mailerReady, mailerSender } from "./mailer";
 
 export interface IntegrationStatus {
   key: string;
@@ -73,13 +74,13 @@ export function integrationStatus(): IntegrationStatus[] {
     },
     {
       key: "gmail",
-      name: "Gmail",
+      name: "Email",
       role: "Email automatiche: conferme, avvisi a voi, link della call, accesso iscritti",
-      connected: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
-      detail: process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD
-        ? "Attivo: le email partono dal vostro Gmail."
-        : "Non attivo: servono l'indirizzo Gmail e una \"password per le app\" di Google (Account Google → Sicurezza → Verifica in due passaggi → Password per le app).",
-      envVars: ["GMAIL_USER", "GMAIL_APP_PASSWORD", "NOTIFY_EMAIL"],
+      connected: mailerReady(),
+      detail: mailerReady()
+        ? `Attivo: le email partono da ${mailerSender()?.address} (${mailerSender()?.via}).`
+        : "Non attivo: servono SMTP_USER (info@englishtalks.it), SMTP_PASSWORD (la password della casella) e SMTP_HOST (smtps.aruba.it).",
+      envVars: ["SMTP_USER", "SMTP_PASSWORD", "SMTP_HOST", "SMTP_PORT", "NOTIFY_EMAIL"],
     },
     {
       key: "brevo",

@@ -9,7 +9,7 @@ export const maxDuration = 120;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = (await params).id;
-  if (!mailerReady()) return NextResponse.json({ error: "Email non attive: aggiungi GMAIL_USER e GMAIL_APP_PASSWORD su Vercel." }, { status: 503 });
+  if (!mailerReady()) return NextResponse.json({ error: "Email non attive: aggiungi SMTP_USER, SMTP_PASSWORD e SMTP_HOST su Vercel." }, { status: 503 });
   const { talks } = await getOpenTalks({ includeHidden: true });
   const talk = talks.find((t) => t.id === id);
   if (!talk) return NextResponse.json({ error: "Open Talk non trovata" }, { status: 404 });

@@ -3,7 +3,7 @@ import type { Bookable, OpenTalk } from "@/data/sessions";
 import type { Lead, Member } from "@/lib/types";
 import { icsInvite, type Mail } from "@/lib/mailer";
 
-// The texts of the automatic emails. Plain, warm, short; signed by the team. Replies go to the team's Gmail.
+// The texts of the automatic emails. Plain, warm, short; signed by the team. Replies go to info@englishtalks.it.
 
 const SIGN = "A presto,\nIl team di English Talks\n(Rispondi a questa email per qualsiasi domanda.)";
 

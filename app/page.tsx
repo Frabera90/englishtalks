@@ -691,7 +691,7 @@ export default async function Landing() {
         </nav>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-muted">
           <a href="/area" className="hover:text-ink">Area iscritti</a>
-          <a href="mailto:englishtalksgroup@gmail.com" className="hover:text-ink">englishtalksgroup@gmail.com</a>
+          <a href="mailto:info@englishtalks.it" className="hover:text-ink">info@englishtalks.it</a>
           <a href="/privacy" className="hover:text-ink">Privacy</a>
           <span>© {new Date().getFullYear()} English Talks</span>
         </div>

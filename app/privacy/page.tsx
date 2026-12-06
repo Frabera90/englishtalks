@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <div className="mt-8 space-y-6 text-[15.5px] leading-relaxed [&_h2]:display [&_h2]:mb-2 [&_h2]:text-[22px]">
         <section>
           <h2>Chi tratta i tuoi dati</h2>
-          <p>English Talks, il club di conversazione in inglese dei suoi fondatori. Per qualsiasi domanda sui tuoi dati scrivi a <a className="underline" href="mailto:englishtalksgroup@gmail.com">englishtalksgroup@gmail.com</a>.</p>
+          <p>English Talks, il club di conversazione in inglese dei suoi fondatori. Per qualsiasi domanda sui tuoi dati scrivi a <a className="underline" href="mailto:info@englishtalks.it">info@englishtalks.it</a>.</p>
         </section>
         <section>
           <h2>Quali dati e perché</h2>
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Con chi li condividiamo</h2>
-          <p>Con nessuno a fini commerciali. Usiamo fornitori tecnici che li trattano per nostro conto: Vercel (il sito), Supabase (il database), Google (Gmail, per le email). Le sessioni dal vivo si fanno su piattaforme di videochiamata (es. Google Meet o Zoom), con le loro regole.</p>
+          <p>Con nessuno a fini commerciali. Usiamo fornitori tecnici che li trattano per nostro conto: Vercel (il sito), Supabase (il database), Aruba (la casella email info@englishtalks.it). Le sessioni dal vivo si fanno su piattaforme di videochiamata (es. Google Meet o Zoom), con le loro regole.</p>
         </section>
         <section>
           <h2>Per quanto tempo</h2>
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>I tuoi diritti</h2>
-          <p>Puoi chiedere di vedere, correggere, cancellare o portare via i tuoi dati, e opporti al loro uso, scrivendo a <a className="underline" href="mailto:englishtalksgroup@gmail.com">englishtalksgroup@gmail.com</a>. Puoi anche rivolgerti al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
+          <p>Puoi chiedere di vedere, correggere, cancellare o portare via i tuoi dati, e opporti al loro uso, scrivendo a <a className="underline" href="mailto:info@englishtalks.it">info@englishtalks.it</a>. Puoi anche rivolgerti al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
         </section>
       </div>
     </main>
