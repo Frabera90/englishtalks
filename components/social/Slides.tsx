@@ -40,8 +40,12 @@ function fit(text: string, steps: [number, number][], fallback: number) {
   for (const [max, size] of steps) if (len <= max) return size;
   return fallback;
 }
-/** Wide letters (m, w) take more room in the display serif: count them as one and a half. */
-const wide = (t: string) => t + "·".repeat(Math.ceil((t.match(/[mwMW]/g) ?? []).length * 0.6));
+/** The big false-friend word on a cover: as large as fits in ~940 px of the italic display serif
+ *  (about 0.48 em per letter; m and w count one and a half). */
+const wordSize = (t: string) => {
+  const len = t.length + (t.match(/[mwMW]/g) ?? []).length * 0.5;
+  return Math.max(110, Math.min(280, Math.floor(940 / (len * 0.48))));
+};
 const smart = (t: string) => t.replace(/(\w)'(\w)/g, "$1’$2").replace(/'/g, "’");
 
 /* ---------- type styles: three clearly different voices ---------- */
@@ -470,7 +474,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
     return [
       <Frame key="cover" t={INK_BG} corner={tag(f.name, LIME)}>
         <p style={{ ...headline(fit(post.hook, [[60, 66]], 56), PAPER, { fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.015em" }), marginTop: 80, maxWidth: 760 }}><Em value={post.hook} /></p>
-        <p style={{ ...headline(fit(wide(c.word), [[8, 280], [12, 220]], 170), LIME, { fontStyle: "italic", fontWeight: 760 }), marginTop: "auto", marginBottom: 50 }}>
+        <p style={{ ...headline(wordSize(c.word), LIME, { fontStyle: "italic", fontWeight: 760 }), marginTop: "auto", marginBottom: 50 }}>
           <span style={{ position: "relative", display: "inline-block" }}>{smart(c.word)}<MarkSvg mark="sparks" color={PAPER} /></span>
         </p>
         <p style={text(32, PAPER, { fontWeight: 700 })}>Sembra facile. Non lo è <span style={{ color: LIME }}>→</span></p>
