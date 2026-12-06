@@ -5,8 +5,8 @@ import { openTalkBookable } from "@/data/sessions";
 import { getNextOpenTalk } from "@/lib/openTalks";
 
 export const metadata = {
-  title: "Test di livello · English Talks",
-  description: "Cinque minuti per scoprire il tuo gruppo nel club: B1 o B2. Domande sull'inglese del lavoro, gratis.",
+  title: "Sei pronto per il club? Il test · English Talks",
+  description: "Tre minuti, con un ascolto: scopri se sei pronto per il club di conversazione online e in quale gruppo ti trovi meglio, B1 o B2. Gratis.",
 };
 
 export const revalidate = 300;

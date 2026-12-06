@@ -4,13 +4,13 @@ La macchina che, da sola, **scrive** i post della settimana dopo, **prepara i fi
 
 ## Come funziona
 
-- **Tre volte al giorno** (circa 08:40, 12:40 e 18:40, ora di Roma) parte un lavoro su GitHub Actions (`.github/workflows/social-autopilot.yml`, script `scripts/autopilot/run.mjs`).
+- **Tre volte al giorno** (circa 08:40, 15:40 e 18:40, ora di Roma) parte un lavoro su GitHub Actions (`.github/workflows/social-autopilot.yml`, script `scripts/autopilot/run.mjs`).
 - Chiede al sito cosa fare (`/api/automation/social`). Il sito decide tutto: modo, approvazioni, orari.
 - **Scrive** i post mancanti della settimana in corso (solo quelli ancora da uscire) e della settimana dopo, fino a 8 per passaggio; per i reel registra anche la voce. Servono i crediti Anthropic (circa 3 $ al mese) ed ElevenLabs.
 - **Prepara i file** dei post arrivati all'ora di uscita, aprendo la pagina `/render/social/<id>` in un browser vero: le slide in JPEG (Instagram), un PDF (LinkedIn), il reel registrato e convertito in MP4 con ffmpeg. I file vanno nel bucket `media` di Supabase.
 - **Pubblica** con le API ufficiali: Instagram (carosello o reel) e la pagina aziendale LinkedIn (documento PDF). Nello Studio, sotto ogni post: quando esce, oppure "Pubblicato" con il link.
 
-Orari di uscita: Instagram 08:30 (primo post) e 18:30 (secondo), LinkedIn 12:30. Un post più vecchio di 30 ore viene saltato, non pubblicato fuori giornata.
+Orari di uscita: Instagram 08:30 (primo post) e 18:30 (secondo), LinkedIn 15:30 (dal 7 dicembre: gli studi 2026 danno il pomeriggio come fascia migliore su LinkedIn). Un post più vecchio di 30 ore viene saltato, non pubblicato fuori giornata.
 
 ## I tre modi (`SOCIAL_AUTOPILOT` su Vercel)
 

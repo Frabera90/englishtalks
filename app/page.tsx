@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { BOOKABLES, openTalkBookable, type Tint } from "@/data/sessions";
-import { LAUNCH_EUR, SESSION_EUR, WEEKLY_TOPICS } from "@/data/weeklyTopics";
+import { LAUNCH_EUR, PLANS, SESSION_DAYS, SESSION_EUR, SESSION_PLACE, WEEKLY_TOPICS, perSession } from "@/data/weeklyTopics";
 import { bookingCounts, upcomingOpenTalks } from "@/lib/openTalks";
 import { TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
@@ -8,7 +8,7 @@ import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
-  title: "English Talks — In italiano sai cosa dire. Qui lo dici anche in inglese.",
+  title: "English Talks — L'inglese ce l'hai. Ti manca con chi parlarlo.",
   description:
     "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di lavoro, idee e tutto ciò che ci gira intorno. Dal B1 in su. Open Talk gratuita per provare.",
 };
@@ -185,7 +185,7 @@ function TopicBand() {
 
 const FACTS = [
   { big: "3–5", small: "persone del tuo livello" },
-  { big: "60′", small: "dal vivo, ogni settimana" },
+  { big: "60′", small: "online, dal vivo" },
   { big: `€${LAUNCH_EUR}`, small: "a sessione, prezzo di lancio" },
   { big: "B1+", small: "dal B1 in su" },
 ];
@@ -223,7 +223,7 @@ const TERRITORY_TILES: { name: (typeof TERRITORIES)[number]; tint: Tint; ask: st
   { name: "Carriera e crescita", tint: "lilac", ask: "If you could change job tomorrow, what would you do?", topics: ["Changing jobs at 35", "Freelance or employee?"] },
   { name: "Soldi e costo della vita", tint: "coral", ask: "What will you never spend less on?", topics: ["Let's talk about salaries", "Side projects: passion or pressure?"] },
   { name: "Tech e AI", tint: "lime", ask: "What did you ask AI this week?", topics: ["Is AI making us lazy at work?", "Always on Slack?"] },
-  { name: "Benessere ed equilibrio", tint: "lilac", ask: "Would you take a four-day week for less money?", topics: ["Emails at night?", "What does success mean to you?"] },
+  { name: "Benessere ed equilibrio", tint: "lilac", ask: "Would you take a four-day week for less money?", topics: ["Running, gym or nothing?", "What does success mean to you?"] },
   { name: "Mondo e cultura", tint: "coral", ask: "Which city would you move to tomorrow, and why?", topics: ["Working abroad: would you go?", "A place that changed me"] },
 ];
 
@@ -232,8 +232,8 @@ const WEEK = [
     body: "Un audio di 7–8 minuti al tuo livello, con il testo: due persone discutono il tema della settimana." },
   { when: "Prima della sessione", title: "Ti prepari", tint: "lime" as Tint, photo: "", alt: "",
     body: "Le frasi da usare e la missione della settimana: una piccola ricerca o una domanda da fare, da raccontare al gruppo." },
-  { when: "Giovedì · 60 minuti", title: "Parli", tint: "lime" as Tint, photo: "videocall", alt: "Una sessione in videochiamata con tre partecipanti",
-    body: "Con il tuo gruppo e il tutor. Arrivi sapendo cosa dire, quindi parli davvero." },
+  { when: "La tua sera · 60 minuti online", title: "Parli", tint: "lime" as Tint, photo: "videocall", alt: "Una sessione in videochiamata con tre partecipanti",
+    body: "Su Zoom, in un piccolo gruppo del tuo livello, con il tutor. Arrivi sapendo cosa dire, quindi parli davvero." },
   { when: "Venerdì", title: "Rivedi", tint: "coral" as Tint, photo: "dopo", alt: "Una persona registra sorridendo un messaggio vocale al telefono",
     body: "Il tuo riepilogo: cosa hai detto bene, le tue 3 correzioni, un piccolo compito." },
 ];
@@ -248,17 +248,26 @@ const SESSION_FLOW = [
 
 const FAQ = [
   { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e arrivi preparato: frasi e missione le hai già fatte. Si parte da cose semplici." },
-  { q: "Devo venire tutte le settimane?", a: "No. Ogni settimana c'è un tema nuovo: prenoti quelli che ti interessano. Chi viene spesso ritrova facce note, e ne conosce di nuove." },
+  { q: "Devo venire tutte le settimane?", a: "No. Puoi venire una volta sola, prendere un carnet da 4 sessioni da usare quando vuoi, oppure seguire il percorso di 8 settimane. Chi viene spesso ritrova facce note, e ne conosce di nuove." },
+  { q: "Dove e quando?", a: "Online, su Zoom: ti basta un computer o il telefono con le cuffie. Le sessioni durano 60 minuti, la sera (martedì, mercoledì e giovedì). Il link arriva per email il giorno prima." },
   { q: "Cos'è la missione della settimana?", a: "Una piccola cosa da fare prima della sessione: una ricerca, una domanda a un collega, un annuncio da trovare. In sessione la racconti al gruppo: è da lì che parte la conversazione." },
   { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo." },
   { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana su temi che ti interessano torna fluido in fretta, e non si arrugginisce più." },
-  { q: "Si parla solo di lavoro?", a: "No: lavoro, innovazione, soldi, vita all'estero, benessere, cultura. Mai di politica." },
-  { q: "Che livello serve?", a: "Dal B1 in su. Per ora i gruppi sono B1 e B2; il gruppo avanzato (C1–C2) arriva presto. Non è adatto a chi parte da zero. Non sai il tuo livello? Fai il test: 5 minuti, gratis." },
+  { q: "Si parla solo di lavoro?", a: "No. Il lavoro è il punto di partenza, poi tutto quello che ti fa crescere: carriera, soldi, tecnologia, benessere e sport, viaggi, vita all'estero, cultura. Mai di politica." },
+  { q: "Che livello serve?", a: "Dal B1 in su. Per ora i gruppi sono B1 e B2; il gruppo avanzato (C1–C2) arriva presto. Non è adatto a chi parte da zero. Non sai se sei pronto? Fai il test: pochi minuti, gratis." },
   { q: "Quando pago?", a: "Ora riservi solo il posto. Ti scriviamo con giorno, orario e link per pagare: paghi solo dopo la conferma." },
 ];
 
 // Open Talks are edited in the Studio; saving there refreshes this page right away.
 export const revalidate = 300;
+
+// Illustrative photos for the weekly themes (generated images, not members).
+const TOPIC_ALT: Record<string, string> = {
+  "habits-that-stuck": "Una ragazza seduta sul tappeto di casa scrive i suoi propositi su un quaderno",
+  "renting-abroad": "Una coppia sorridente con le chiavi di un appartamento nuovo, tra gli scatoloni",
+  "office-home-cafe": "Un ragazzo lavora al portatile in un caffè all'aperto, con le cuffie al collo",
+  "worth-paying-for": "Due amiche al tavolino di un bar parlano di una borsa appena comprata",
+};
 
 export default async function Landing() {
   const openTalks = await upcomingOpenTalks();
@@ -282,10 +291,14 @@ export default async function Landing() {
                 </a>
               )}
               <h1 className="display text-balance text-[40px] leading-[1] tracking-[-0.025em] sm:text-[56px] md:text-[62px]">
-                In italiano sai cosa dire. <span className="whitespace-nowrap">Qui lo dici</span> <Underlined><em>anche in inglese.</em></Underlined>
+                L&apos;inglese ce l&apos;hai. Ti manca <Underlined><em>con chi parlarlo.</em></Underlined>
               </h1>
               <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
                 Un club, non un corso: qui non vieni solo a praticare l&apos;inglese, ma a parlare in inglese di argomenti interessanti. Ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello.
+              </p>
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-bold text-ink-2">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden className="h-2 w-2 rounded-full bg-[#7cc21f]" />{SESSION_PLACE} · 60 minuti</span>
+                <span className="whitespace-nowrap"><span aria-hidden className="hidden sm:inline">· </span>{SESSION_DAYS}</span>
               </p>
               <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions talk={heroTalk} />
@@ -397,12 +410,17 @@ export default async function Landing() {
               <Eyebrow>I prossimi temi</Eyebrow>
               <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Next on <Underlined>the table.</Underlined></h2>
             </div>
-            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo. Scegli quelli che ti interessano e prenoti solo quelle settimane. Si parte a gennaio.</p>
+            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo, online. Vieni una volta sola, prendi un carnet o segui tutto il percorso: decidi tu. Si parte a gennaio.</p>
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {WEEKLY_TOPICS.map((t, i) => (
-              <li key={t.id} className={`reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-6 sm:w-auto ${TINT[t.tint].card}`}>
+              <li key={t.id} className={`reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-3 sm:w-auto ${TINT[t.tint].card}`}>
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px]">
+                  <Image src={`/photos/topics/${t.id}.webp`} alt={TOPIC_ALT[t.id] ?? ""} fill className="object-cover" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" />
+                </div>
+                <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
                 <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Settimana {i + 1} · {t.territory}</p>
+                <p className="mt-1 text-[12px] font-bold text-ink-2/80">Online · 60′ · €{LAUNCH_EUR}</p>
                 <h3 className="display mt-2 text-[28px] leading-[1.02]">{t.title}</h3>
                 <p className="mt-1 text-[14.5px] font-semibold text-ink-2">{t.it}</p>
                 <div className="mt-4 rounded-[16px] bg-white/75 px-4 py-3">
@@ -410,6 +428,7 @@ export default async function Landing() {
                   <p className="mt-0.5 text-[13.5px] leading-snug">{t.mission}</p>
                 </div>
                 <div className="mt-auto pt-5"><BookButton session={bookable(`week-${t.id}`)} label="Prenota questa settimana" className="btn btn-ghost bg-white/70" /></div>
+                </div>
               </li>
             ))}
           </ol>
@@ -455,7 +474,7 @@ export default async function Landing() {
           </div>
 
           <div className="reveal mt-14 rounded-[30px] bg-ink p-7 text-paper md:p-10">
-            <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">L&apos;ora di giovedì</p>
+            <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.12em] text-lime">L&apos;ora dal vivo, online</p>
             <h3 className="display mb-8 text-[32px] leading-[1.02] text-paper md:text-[44px]">Sixty minutes, <em className="text-lime">all talking.</em></h3>
             <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {SESSION_FLOW.map((f, i) => (
@@ -475,9 +494,9 @@ export default async function Landing() {
           <div className="mb-8 grid gap-4 md:grid-cols-2 md:items-end">
             <div>
               <Eyebrow>Di cosa si parla</Eyebrow>
-              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Work, and <Underlined>everything around it.</Underlined></h2>
+              <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Everything that <Underlined>makes you grow.</Underlined></h2>
             </div>
-            <p className="max-w-md text-[16px] text-ink-2">Il lavoro è il punto di partenza, non il confine. Domande vere, che fanno venire voglia di dire la tua. Mai politica.</p>
+            <p className="max-w-md text-[16px] text-ink-2">Si parte dal lavoro e si arriva ovunque: carriera, soldi, tecnologia, benessere e sport, viaggi e vita all&apos;estero. Tutto quello che ti fa crescere, senza lezioni né coaching. Mai politica.</p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TERRITORY_TILES.map((t) => (
@@ -543,12 +562,21 @@ export default async function Landing() {
             <div className="grid gap-3">
               <div className="reveal relative overflow-hidden rounded-[26px] bg-ink p-7 text-paper">
                 <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -bottom-10 -right-5 h-auto w-20" />
-                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Prezzo di lancio</span>
-                <p className="relative mt-5"><span className="display text-[64px] leading-none text-paper">€{LAUNCH_EUR}</span> <span className="text-[15px] font-bold">/ sessione</span> <span className="ml-1 text-[15px] text-paper/60 line-through">€{SESSION_EUR}</span></p>
-                <ul className="relative mt-4 space-y-1.5 text-[14px] text-paper/85">
-                  {["60 minuti dal vivo, in un piccolo gruppo del tuo livello", "Audio, frasi e missione della settimana", "Il tuo riepilogo dopo la sessione", "Prenoti solo le settimane che vuoi"].map((v) => <li key={v} className="flex gap-2"><Dot />{v}</li>)}
+                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Prezzi di lancio</span>
+                <p className="relative mt-4 text-[14px] text-paper/80">Ogni sessione: 60 minuti online, dal vivo, in un piccolo gruppo del tuo livello, con audio, frasi, missione e il tuo riepilogo.</p>
+                <ul className="relative mt-5 grid gap-2.5">
+                  {PLANS.map((p) => (
+                    <li key={p.id} className={`rounded-[18px] p-4 ${p.id === "pack-4" ? "bg-lime text-ink" : "bg-paper/[0.08]"}`}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <p className="text-[15px] font-extrabold">{p.name}</p>
+                        <p><span className="display text-[34px] leading-none">€{p.launch}</span> <span className={`text-[13px] line-through ${p.id === "pack-4" ? "text-ink/50" : "text-paper/50"}`}>€{p.full}</span></p>
+                      </div>
+                      <p className={`mt-1 text-[13px] ${p.id === "pack-4" ? "text-ink-2" : "text-paper/75"}`}>{p.note}{p.sessions > 1 ? ` €${perSession(p.launch, p.sessions)} a sessione.` : ""}</p>
+                      {p.sessions > 1 && <div className="mt-3"><BookButton session={bookable(p.id)} label={`Prenota il ${p.id === "pack-4" ? "carnet" : "percorso"}`} className={`btn ${p.id === "pack-4" ? "btn-ghost bg-white/80" : "btn-lime"} !py-2 text-[13.5px]`} /></div>}
+                    </li>
+                  ))}
                 </ul>
-                <div className="relative mt-6"><a href="#prossimi" className="btn btn-lime">Scegli il tuo tema <span aria-hidden>→</span></a></div>
+                <div className="relative mt-5"><a href="#prossimi" className="btn btn-lime">Scegli il tuo primo tema <span aria-hidden>→</span></a></div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="reveal rounded-[26px] bg-[#ffe9e4] p-6">
@@ -567,7 +595,7 @@ export default async function Landing() {
                 <p className="text-[14px]"><strong>Per aziende:</strong> il club per il tuo team.</p>
                 <BookButton session={bookable("company")} label="Scrivici" className="btn btn-ghost shrink-0" />
               </div>
-              <p className="px-1 text-[12.5px] text-muted">Prezzo di lancio per le prime settimane, confermato prima di qualsiasi pagamento.</p>
+              <p className="px-1 text-[12.5px] text-muted">Prezzi di lancio per le prime settimane, poi €15, €52 e €96. Il prezzo ti viene confermato prima di qualsiasi pagamento.</p>
             </div>
             <div id="faq" className="scroll-mt-24 rounded-[26px] border border-line bg-card p-2">
               <h3 className="sr-only">Domande frequenti</h3>
@@ -642,7 +670,7 @@ function HeroActions({ talk }: { talk?: ReturnType<typeof openTalkBookable> }) {
       {talk
         ? <BookButton session={talk} label="Prenota un'Open Talk gratuita" className="btn btn-lime justify-center !px-6 !py-4 text-[15.5px] shadow-[0_14px_30px_-14px_rgba(124,194,31,0.9)]" />
         : <a href="#open-talks" className="btn btn-lime justify-center !px-6 !py-4 text-[15.5px]">Vieni a un&apos;Open Talk gratuita <span aria-hidden>→</span></a>}
-      <BookButton session={bookable("trial-week")} label="Prova gratis una settimana" className="btn btn-ghost justify-center bg-white/70 !px-6 !py-4 text-[15.5px]" />
+      <a href="/livello" className="btn btn-ghost justify-center bg-white/70 !px-6 !py-4 text-[15.5px]">Fai il test: sei pronto per il club? <span aria-hidden>→</span></a>
     </>
   );
 }

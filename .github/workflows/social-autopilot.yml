@@ -1,12 +1,12 @@
 name: Social autopilot
 
 # Writes, renders and publishes the English Talks social posts. Every rule (mode, approval,
-# times) lives on the site: this job only asks it what to do. Rome times ≈ 08:40, 12:40, 18:40
+# times) lives on the site: this job only asks it what to do. Rome times ≈ 08:40, 15:40, 18:40
 # in winter (one hour later in summer, which is fine: posts go out when their time has passed).
 on:
   schedule:
     - cron: "40 7 * * *"
-    - cron: "40 11 * * *"
+    - cron: "40 14 * * *"
     - cron: "40 17 * * *"
   workflow_dispatch:
     inputs:

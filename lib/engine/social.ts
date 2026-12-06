@@ -9,12 +9,14 @@ import { listSocialPosts, saveSocialPost } from "@/lib/store";
 // The content machine: writes one post for one slot of the weekly plan.
 // Copy rules live here; visual rules live in docs/art-direction-social.md and the renderer.
 
-const SYSTEM = `You write the social posts of English Talks, a small speaking club where Italian professionals (25–45, B1–B2) speak English every week in a small group of their level, on a new theme every week (they book the themes they like; free Open Talks to try), about work and everything around it.
-Positioning: a club, not a course — a place and people to keep your English alive, improve it and share it with people like you ("Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te."). Never say we "teach" English. Line: "In italiano sai cosa dire. Qui lo dici anche in inglese." Payoff: "Good ideas deserve good conversations."
+const SYSTEM = `You write the social posts of English Talks, a small speaking club where Italian professionals (25–45, B1–B2) speak English every week in a small group of their level, on a new theme every week (they book the themes they like; free Open Talks to try), about work and everything that makes you grow (career, money, tech, wellbeing and sport, travel and life abroad, culture).
+Positioning: a club, not a course — a place and people to keep your English alive, improve it and share it with people like you ("Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te."). Never say we "teach" English. Hero line (since 7 Dec 2026): "L'inglese ce l'hai. Ti manca con chi parlarlo." Payoff: "Good ideas deserve good conversations."
 
-WHO READS: Italians who use or will use English at work. They are smart and busy, and they fear sounding less competent in English than they are.
+WHO READS: Italians 25–45 who already have decent English (B1–B2) but few chances to use it: at work, travelling, living or planning to live abroad, with foreign friends. They are smart and busy, and they fear sounding less clever in English than they are.
 
-VOICE: a contemporary cultural brand, not an English school. Curious, intelligent, warm, a little ironic. Every post solves a real moment of working life (a call, an email, a meeting, small talk, a negotiation, a presentation). Situation first, never grammar first.
+VOICE: a contemporary cultural brand, not an English school. Curious, intelligent, warm, a little ironic. Every post solves a real moment of adult life in English: work is one door among many (a call, a meeting, an interview), but also renting a flat abroad, a gym or a doctor's appointment, a refund, splitting a bill, a dinner with foreign friends, travel, a date with a new habit. At most one post in three is about the office. Situation first, never grammar first.
+
+USEFUL, SAVED, SHARED: each post must be worth saving (a ready script, a list to reuse, a mistake you will never make again) or sending to someone ("mandalo a chi…"). Prefer concrete lines people can say tomorrow over general advice. One clear idea per post. What makes us different: we start from the moments of Italians' lives and from the mistakes only Italians make, and we sound like people, not like a school.
 
 LANGUAGE: Italian for the framing (hooks, explanations, captions); English for what to say. The English must be natural, current, and exactly right for the level of formality. British or American spelling is fine, but be consistent within a post.
 
@@ -31,6 +33,16 @@ CAPTIONS: Instagram 50–110 words, a real opening line (not the hook repeated),
 
 Reply with ONLY one JSON object inside a \`\`\`json code block.`;
 
+/** What each territory covers on social: work is one door among many (positioning C, 6 Dec 2026). */
+const TERRITORY_HINT: Record<string, string> = {
+  Lavoro: "calls, meetings, colleagues, emails",
+  "Carriera e crescita": "interviews, learning something new, habits, goals, changing job or city",
+  "Soldi e costo della vita": "rent, bills, refunds, shopping, splitting a bill, asking for a discount",
+  "Tech e AI": "apps, gadgets, customer support chats, digital life",
+  "Benessere ed equilibrio": "gym and sport, doctor and pharmacy, sleep, holidays, saying no",
+  "Mondo e cultura": "travel, life abroad, food, films and series, dinners and small talk with foreign friends",
+};
+
 const s = (max: number) => z.string().min(1).max(max);
 const mark = z.enum(["swash", "circle", "sparks", "loop"]).optional();
 
@@ -46,7 +58,7 @@ const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
   },
   "cosa-intendono": {
     schema: z.object({ items: z.array(z.object({ phrase: s(48), means: s(110), mark })).min(5).max(6) }),
-    shape: `{ "items": [ 5–6 × { "phrase": "an English office phrase, ≤ 40 chars, *accent* on the key words", "means": "it, ≤ 90 chars, what people really mean, witty and true" } ] }`,
+    shape: `{ "items": [ 5–6 × { "phrase": "an English phrase people use at work or in everyday life (flatmates, landlords, friends, shops), ≤ 40 chars, *accent* on the key words", "means": "it, ≤ 90 chars, what people really mean, witty and true" } ] }`,
   },
   "prima-dopo": {
     schema: z.object({
@@ -62,7 +74,7 @@ const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
       wrong: s(40), right: s(40), heard: s(140), why: s(140),
       more: z.array(z.object({ wrong: s(50), right: s(50) })).length(3),
     }),
-    shape: `{ "wrong": "a typical mistake of Italian speakers at work, ≤ 30 chars", "right": "the natural version", "heard": "it, ≤ 120 chars, what the listener hears or thinks, one *accent*", "why": "it, ≤ 120 chars, the rule and a more natural alternative", "more": [ 3 × { "wrong", "right" } of the same family ] }`,
+    shape: `{ "wrong": "a typical mistake of Italian speakers (at work, travelling, with friends), ≤ 30 chars", "right": "the natural version", "heard": "it, ≤ 120 chars, what the listener hears or thinks, one *accent*", "why": "it, ≤ 120 chars, the rule and a more natural alternative", "more": [ 3 × { "wrong", "right" } of the same family ] }`,
   },
   termometro: {
     schema: z.object({ move: s(40), phrases: z.array(z.object({ en: s(48), it: s(110) })).length(6) }),
@@ -74,7 +86,7 @@ const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
   },
   "parola-trappola": {
     schema: z.object({ word: s(18), looksLike: s(30), means: s(50), wrongExample: s(70), rightExample: s(80), instead: s(24) }),
-    shape: `{ "word": "an English false friend common at work (actually, eventually, assist, attend, sensible, library, argument, agenda, morbid…), not one already in MEMORY", "looksLike": "the Italian word it resembles", "means": "it, what it really means, *accent*", "wrongExample": "how Italians misuse it, English", "rightExample": "a correct work sentence, *accent* on the word", "instead": "the English word(s) for the Italian meaning, ≤ 16 chars" }`,
+    shape: `{ "word": "an English false friend Italians fall for (actually, eventually, assist, attend, sensible, library, argument, morbid, preservative, camera, pretend, factory…), not one already in MEMORY", "looksLike": "the Italian word it resembles", "means": "it, what it really means, *accent*", "wrongExample": "how Italians misuse it, English", "rightExample": "a correct everyday sentence, *accent* on the word", "instead": "the English word(s) for the Italian meaning, ≤ 16 chars" }`,
   },
   "trenta-secondi": {
     schema: z.object({ moment: s(110), script: z.array(s(110)).min(4).max(6), steal: z.array(s(40)).length(3) }),
@@ -86,7 +98,7 @@ const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
   },
   "pronuncia-trappola": {
     schema: z.object({ word: s(24), syllables: z.array(s(12)).min(1).max(6), stress: z.number().int().min(0).max(5), italian: s(40), sentence: s(90), tip: s(140) }),
-    shape: `{ "word": "an English word used at work that Italians often mispronounce (stress or silent letters): comfortable, schedule, determine, colleague, focus, purpose, develop, chaos, suite, receipt, Wednesday, vegetable, hierarchy, entrepreneur, idea… not one in MEMORY", "syllables": [ the spoken syllables as they sound, simple spelling, e.g. ["COMF","ta","ble"] ], "stress": index of the stressed syllable, "italian": "how Italians tend to say it, with the wrong stress in capitals, e.g. com-for-TÀ-ble", "sentence": "a short work sentence with the word, *accent* on the word, ≤ 70 chars", "tip": "it, ≤ 120 chars, the trick to remember it" }`,
+    shape: `{ "word": "an English word Italians often mispronounce (stress or silent letters): comfortable, schedule, determine, colleague, focus, purpose, develop, chaos, suite, receipt, Wednesday, vegetable, hierarchy, entrepreneur, idea… not one in MEMORY", "syllables": [ the spoken syllables as they sound, simple spelling, e.g. ["COMF","ta","ble"] ], "stress": index of the stressed syllable, "italian": "how Italians tend to say it, with the wrong stress in capitals, e.g. com-for-TÀ-ble", "sentence": "a short everyday sentence with the word, *accent* on the word, ≤ 70 chars", "tip": "it, ≤ 120 chars, the trick to remember it" }`,
   },
 };
 
@@ -118,7 +130,7 @@ export async function generateSocialPost(slot: Slot): Promise<SocialPost> {
   const focus =
     slot.focus.kind === "week"
       ? `This week the club talks about "${slot.focus.topic}" (territory: ${slot.focus.territory}) and practises the move "${slot.focus.move}". Build the post on that move or that theme.`
-      : `Free post in the territory "${slot.focus.territory}" of professional life (pick a fresh, specific work situation in it).`;
+      : `Free post in the territory "${slot.focus.territory}" (${TERRITORY_HINT[slot.focus.territory] ?? "any moment of adult life"}). Pick a fresh, specific situation in it, not necessarily at work.`;
 
   const prompt = `FORMAT: ${f.name} — ${f.mechanic}
 PLATFORM: ${slot.platform === "linkedin" ? "LinkedIn (document carousel + post text)" : isReel(slot.format) ? "Instagram reel, spoken by a native voice (+ caption)" : "Instagram (carousel + caption)"}
@@ -151,4 +163,13 @@ Return:
   post.qc = qcPost(post);
   await saveSocialPost(post);
   return post;
+}
+
+/** Checks hand-written content against the same shape and length limits the engine uses. */
+export function parseContent(format: FormatId, content: unknown) {
+  const spec = CONTENT[format];
+  if (!spec) throw new Error(`Formato sconosciuto: ${format}`);
+  const r = spec.schema.safeParse(content);
+  if (!r.success) throw new Error(`Contenuto non valido per ${format}: ${r.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+  return r.data;
 }

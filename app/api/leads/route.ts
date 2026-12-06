@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { bookingEmail, teamAlert } from "@/lib/emails";
+import { bookingEmail, teamAlert, testResultEmail } from "@/lib/emails";
+import { resultNote, scorePlacement } from "@/data/placement";
 import { notifyAddress, sendMail, siteUrl } from "@/lib/mailer";
 import type { Lead } from "@/lib/types";
 import { revalidatePath } from "next/cache";
@@ -8,6 +9,7 @@ import { addLead } from "@/lib/store";
 import { BOOKABLES, openTalkBookable } from "@/data/sessions";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { errorResponse } from "@/lib/api";
+import { syncLeadToNotion } from "@/lib/notion";
 
 const Body = z.discriminatedUnion("kind", [
   z.object({
@@ -18,6 +20,15 @@ const Body = z.discriminatedUnion("kind", [
     level: z.enum(["A2", "B1", "B2", "C1", "C2", "Non so"]),
     note: z.string().trim().max(500).optional(),
     website: z.string().optional(), // honeypot
+  }),
+  z.object({
+    kind: z.literal("test"),
+    name: z.string().trim().min(2, "Scrivi il tuo nome").max(80),
+    email: z.email("Email non valida"),
+    whatsapp: z.string().trim().max(30).optional(),
+    answers: z.record(z.string(), z.number().int().min(0).max(3)),
+    self: z.number().int().min(0).max(3).optional(),
+    website: z.string().optional(),
   }),
   z.object({
     kind: z.literal("newsletter"),
@@ -49,10 +60,28 @@ export async function POST(req: Request) {
       await Promise.all([
         sendMail(bookingEmail(lead, session, talk, site, waitlist)),
         team ? sendMail(teamAlert(lead, session, site, waitlist, team)) : Promise.resolve(false),
+        syncLeadToNotion(lead, { id: session.id, title: session.title, kind: session.kind, date: talk?.date }),
       ]);
       return NextResponse.json({ ok: true, waitlist });
+    } else if (data.kind === "test") {
+      // The entry test, scored again here from the answers: the email and the Studio get the real result.
+      const r = scorePlacement(data.answers, data.self);
+      const session = { id: "level-test", title: "Test di livello", eyebrow: "Risultato del test" };
+      const note = `${resultNote(r, data.answers)}${data.whatsapp ? ` · WhatsApp ${data.whatsapp}` : ""}`;
+      const lead: Lead = { id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: r.level, note, phone: data.whatsapp || undefined, createdAt: new Date().toISOString() };
+      await addLead(lead);
+      const site = siteUrl(req);
+      const team = notifyAddress();
+      await Promise.all([
+        sendMail(testResultEmail(lead, r, site)),
+        team ? sendMail(teamAlert(lead, session, site, false, team)) : Promise.resolve(false),
+        syncLeadToNotion(lead),
+      ]);
+      return NextResponse.json({ ok: true, level: r.level });
     } else {
-      await addLead({ id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() });
+      const lead: Lead = { id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() };
+      await addLead(lead);
+      await syncLeadToNotion(lead);
     }
     return NextResponse.json({ ok: true });
   } catch (err) {

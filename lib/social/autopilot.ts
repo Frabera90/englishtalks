@@ -3,7 +3,7 @@ import { weekStart } from "./plan";
 import { isReel } from "./formats";
 
 // Autopilot rules shared by the server and the Studio: when each post goes out, and which posts may go.
-// Times are Rome time; the scheduled runner (GitHub Actions) passes at about 08:40, 12:40 and 18:40.
+// Times are Rome time; the scheduled runner (GitHub Actions) passes at about 08:40, 15:40 and 18:40.
 
 export type AutopilotMode = "off" | "approved" | "auto";
 
@@ -19,7 +19,7 @@ export function slotOf(post: Pick<SocialPost, "id" | "platform">): "ig" | "li" |
   return post.platform === "linkedin" ? "li" : "ig";
 }
 
-export const SLOT_TIME = { ig: "08:30", li: "12:30", ig2: "18:30" } as const;
+export const SLOT_TIME = { ig: "08:30", li: "15:30", ig2: "18:30" } as const;
 
 /** Converts a Rome wall-clock time ("2026-12-17T19:00") to the real instant. */
 export function romeInstant(local: string) {

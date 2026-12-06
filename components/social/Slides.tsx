@@ -40,6 +40,12 @@ function fit(text: string, steps: [number, number][], fallback: number) {
   for (const [max, size] of steps) if (len <= max) return size;
   return fallback;
 }
+/** The big false-friend word on a cover: as large as fits in ~940 px of the italic display serif
+ *  (about 0.48 em per letter; m and w count one and a half). */
+const wordSize = (t: string) => {
+  const len = t.length + (t.match(/[mwMW]/g) ?? []).length * 0.5;
+  return Math.max(110, Math.min(280, Math.floor(940 / (len * 0.48))));
+};
 const smart = (t: string) => t.replace(/(\w)'(\w)/g, "$1’$2").replace(/'/g, "’");
 
 /* ---------- type styles: three clearly different voices ---------- */
@@ -160,11 +166,11 @@ function Closing({ post, page, total, head, t = INK_BG }: { post: SocialPost; pa
       </div>
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 26, maxWidth: 820 }}>
         <p style={text(40, t.fg, { fontWeight: 600 })}>
-          English Talks è un club online: ogni settimana parli inglese, di lavoro e non solo, in piccoli gruppi di 3–5 persone con un tutor.
+          English Talks è un club online: ogni settimana parli inglese su un tema nuovo, in piccoli gruppi di 3–5 persone con un tutor.
           Si inizia con una Open Talk gratuita. {post.platform === "linkedin" ? "Trovi il link nel nostro profilo." : "Link in bio."}
         </p>
         <div style={{ height: 3, background: t.dark ? LIME : INK, width: 120 }} />
-        <p style={text(30, t.fg, { opacity: 0.85 })}>Salvalo per {post.format === "prima-dopo" ? "la prossima email" : "la prossima call"} e mandalo a chi ne ha bisogno.</p>
+        <p style={text(30, t.fg, { opacity: 0.85 })}>Salvalo per {post.format === "prima-dopo" ? "il prossimo messaggio" : "la prossima volta"} e mandalo a chi ne ha bisogno.</p>
       </div>
     </Frame>
   );
@@ -262,7 +268,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           {tag("La formula", INK)}
           <p style={headline(fit(c.formula, [[60, 132], [100, 110]], 90), INK)}><Em value={c.formula} mark="swash" markColor={CORAL} /></p>
         </div>
-        <p style={{ ...text(34, INK, { fontWeight: 600 }), marginTop: "auto", maxWidth: 620 }}>Funziona per ogni aggiornamento: in call, in chat, in riunione.</p>
+        <p style={{ ...text(34, INK, { fontWeight: 600 }), marginTop: "auto", maxWidth: 620 }}>Funziona dal vivo, in chat e al telefono.</p>
       </Frame>,
       <Closing key="cta" post={post} page={total} total={total} head="Allenati *dal vivo,* con un piccolo gruppo." />,
     ];
@@ -375,7 +381,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
     const pairs = [ps.slice(0, 2), ps.slice(2, 4), ps.slice(4, 6)];
     const total = 3 + pairs.length;
     const pairBg = [PAPER_BG, LILAC_BG, INK_BG];
-    const where = ["Tra colleghi", "Sul lavoro", "Con il capo o un cliente"];
+    const where = ["Tra amici", "Quasi ovunque", "Nei contesti formali"];
     return [
       <Frame key="cover" t={LIME_BG} corner={tag(f.name, INK)}>
         <p style={{ ...headline(fit(post.hook, [[50, 146], [90, 120]], 100), INK), marginTop: 90, maxWidth: 760, position: "relative" }}><Em value={post.hook} mark="swash" markColor={INK} /></p>
@@ -468,7 +474,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
     return [
       <Frame key="cover" t={INK_BG} corner={tag(f.name, LIME)}>
         <p style={{ ...headline(fit(post.hook, [[60, 66]], 56), PAPER, { fontWeight: 600, lineHeight: 1.08, letterSpacing: "-0.015em" }), marginTop: 80, maxWidth: 760 }}><Em value={post.hook} /></p>
-        <p style={{ ...headline(fit(c.word, [[8, 280], [12, 220]], 170), LIME, { fontStyle: "italic", fontWeight: 760 }), marginTop: "auto", marginBottom: 50 }}>
+        <p style={{ ...headline(wordSize(c.word), LIME, { fontStyle: "italic", fontWeight: 760 }), marginTop: "auto", marginBottom: 50 }}>
           <span style={{ position: "relative", display: "inline-block" }}>{smart(c.word)}<MarkSvg mark="sparks" color={PAPER} /></span>
         </p>
         <p style={text(32, PAPER, { fontWeight: 700 })}>Sembra facile. Non lo è <span style={{ color: LIME }}>→</span></p>

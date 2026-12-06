@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { deleteSocialPost, getSocialPost, saveSocialPost } from "@/lib/store";
-import { qcPost } from "@/lib/engine/social";
+import { parseContent, qcPost } from "@/lib/engine/social";
+import { FORMATS } from "@/lib/social/formats";
 import { errorResponse } from "@/lib/api";
 import type { SocialPost } from "@/lib/social/types";
 
@@ -35,6 +36,42 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     await deleteSocialPost(id);
     return NextResponse.json({ ok: true });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
+
+/** Save a hand-written post into a slot of the plan (creates it or replaces it, format included).
+ *  Same limits as the engine; the recorded voice and rendered files of a replaced post are dropped. */
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const m = /^(\d{4}-W\d{2})-d([1-7])-(ig|li|ig2)$/.exec(id);
+    if (!m) return NextResponse.json({ error: "Id non valido (es. 2026-W50-d1-ig2)" }, { status: 400 });
+    const body = (await req.json()) as { format?: string; hook?: string; caption?: string; content?: unknown; status?: string };
+    const format = FORMATS.find((f) => f.id === body.format);
+    if (!format) return NextResponse.json({ error: "Formato sconosciuto" }, { status: 400 });
+    const platform = m[3] === "li" ? "linkedin" : "instagram";
+    if (!format.platforms.includes(platform)) return NextResponse.json({ error: `${format.name} non va su ${platform}` }, { status: 400 });
+    if ((format.kind === "reel") !== (m[3] === "ig" && ["2", "4", "6"].includes(m[2]))) return NextResponse.json({ error: "I reel vanno solo negli slot Instagram di martedì, giovedì e sabato" }, { status: 400 });
+    if (!body.hook?.trim() || !body.caption?.trim()) return NextResponse.json({ error: "Servono hook e didascalia" }, { status: 400 });
+    const old = await getSocialPost(id);
+    const post = {
+      id,
+      week: m[1],
+      day: Number(m[2]),
+      platform,
+      format: format.id,
+      content: parseContent(format.id, body.content),
+      hook: body.hook.trim(),
+      caption: body.caption.trim(),
+      status: body.status === "approved" ? "approved" : "draft",
+      ...(old?.published ? { published: old.published } : {}),
+      updatedAt: new Date().toISOString(),
+    } as SocialPost;
+    post.qc = qcPost(post);
+    await saveSocialPost(post);
+    return NextResponse.json(post);
   } catch (err) {
     return errorResponse(err);
   }

@@ -1,83 +1,96 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PLACEMENT, SELF_CHECK, scorePlacement } from "@/data/placement";
+import { SELF_CHECK, TOTAL_STEPS, itemsFor, resultNote, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
 import { BOOKABLES, nextOpenTalk, openTalkBookable, type Bookable } from "@/data/sessions";
 import { BookButton } from "./forms";
 
-// The placement test, one question at a time. Runs in the browser: no AI, nothing saved
-// until the person decides to book (then the result travels with the request).
+// The entry test: about 3 minutes, 12 steps. Phase 1 is the same for everyone; phase 2 is easier or harder
+// depending on phase 1; one self-assessment closes it. The level shows at once; the detailed result goes
+// by email only if the person asks for it (name + email, WhatsApp optional). No AI, no cost.
 
-const RESULT_COPY = {
-  A2: {
-    title: "Sei vicino al B1.",
-    body: "Capisci le frasi di tutti i giorni, ma un'ora di conversazione di lavoro oggi sarebbe faticosa. Il club e le Open Talks partono dal B1, perché si parla dal primo minuto. Lasciaci la tua email: ti avvisiamo quando apriamo un percorso per arrivarci. Intanto, ascoltare podcast in inglese sul tuo lavoro è il modo più rapido per fare il salto.",
-  },
-  B1: {
-    title: "Il tuo gruppo è il B1.",
-    body: "Ti fai capire e segui le conversazioni, ma quando tocca a te cerchi le parole e semplifichi quello che pensi. È esattamente il punto da cui parte il gruppo B1: frasi pronte per le situazioni di lavoro, tanto spazio per parlare e correzioni gentili.",
-  },
-  B2: {
-    title: "Il tuo gruppo è il B2.",
-    body: "Hai una buona base e reggi una discussione. Ti manca la scioltezza: dire quello che pensi con le sfumature giuste, senza tradurre dall'italiano. Il gruppo B2 lavora su questo, con temi più aperti e più discussione.",
-  },
+const RESULT_COPY: Record<PlacementLevel, { big: string; title: string; body: string }> = {
+  B1: { big: "B1", title: "Il tuo gruppo è il B1.", body: "Te la cavi nelle situazioni di tutti i giorni, racconti esperienze e progetti e dici cosa ne pensi in modo semplice. Nel gruppo B1 parli dal primo minuto, con persone del tuo livello." },
+  "B1?": { big: "B1", title: "Il tuo gruppo è il B1.", body: "Te la cavi nelle situazioni di tutti i giorni e dici cosa ne pensi in modo semplice. Sei al confine tra due gruppi: alla prima sessione il tutor sceglie con te quello in cui ti trovi meglio." },
+  B2: { big: "B2", title: "Il tuo gruppo è il B2.", body: "Reggi una conversazione con scioltezza, spieghi il tuo punto di vista e metti a confronto pro e contro. Nel gruppo B2 i temi si aprono e la discussione va più a fondo." },
+  "C1+": { big: "C1+", title: "Sei oltre il B2.", body: "Ti esprimi in modo fluido, cogli anche quello che non viene detto e scegli il registro giusto. Entri nel gruppo B2, con le persone più vicine al tuo livello. Quando apriremo un gruppo avanzato, ti avvisiamo." },
+  A2: { big: "A2", title: "Sei sulla strada giusta.", body: "Ti fai capire nelle situazioni quotidiane: ti presenti, chiedi e dai informazioni su cose familiari. I gruppi del club partono dal B1, perché si parla da subito per un'ora, e vogliamo che per te sia una serata piacevole, non faticosa. Ti mettiamo in lista d'attesa, e puoi rifare il test quando vuoi." },
 };
 
+/** Fisher–Yates; done once when the test starts, so server and browser render the same page first. */
+function shuffled(n: number) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
 export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } = {}) {
-  const [step, setStep] = useState(0); // 0 intro, 1..n questions, then self-check, then result
+  const [step, setStep] = useState(0); // 0 intro, 1..11 questions, 12 self-check, 13 result
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [self, setSelf] = useState<Record<string, number>>({});
-  const total = PLACEMENT.length + SELF_CHECK.length;
-  const done = step > total;
-  const result = useMemo(() => (done ? scorePlacement(answers, self) : null), [done, answers, self]);
-  const season = BOOKABLES.find((b) => b.id === "season-s1")!;
+  const [self, setSelf] = useState<number | undefined>();
+  const [order, setOrder] = useState<Record<string, number[]>>({});
   const fallback = nextOpenTalk();
   const openTalk = fromServer ?? (fallback ? openTalkBookable(fallback) : undefined);
+
+  const items = itemsFor(answers);
+  const done = step > TOTAL_STEPS;
+
+  function start() {
+    const o: Record<string, number[]> = {};
+    for (const i of [...itemsFor({}), ...itemsFor({ "1": 1, "2": 0, "3": 0, "4": 1 })]) o[i.id] ??= shuffled(i.options.length);
+    setOrder(o); setAnswers({}); setSelf(undefined); setStep(1);
+  }
 
   if (step === 0)
     return (
       <div className="rounded-[30px] bg-lilac p-7 md:p-10">
-        <p className="eyebrow mb-3">5 minuti · 18 domande · gratis</p>
-        <h1 className="display text-[40px] leading-[1.02] md:text-[56px]">Qual è il tuo <em>gruppo?</em></h1>
+        <p className="eyebrow mb-3">3 minuti · 12 domande · con ascolto · gratis</p>
+        <h1 className="display text-[40px] leading-[1.02] md:text-[56px]">Sei pronto <em>per il club?</em></h1>
         <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-2">
-          Nel club ogni gruppo è dello stesso livello, così nessuno resta indietro e nessuno si annoia.
-          Sedici domande sull&apos;inglese del lavoro, dalle più facili alle più difficili, e due su come ti senti quando parli. Niente trabocchetti: se non sai, scegli quella che ti suona meglio.
+          Nel club non si fa lezione: si parla in inglese per un&apos;ora, in un piccolo gruppo dello stesso livello. Perché la conversazione scorra e nessuno resti indietro, si entra dal B1. Questo test ti dice se sei pronto e in quale gruppo ti troverai meglio: B1 o B2.
         </p>
-        <button className="btn btn-primary mt-7" onClick={() => setStep(1)}>Inizia il test <span aria-hidden>→</span></button>
+        <ul className="mt-4 space-y-1 text-[14.5px] text-ink-2">
+          <li>• Domande di grammatica, parole e situazioni, più un breve ascolto (due, se vai avanti): alza il volume.</li>
+          <li>• Se non sai, scegli quella che ti suona meglio. Niente trabocchetti.</li>
+          <li>• Vedi subito il risultato. L&apos;email la chiediamo solo dopo, se vuoi il dettaglio.</li>
+        </ul>
+        <button className="btn btn-primary mt-7" onClick={start}>Inizia il test <span aria-hidden>→</span></button>
       </div>
     );
 
   if (!done) {
-    const isSelf = step > PLACEMENT.length;
-    const item = isSelf ? null : PLACEMENT[step - 1];
-    const check = isSelf ? SELF_CHECK[step - PLACEMENT.length - 1] : null;
+    const isSelf = step === TOTAL_STEPS;
+    const item = isSelf ? null : items[step - 1];
+    const opts = item ? (order[item.id] ?? item.options.map((_, i) => i)) : SELF_CHECK.options.map((_, i) => i);
     const pick = (i: number) => {
       if (item) setAnswers((a) => ({ ...a, [item.id]: i }));
-      if (check) setSelf((s) => ({ ...s, [check.id]: i }));
+      else setSelf(i);
       setStep((n) => n + 1);
     };
     return (
       <div className="rounded-[30px] border border-line bg-card p-7 md:p-10">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="eyebrow">{item ? item.part : "Come parli"} · {step} di {total}</p>
+          <p className="eyebrow">{item ? item.skill : "Come parli"} · {step} di {TOTAL_STEPS}</p>
           {step > 1 && <button className="text-[13px] font-semibold text-muted underline underline-offset-4" onClick={() => setStep((n) => n - 1)}>Indietro</button>}
         </div>
         <div className="mb-8 h-2 overflow-hidden rounded-full bg-paper-2" aria-hidden>
-          <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${((step - 1) / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${((step - 1) / TOTAL_STEPS) * 100}%` }} />
         </div>
+        {item?.clip && <ClipPlayer key={item.id} clip={item.clip} />}
         {item?.context && <p className="mb-3 text-[15px] text-ink-2">{item.context}</p>}
         <h2 className="display mb-6 text-[26px] leading-snug md:text-[32px]">
           {item ? item.prompt.split("___").map((part, i, all) => (
             <span key={i}>{part}{i < all.length - 1 && <span className="mx-1 inline-block min-w-[80px] border-b-[3px] border-ink align-baseline">&nbsp;</span>}</span>
-          )) : check!.prompt}
+          )) : SELF_CHECK.prompt}
         </h2>
         <div className="grid gap-2.5" role="radiogroup" aria-label="Risposte">
-          {(item ? item.options : check!.options).map((o, i) => {
-            const chosen = item ? answers[item.id] === i : self[check!.id] === i;
+          {opts.map((oi) => {
+            const label = item ? item.options[oi] : SELF_CHECK.options[oi];
+            const chosen = item ? answers[item.id] === oi : self === oi;
             return (
-              <button key={i} role="radio" aria-checked={chosen} onClick={() => pick(i)}
+              <button key={oi} role="radio" aria-checked={chosen} onClick={() => pick(oi)}
                 className={`rounded-2xl border-[1.5px] px-5 py-3.5 text-left text-[16px] transition-colors ${chosen ? "border-ink bg-lime" : "border-line-2 hover:border-ink"}`}>
-                {o}
+                {label}
               </button>
             );
           })}
@@ -86,36 +99,138 @@ export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } 
     );
   }
 
-  const r = result!;
+  const r = scorePlacement(answers, self);
   const copy = RESULT_COPY[r.level];
-  const note = `Test di livello: ${r.level}${r.strong ? " (sopra il B2)" : ""}, ${r.score}/${r.total}`;
+  const note = resultNote(r, answers);
+  const bookLevel = r.group === "A2" ? "A2" : r.level === "C1+" ? "C1" : r.group;
   return (
-    <div className="rounded-[30px] bg-ink p-7 text-paper md:p-10">
-      <p className="eyebrow mb-3 !text-lime">Il tuo risultato · {r.score} risposte giuste su {r.total}</p>
-      <p className="display text-[120px] leading-none text-lime md:text-[160px]">{r.level}</p>
-      <h2 className="display mt-2 text-[34px] text-paper md:text-[44px]">{copy.title}</h2>
-      <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">{copy.body}</p>
-      {r.strong && (
-        <p className="mt-3 max-w-2xl text-[15px] text-paper/85">
-          Sei anche sopra il B2: nel gruppo B2 ti troverai bene, e il tutor ti darà sfide in più. Stiamo preparando un gruppo avanzato (C1–C2): se vuoi, ti avvisiamo quando apre.
+    <div className="grid gap-4">
+      <div className="rounded-[30px] bg-ink p-7 text-paper md:p-10">
+        <p className="eyebrow mb-3 !text-lime">Il tuo risultato</p>
+        <p className="display text-[110px] leading-none text-lime md:text-[150px]">{copy.big}</p>
+        <h2 className="display mt-2 text-[34px] text-paper md:text-[44px]">{copy.title}</h2>
+        <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">{copy.body}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          {r.group === "A2" ? (
+            <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-a2")!} label="Mettimi in lista d'attesa" className="btn btn-lime" defaultLevel="A2" extraNote={note} />
+          ) : (
+            <>
+              {openTalk && <BookButton session={openTalk} label="Vieni all'Open Talk gratuita" className="btn btn-lime" defaultLevel={bookLevel} extraNote={note} />}
+              <a href={`/prova?livello=${r.group}`} className="btn btn-ghost !border-paper !text-paper">La settimana 1 è un regalo <span aria-hidden>→</span></a>
+              {r.level === "C1+" && <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-advanced")!} label="Avvisami per il gruppo avanzato" className="btn btn-ghost !border-paper !text-paper" defaultLevel="C1" extraNote={note} />}
+            </>
+          )}
+        </div>
+        <p className="mt-6 text-[13px] text-paper/70">
+          Il test è indicativo: alla prima sessione il tutor conferma il gruppo giusto per te.
+          <button className="ml-2 underline underline-offset-4" onClick={() => setStep(0)}>Rifai il test</button>
+          <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
         </p>
-      )}
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        {r.level === "A2" ? (
-          <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-a2")!} label="Avvisami" className="btn btn-lime" defaultLevel="A2" extraNote={note} />
-        ) : (
-          <>
-            <BookButton session={season} label={`Entra nel gruppo ${r.level}`} className="btn btn-lime" defaultLevel={r.level} extraNote={note} />
-            {openTalk && <BookButton session={openTalk} label="Prima prova un'Open Talk gratuita" className="btn btn-ghost !border-paper !text-paper" defaultLevel={r.level} extraNote={note} />}
-            {r.strong && <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-advanced")!} label="Avvisami per il gruppo avanzato" className="btn btn-ghost !border-paper !text-paper" defaultLevel="C1" extraNote={note} />}
-          </>
-        )}
       </div>
-      <p className="mt-6 text-[13px] text-paper/70">
-        Il test misura quanto capisci; il club allena il parlato. Nella prima sessione il tutor conferma il gruppo giusto per te.
-        <button className="ml-2 underline underline-offset-4" onClick={() => { setAnswers({}); setSelf({}); setStep(0); }}>Rifai il test</button>
-        <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
-      </p>
+      <DetailForm answers={answers} self={self} />
+    </div>
+  );
+}
+
+/** After the result: name and email to receive the detailed result; WhatsApp is optional. */
+function DetailForm({ answers, self }: { answers: Record<string, number>; self?: number }) {
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setState("sending");
+    const res = await fetch("/api/leads", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, answers, self, website: f.get("website") || undefined }),
+    }).catch(() => null);
+    if (res?.ok) setState("sent");
+    else { setError((await res?.json().catch(() => null))?.error ?? "Qualcosa non ha funzionato. Riprova tra poco."); setState("error"); }
+  }
+  if (state === "sent")
+    return <div className="rounded-[26px] bg-[#eefadd] p-6 text-[15px]"><strong>Fatto.</strong> Ti abbiamo mandato il risultato dettagliato: controlla la posta (anche lo spam).</div>;
+  return (
+    <form onSubmit={submit} className="rounded-[26px] border border-line bg-card p-6 md:p-8">
+      <h3 className="display text-[26px] leading-tight">Vuoi il risultato dettagliato?</h3>
+      <p className="mt-1 text-[14.5px] text-ink-2">Ti mandiamo cosa ti viene già bene, su cosa lavori nelle prime sessioni e tre frasi utili per il tuo livello.</p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
+        <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
+        <label className="grid gap-1 text-[13px] font-bold sm:col-span-2">WhatsApp <span className="font-normal text-muted">(facoltativo: per conferme e promemoria delle sessioni)</span><input name="whatsapp" type="tel" maxLength={30} className="field" autoComplete="tel" /></label>
+        <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? "Invio…" : "Mandami il risultato"}</button>
+        {state === "error" && <p className="text-[13.5px] text-bad">{error}</p>}
+      </div>
+      <p className="mt-4 text-[12px] text-muted">Usiamo i tuoi dati solo per mandarti il risultato e, se vuoi, i dettagli delle sessioni. <a href="/privacy" className="underline">Privacy</a>.</p>
+    </form>
+  );
+}
+
+const FEMALE = /samantha|karen|serena|kate|moira|tessa|fiona|victoria|susan|zira|female|libby|sonia|aria|jenny|hazel|martha|catherine|emma|amy/i;
+const MALE = /daniel|alex|oliver|arthur|fred|tom|rishi|male|ryan|guy|david|mark|george|james|brian|aaron/i;
+
+/** Reads the clip with the browser's English voices (free). Two listens at most, like a real exam. */
+function ClipPlayer({ clip }: { clip: Clip }) {
+  const [plays, setPlays] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [noVoice, setNoVoice] = useState(false);
+  const cancelled = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) { setNoVoice(true); return; }
+    const load = () => setVoices(window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en")));
+    load();
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    return () => { cancelled.current = true; window.speechSynthesis.removeEventListener("voiceschanged", load); window.speechSynthesis.cancel(); };
+  }, []);
+
+  function pickVoice(kind: "f" | "m") {
+    const pool = [...voices].sort((a, b) => Number(b.lang === "en-GB") - Number(a.lang === "en-GB"));
+    const re = kind === "f" ? FEMALE : MALE;
+    return pool.find((v) => re.test(v.name)) ?? (kind === "m" ? pool[1] ?? pool[0] : pool[0]);
+  }
+
+  function play() {
+    if (noVoice || playing || plays >= 2) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    cancelled.current = false;
+    setPlaying(true);
+    setPlays((p) => p + 1);
+    // Some browsers have the API but no voice at all: if nothing starts within 3 s, show the text instead.
+    let started = false;
+    const guard = window.setTimeout(() => { if (!started) { synth.cancel(); setPlaying(false); setNoVoice(true); } }, 3000);
+    clip.forEach((line, i) => {
+      const u = new SpeechSynthesisUtterance(line.text);
+      if (i === 0) u.onstart = () => { started = true; window.clearTimeout(guard); };
+      const v = pickVoice(line.voice);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+      u.rate = 0.95;
+      if (i === clip.length - 1) { u.onend = () => setPlaying(false); u.onerror = () => setPlaying(false); }
+      synth.speak(u);
+    });
+  }
+
+  if (noVoice)
+    return (
+      <div className="mb-5 rounded-2xl bg-paper-2 p-4 text-[14.5px]">
+        <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">Questo browser non legge l&apos;audio: leggi il testo</p>
+        {clip.map((l, i) => <p key={i}>{clip.length > 1 ? `${l.voice === "f" ? "Lei" : "Lui"}: ` : ""}{l.text}</p>)}
+      </div>
+    );
+  return (
+    <div className="mb-5 flex items-center gap-4 rounded-2xl bg-[#efecff] p-4">
+      <button type="button" onClick={play} disabled={playing || plays >= 2} aria-label="Ascolta"
+        className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink text-[20px] text-paper disabled:opacity-40">
+        {playing ? "…" : "▶"}
+      </button>
+      <div>
+        <p className="text-[15px] font-bold">{plays === 0 ? "Ascolta l'audio" : playing ? "In ascolto…" : plays >= 2 ? "Hai usato i due ascolti" : "Puoi ascoltarlo ancora una volta"}</p>
+        <p className="text-[13px] text-ink-2">{clip.length > 1 ? "Due persone parlano" : "Un messaggio vocale"} · massimo 2 ascolti · poi rispondi</p>
+      </div>
     </div>
   );
 }
