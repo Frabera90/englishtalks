@@ -6,8 +6,20 @@ Regola: niente lavoro su prodotto o tecnologia che non serva a vendere o a conse
 
 ---
 
-> **Attenzione (7 dicembre 2026):** l'offerta è cambiata (decisione di Francesco, scoreboard 7 dic): solo sessioni singole, una a settimana, la prima gratis, poi €10. **Open Talk e "Gruppo fondatori" da €39 non esistono più**, quindi le soglie e il funnel qui sotto sono superati finché i founder non approvano quelli nuovi.
-> Proposta di Claude, da approvare: (1) prime sessioni gratuite prenotate entro il 10/1: NO < 15 · RIVEDERE 15–34 · VAI ≥ 35; (2) presenti alla prima / prenotati: < 50% · 50–69% · ≥ 70%; (3) **il numero che decide: persone che pagano la seconda sessione (€10)**: < 5 · 5–11 · ≥ 12, oppure in percentuale sui presenti alla prima: < 20% · 20–39% · ≥ 40%. Il punto (3) si può misurare solo dopo le prime sessioni di gennaio: la data della decisione andrebbe spostata a dopo la seconda settimana di sessioni, oppure le prime sessioni gratis vanno fatte nella settimana del 4 gennaio.
+> **Aggiornamento del 7 dicembre 2026 (deciso da Claude su delega di Francesco: "per il resto decidi tu").** L'offerta è cambiata: solo sessioni singole, una a settimana, la prima gratis, poi €10. Open Talk e "Gruppo fondatori" da €39 non esistono più: le soglie e le date qui sotto **sostituiscono** quelle delle sezioni 1, 2 e 7, che restano solo come storico.
+>
+> **Calendario nuovo:** prenotazioni aperte da subito; prime sessioni nelle settimane del **11 e del 18 gennaio 2027**; **decisione lunedì 25 gennaio 2027** (invece dell'11), così si vede chi paga la seconda sessione. Il 4 gennaio è stato scartato: Epifania, tutor e materiale ancora da preparare.
+>
+> **Soglie (decisione del 25 gennaio):**
+>
+> | Cosa | NO | RIVEDERE | VAI |
+> |---|---|---|---|
+> | Prime sessioni gratis prenotate entro il 22/1 | < 15 | 15–34 | ≥ 35 |
+> | Presenti alla prima, sul totale dei prenotati | < 50% | 50–69% | ≥ 70% |
+> | **Persone che pagano la seconda sessione (€10)** — il numero che decide | < 5 | 5–11 | ≥ 12 |
+> | Tutor pronti a condurre | 0 | 1 | ≥ 2 |
+>
+> Se il numero che decide è RIVEDERE ma la percentuale di chi paga sui presenti alla prima è ≥ 40%, il problema è il traffico, non il prodotto: si continua due settimane spingendo i canali.
 
 ## 1. Cosa vogliamo sapere (l'unica domanda)
 
