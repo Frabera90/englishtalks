@@ -6,6 +6,9 @@ Regola: niente lavoro su prodotto o tecnologia che non serva a vendere o a conse
 
 ---
 
+> **Attenzione (7 dicembre 2026):** l'offerta è cambiata (decisione di Francesco, scoreboard 7 dic): solo sessioni singole, una a settimana, la prima gratis, poi €10. **Open Talk e "Gruppo fondatori" da €39 non esistono più**, quindi le soglie e il funnel qui sotto sono superati finché i founder non approvano quelli nuovi.
+> Proposta di Claude, da approvare: (1) prime sessioni gratuite prenotate entro il 10/1: NO < 15 · RIVEDERE 15–34 · VAI ≥ 35; (2) presenti alla prima / prenotati: < 50% · 50–69% · ≥ 70%; (3) **il numero che decide: persone che pagano la seconda sessione (€10)**: < 5 · 5–11 · ≥ 12, oppure in percentuale sui presenti alla prima: < 20% · 20–39% · ≥ 40%. Il punto (3) si può misurare solo dopo le prime sessioni di gennaio: la data della decisione andrebbe spostata a dopo la seconda settimana di sessioni, oppure le prime sessioni gratis vanno fatte nella settimana del 4 gennaio.
+
 ## 1. Cosa vogliamo sapere (l'unica domanda)
 
 > **Ci sono abbastanza italiani che pagano 39 € al mese per parlare inglese ogni settimana in piccoli gruppi del loro livello, e troviamo tutor bravi a un costo che lascia margine?**
