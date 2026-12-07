@@ -50,9 +50,9 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Credits: Claude API (console.anthropic.com, separate from claude.ai plans) ≈ $0.55 per season pack, ≈ $0.07 per social post with Opus (Sonnet is half). ElevenLabs Starter = 30k credits/month: generate voices week by week, only for levels with an active group; content is reused by every group.
 - Commit messages end with the attribution lines the session asks for. Push to `main` deploys to Vercel.
 
-## Validation (priority until 11 Jan 2027)
-- Window 3 Dec 2026 → 10 Jan 2027, decision Mon 11 Jan. **The thresholds in `docs/validazione/piano-30-giorni.md` count Open Talks and "Gruppo fondatori" (€39), which no longer exist (Offer of 7 Dec):** new thresholds proposed at the top of that file (first free sessions booked, attendance, people paying the second session), waiting for the founders; the decision date may move after the first January sessions.
-- Do only work that helps sell or deliver in this window. Proposed: move the 14 Jan Open Talk to Thu 7 Jan (needs the founders' OK, then update `data/sessions.ts`).
+## Validation (priority until 25 Jan 2027)
+- **Validation (updated 7 Dec, decided by Claude on Francesco's delegation):** first free sessions in the weeks of 11 and 18 Jan 2027; **decision Mon 25 Jan 2027**. Thresholds at the top of `docs/validazione/piano-30-giorni.md`: first free sessions booked by 22 Jan (GO ≥ 35), attendance (≥ 70%), **people paying the second session (deciding number, GO ≥ 12)**, tutors ready (≥ 2). The older sections of that file (Open Talks, "Gruppo fondatori" €39) are history.
+- Do only work that helps sell or deliver in this window.
 - Every decision goes as one line in the scoreboard's decisions log.
 
 ## State (3 Dec 2026, 13:00; answers added 13:05) and next steps

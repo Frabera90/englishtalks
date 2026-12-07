@@ -24,6 +24,7 @@ Soglie e decisione: vedi `piano-30-giorni.md`, sezione 1.
 | Eventi (Meetup / Eventbrite) | | | | |
 
 ## Decisioni prese (una riga ciascuna, con data)
+- 7 dic (Claude su delega di Francesco): nuove soglie di validazione (prime sessioni gratis prenotate ≥ 35, presenti ≥ 70%, **paganti della seconda sessione ≥ 12** = VAI); prime sessioni nelle settimane dell'11 e del 18 gennaio; decisione spostata a lunedì 25 gennaio 2027.
 - 7 dic, notte (Francesco): si vendono solo sessioni singole, una a settimana, la prima gratis, poi €10 (lancio) e €15. Niente carnet, niente percorso, niente Open Talk come offerta a parte. La missione va dentro il materiale della settimana che si manda a chi prenota.
 - 7 dic: titolo della home "L'inglese ce l'hai. Ti manca con chi parlarlo." (il precedente faceva pensare a un livello che manca).
 - 7 dic: le richieste dal sito finiscono anche nel CRM Notion di Antonio (attivo quando c'è NOTION_TOKEN su Vercel).
