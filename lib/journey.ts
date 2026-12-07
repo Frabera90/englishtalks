@@ -26,38 +26,37 @@ export const STATUS_LABEL: Record<StepStatus, string> = {
   missing: "Non esiste ancora",
 };
 
+// Offer of 7 Dec 2026: only single weekly sessions, the first one free, then €10 at launch (€15 later).
 export const JOURNEY: JourneyPhase[] = [
   {
     id: "scoperta",
     title: "Scoperta e primo contatto",
     steps: [
-      { id: "social", title: "Contenuti social", what: "Caroselli e reel", where: "Instagram e LinkedIn", when: "Ogni giorno", status: "manual", link: { href: "/studio/social/tutti", label: "Tutti i post" } },
-      { id: "sito", title: "Sito", what: "La landing", where: "Il sito", when: "Quando vuole", status: "auto", link: { href: "/", label: "Apri il sito" } },
-      { id: "test", title: "Test di livello", what: "16 domande + 2 di autovalutazione, risultato B1 o B2", where: "/livello", when: "Dal sito", status: "auto", link: { href: "/livello", label: "Apri il test" } },
+      { id: "social", title: "Contenuti social", what: "Caroselli e reel; la chiusura dice «La prima sessione è gratis»", where: "Instagram e LinkedIn", when: "Ogni giorno", status: "manual", link: { href: "/studio/social/tutti", label: "Tutti i post" } },
+      { id: "sito", title: "Sito", what: "La landing: i prossimi temi e «Prenota la prima sessione, è gratis»", where: "Il sito", when: "Quando vuole", status: "auto", link: { href: "/", label: "Apri il sito" } },
+      { id: "test", title: "Test di livello", what: "12 domande in 3 minuti, con ascolto; risultato A2, B1, B2 o C1+ e invito alla prima sessione gratis", where: "/livello", when: "Dal sito", status: "auto", link: { href: "/livello", label: "Apri il test" } },
     ],
   },
   {
-    id: "open-talk",
-    title: "Open Talk (gratuita)",
+    id: "prima",
+    title: "La prima sessione (gratis)",
     steps: [
-      { id: "prenota", title: "Prenotazione", what: "Modulo e messaggio «Il tuo posto è riservato. È gratis…» (oltre 7 prenotazioni: lista d'attesa)", where: "Sito → arriva in Richieste", when: "Subito", status: "auto", link: { href: "/studio/richieste", label: "Richieste" } },
-      { id: "conferma", title: "Conferma", what: "Conferma e pagina di preparazione", where: "Email o WhatsApp (da decidere)", when: "Entro 48 ore", status: "manual", message: "conferma" },
-      { id: "promemoria", title: "Promemoria e link della call", what: "Data, ora, link", where: "Email o WhatsApp", when: "Il giorno prima", status: "manual", message: "promemoria" },
-      { id: "serata", title: "La serata", what: "60 minuti con il tutor", where: "Zoom o Meet", when: "La data dell'Open Talk", status: "manual", link: { href: "/studio/open-talk", label: "Scaletta del tutor" } },
-      { id: "dopo", title: "Dopo la serata", what: "Grazie, offerta Gruppo fondatori €39 (qui si vede chi paga), sondaggio", where: "Email o WhatsApp", when: "Entro 2 ore (piano, sez. 6)", status: "manual", message: "dopo" },
-      { id: "forse", title: "Chi ha detto «forse»", what: "Messaggio personale", where: "Email o WhatsApp", when: "Entro 48 ore (piano, sez. 6)", status: "manual", message: "forse" },
+      { id: "prenota", title: "Prenotazione", what: "Sceglie un tema; email automatica «Il tuo posto è riservato» (prima sessione gratis, poi €10); avviso al team", where: "Sito → arriva in Richieste", when: "Subito", status: "auto", link: { href: "/studio/richieste", label: "Richieste" } },
+      { id: "conferma", title: "Conferma e materiale", what: "Giorno, orario, link della call e il materiale della settimana: audio, frasi, domande e la missione da raccontare al gruppo", where: "Email o WhatsApp", when: "Entro 48 ore", status: "manual", message: "conferma" },
+      { id: "promemoria", title: "Promemoria", what: "Ora e link della call", where: "Email o WhatsApp", when: "Il giorno della sessione", status: "manual", message: "promemoria" },
+      { id: "sessione", title: "La sessione", what: "60 minuti online con il tutor, in un piccolo gruppo del suo livello", where: "Zoom", when: "Il giorno scelto", status: "manual" },
+      { id: "dopo", title: "Dopo la sessione", what: "Grazie, i prossimi temi, il prezzo di lancio (€10), tre domande di feedback", where: "Email o WhatsApp", when: "Entro 2 ore", status: "manual", message: "dopo" },
+      { id: "forse", title: "Chi non ha prenotato la seconda", what: "Messaggio personale: cosa lo farebbe tornare?", where: "Email o WhatsApp", when: "Dopo 48 ore", status: "manual", message: "forse" },
     ],
   },
   {
-    id: "club",
-    title: "Club (Gruppo fondatori, €39 al mese)",
+    id: "seguenti",
+    title: "Le sessioni successive (€10 a sessione, prezzo di lancio)",
     steps: [
-      { id: "pagamento", title: "Pagamento", what: "Link di pagamento €39", where: "Da decidere", when: "Entro il 10 gennaio", status: "missing" },
-      { id: "benvenuto", title: "Benvenuto", what: "Livello, orario, tutor, link fisso della call, come funziona", where: "Email o WhatsApp", when: "Dopo il pagamento", status: "manual", message: "benvenuto" },
-      { id: "lunedi", title: "Lunedì", what: "Link alla pagina della settimana: audio, kit, esercizi, domande, Parla tu", where: "/settimana/… (solo lezioni riviste)", when: "Ogni lunedì", status: "manual", message: "lunedi", link: { href: "/studio/percorsi", label: "Lezioni" } },
-      { id: "giovedi", title: "Promemoria e sessione", what: "Link della call, 60 minuti in un piccolo gruppo del suo livello", where: "Zoom o Meet", when: "Giorno della sessione", status: "manual", message: "sessione" },
-      { id: "venerdi", title: "Riepilogo personale", what: "Cosa ha detto bene, 3 correzioni, un compito", where: "Email o WhatsApp", when: "Venerdì", status: "manual", link: { href: "/studio/percorsi", label: "Dentro la lezione → Riepiloghi" } },
-      { id: "rinnovo", title: "Rinnovo", what: "Pagamento del mese successivo", where: "Da decidere", when: "Ogni 4 settimane", status: "missing" },
+      { id: "pagamento", title: "Pagamento", what: "Link di pagamento da €10, dopo la conferma della data", where: "Da decidere (es. Stripe)", when: "Prima di ogni sessione", status: "missing" },
+      { id: "materiale", title: "Materiale della settimana", what: "Audio, frasi, domande e missione del tema scelto", where: "Email o WhatsApp", when: "Qualche giorno prima", status: "manual", message: "materiale" },
+      { id: "giorno", title: "Promemoria e sessione", what: "Link della call, 60 minuti", where: "Zoom", when: "Il giorno della sessione", status: "manual", message: "promemoria" },
+      { id: "riepilogo", title: "Riepilogo personale", what: "Cosa ha detto bene, 3 correzioni, il tema della settimana dopo", where: "Email o WhatsApp", when: "Il giorno dopo", status: "manual", message: "riepilogo" },
     ],
   },
 ];
@@ -65,21 +64,20 @@ export const JOURNEY: JourneyPhase[] = [
 export const DECISIONS = [
   "Canale verso il cliente: email, WhatsApp o tutti e due",
   "Chi invia ogni messaggio",
-  "Pagamento: Stripe Payment Links (come prevede il piano) o altro",
-  "Pagina della settimana: aperta a chi ha il link o privata per i membri",
-  "Zoom o Google Meet",
-  "Seconda Open Talk: 14 gennaio (nel codice) o 7 gennaio (proposta del piano)",
+  "Pagamento delle sessioni da €10: Stripe Payment Links o altro",
+  "Giorni e orari delle sessioni (oggi sul sito: martedì, mercoledì e giovedì sera)",
+  "Dove sta il materiale della settimana: pagina /settimana o PDF",
 ];
 
-export type MessageId = "conferma" | "promemoria" | "dopo" | "forse" | "benvenuto" | "lunedi" | "sessione";
+export type MessageId = "conferma" | "promemoria" | "dopo" | "forse" | "materiale" | "riepilogo";
 
 export interface MessageContext {
   name?: string;
   firma?: string;
-  talkTitle?: string;
-  talkWhen?: string;
-  prepUrl?: string;
+  topic?: string; // the week's theme
+  when?: string; // day and time, written mid-sentence ("martedì 12 gennaio alle 19")
   callUrl?: string;
+  materialUrl?: string;
   paymentUrl?: string;
 }
 
@@ -88,53 +86,49 @@ const or = (v: string | undefined, placeholder: string) => (v && v.trim() ? v.tr
 export const MESSAGES: { id: MessageId; title: string; text: (c: MessageContext) => string }[] = [
   {
     id: "conferma",
-    title: "Conferma della prenotazione",
-    text: (c) => `Ciao ${or(c.name, "Nome")}, il tuo posto per l'Open Talk di ${or(c.talkWhen, "giorno e ora")} è riservato.
-Tema della serata: "${or(c.talkTitle, "titolo")}". È gratis: siamo al massimo 5, con un tutor.
-Il giorno prima ti mando il link della call.
-Se vuoi arrivare pronto, qui ci sono le frasi e le domande della serata: ${or(c.prepUrl, "link alla pagina di preparazione")}
+    title: "Conferma e materiale (prima sessione)",
+    text: (c) => `Ciao ${or(c.name, "Nome")}, il tuo posto è confermato: "${or(c.topic, "tema")}", ${or(c.when, "giorno e ora")}, online, 60 minuti.
+È la tua prima sessione, quindi è gratis. Sarete in un piccolo gruppo del tuo livello, con un tutor.
+Per arrivare pronto (circa 30 minuti, quando vuoi): audio, frasi da usare, domande della serata e una piccola missione da raccontare al gruppo.
+${or(c.materialUrl, "link al materiale")}
+Link della call: ${or(c.callUrl, "link della call")}
 A presto, ${or(c.firma, "firma")} – English Talks`,
   },
   {
     id: "promemoria",
-    title: "Promemoria e link (il giorno prima)",
-    text: (c) => `Ciao ${or(c.name, "Nome")}, ci vediamo domani: ${or(c.talkWhen, "giorno e ora")}.
+    title: "Promemoria (il giorno della sessione)",
+    text: (c) => `Ciao ${or(c.name, "Nome")}, ci vediamo oggi: ${or(c.when, "ora")}.
 Link: ${or(c.callUrl, "link della call")}
-Entra 2 minuti prima, con il microfono e, se vuoi, la videocamera.
-Le domande della serata sono qui: ${or(c.prepUrl, "link alla pagina di preparazione")}`,
+Entra 2 minuti prima, con microfono e, se vuoi, videocamera. Porta la tua missione!`,
   },
   {
     id: "dopo",
-    title: "Dopo l'Open Talk (entro 2 ore)",
+    title: "Dopo la prima sessione (entro 2 ore)",
     text: (c) => `Grazie per stasera, ${or(c.name, "Nome")}.
-Se ti è piaciuto parlare così: da gennaio ogni settimana c'è un tema nuovo, in un piccolo gruppo del tuo livello con un tutor. Prenoti solo i temi che ti interessano.
-Prezzo di lancio per chi era qui stasera: €10 a sessione invece di €15, valido fino a [data].
-I prossimi temi e le prenotazioni: [link alla pagina]
-Tre domande veloci per migliorare le serate: [link al sondaggio]`,
+Se ti è piaciuto: ogni settimana c'è un tema nuovo, sempre in un piccolo gruppo del tuo livello. Prenoti solo quelli che ti interessano, uno alla volta.
+Prezzo di lancio: €10 a sessione invece di €15.
+I prossimi temi: [link alla pagina dei temi]
+Tre domande veloci per migliorare le sessioni: [link al sondaggio]`,
   },
   {
     id: "forse",
-    title: "A chi ha detto «forse»",
-    text: (c) => `Ciao ${or(c.name, "Nome")}, sono ${or(c.firma, "firma")} di English Talks. Hai scritto che il Club ti interessa ma non sei sicuro/a: cosa ti farebbe decidere? Orario, prezzo, livello del gruppo? Dimmelo e vediamo se si può fare.`,
+    title: "A chi non ha prenotato la seconda",
+    text: (c) => `Ciao ${or(c.name, "Nome")}, sono ${or(c.firma, "firma")} di English Talks. Com'è andata la prima sessione? Se non hai ancora prenotato la prossima, cosa ti farebbe tornare: il tema, l'orario, il gruppo? Dimmelo e vediamo se si può fare.`,
   },
   {
-    id: "benvenuto",
-    title: "Benvenuto nel Club",
-    text: (c) => `Benvenuto/a nel Gruppo fondatori, ${or(c.name, "Nome")}.
-La tua sessione: [tema], [livello], [giorno] alle [ora], con [tutor]. Nel gruppo ci sono persone del tuo livello: chi torna spesso ritrova facce note.
-Come funziona: il lunedì ti arriva la settimana (audio, frasi, esercizi, domande), ti prepari in circa 30 minuti, il [giorno] parliamo insieme per un'ora, il venerdì ricevi il tuo riepilogo.
-Link della call (sempre lo stesso): [link]`,
+    id: "materiale",
+    title: "Materiale della settimana (sessioni successive)",
+    text: (c) => `Ciao ${or(c.name, "Nome")}, ecco il materiale per "${or(c.topic, "tema")}", ${or(c.when, "giorno e ora")}:
+${or(c.materialUrl, "link al materiale")}
+Ascolta l'audio, prepara le frasi e fai la missione: la racconti al gruppo.
+Per confermare il posto: ${or(c.paymentUrl, "link di pagamento")} (€10, prezzo di lancio).`,
   },
   {
-    id: "lunedi",
-    title: "Il messaggio del lunedì",
-    text: (c) => `Ciao ${or(c.name, "Nome")}, ecco la settimana [N]: "[tema]".
-[link alla pagina della settimana]
-Ascolta l'audio, prova "Parla tu" e pensa alle 3 domande. Ci vediamo [giorno] alle [ora].`,
-  },
-  {
-    id: "sessione",
-    title: "Promemoria del giorno della sessione",
-    text: () => `Oggi alle [ora], stesso link: [link]. Porta la tua risposta alla domanda 1.`,
+    id: "riepilogo",
+    title: "Riepilogo personale (il giorno dopo)",
+    text: (c) => `Ciao ${or(c.name, "Nome")}, ecco il tuo riepilogo di ieri.
+Cosa hai detto bene: [una cosa concreta]
+Tre correzioni: [1] · [2] · [3]
+La prossima settimana si parla di [tema]: ti va di esserci?`,
   },
 ];

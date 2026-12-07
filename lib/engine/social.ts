@@ -9,7 +9,7 @@ import { listSocialPosts, saveSocialPost } from "@/lib/store";
 // The content machine: writes one post for one slot of the weekly plan.
 // Copy rules live here; visual rules live in docs/art-direction-social.md and the renderer.
 
-const SYSTEM = `You write the social posts of English Talks, a small speaking club where Italian professionals (25–45, B1–B2) speak English every week in a small group of their level, on a new theme every week (they book the themes they like; free Open Talks to try), about work and everything that makes you grow (career, money, tech, wellbeing and sport, travel and life abroad, culture).
+const SYSTEM = `You write the social posts of English Talks, a small speaking club where Italian professionals (25–45, B1–B2) speak English every week in a small group of their level, on a new theme every week (they book the themes they like, one session at a time; the first session is free), about work and everything that makes you grow (career, money, tech, wellbeing and sport, travel and life abroad, culture).
 Positioning: a club, not a course — a place and people to keep your English alive, improve it and share it with people like you ("Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te."). Never say we "teach" English. Hero line (since 7 Dec 2026): "L'inglese ce l'hai. Ti manca con chi parlarlo." Payoff: "Good ideas deserve good conversations."
 
 WHO READS: Italians 25–45 who already have decent English (B1–B2) but few chances to use it: at work, travelling, living or planning to live abroad, with foreign friends. They are smart and busy, and they fear sounding less clever in English than they are.

@@ -3,40 +3,34 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { DECISIONS, JOURNEY, MESSAGES, STATUS_LABEL, type MessageId, type StepStatus } from "@/lib/journey";
 
-type Talk = { id: string; title: string; when: string; callUrl: string; paymentUrl: string };
+type Topic = { id: string; title: string };
 type Person = { id: string; name: string; sessionId: string; sessionTitle: string };
 
 const STATUS_CLASS: Record<StepStatus, string> = { auto: "bg-lime", manual: "bg-lilac", missing: "bg-paper-2 text-muted" };
 
-export function JourneyBoard({ origin, talks, people, initialLead, initialTalk, nextTalkId }: {
-  origin: string; talks: Talk[]; people: Person[]; initialLead?: string; initialTalk?: string; nextTalkId?: string;
-}) {
+export function JourneyBoard({ topics, people, initialLead }: { topics: Topic[]; people: Person[]; initialLead?: string }) {
   const startPerson = people.find((p) => p.id === initialLead);
   const [personId, setPersonId] = useState(startPerson?.id ?? "");
   const [name, setName] = useState(startPerson && !startPerson.name.includes("@") ? startPerson.name.split(" ")[0] : "");
-  const [talkId, setTalkId] = useState(
-    talks.find((t) => t.id === (initialTalk ?? startPerson?.sessionId))?.id ?? nextTalkId ?? talks[0]?.id ?? "",
-  );
+  const [topicId, setTopicId] = useState(topics.find((t) => t.id === startPerson?.sessionId)?.id ?? topics[0]?.id ?? "");
+  const [when, setWhen] = useState("");
+  const [callUrl, setCallUrl] = useState("");
+  const [materialUrl, setMaterialUrl] = useState("");
+  const [paymentUrl, setPaymentUrl] = useState("");
   const [firma, setFirma] = useState("");
   const [shown, setShown] = useState<MessageId | null>(null);
   const [copied, setCopied] = useState<MessageId | null>(null);
 
-  const talk = talks.find((t) => t.id === talkId);
-  const ctx = useMemo(() => ({
-    name, firma,
-    talkTitle: talk?.title,
-    // "Giovedì 17 dicembre…" sits mid-sentence in the messages: lower-case the weekday.
-    talkWhen: talk ? talk.when.charAt(0).toLowerCase() + talk.when.slice(1) : undefined,
-    prepUrl: talk ? `${origin}/open-talk/${talk.id}` : undefined,
-    callUrl: talk?.callUrl, paymentUrl: talk?.paymentUrl,
-  }), [name, firma, talk, origin]);
+  const topic = topics.find((t) => t.id === topicId);
+  const ctx = useMemo(() => ({ name, firma, topic: topic?.title, when, callUrl, materialUrl, paymentUrl }),
+    [name, firma, topic, when, callUrl, materialUrl, paymentUrl]);
 
   function pickPerson(id: string) {
     setPersonId(id);
     const p = people.find((x) => x.id === id);
     if (p) {
       setName(p.name.includes("@") ? "" : p.name.split(" ")[0]);
-      if (talks.some((t) => t.id === p.sessionId)) setTalkId(p.sessionId);
+      if (topics.some((t) => t.id === p.sessionId)) setTopicId(p.sessionId);
     }
   }
 
@@ -73,20 +67,27 @@ export function JourneyBoard({ origin, talks, people, initialLead, initialTalk, 
         <label className={label}>Nome nel messaggio
           <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Giulia" />
         </label>
-        <label className={label}>Open Talk
-          <select className={input} value={talkId} onChange={(e) => setTalkId(e.target.value)}>
-            {talks.map((t) => <option key={t.id} value={t.id}>{t.when} · {t.title}</option>)}
+        <label className={label}>Tema della sessione
+          <select className={input} value={topicId} onChange={(e) => setTopicId(e.target.value)}>
+            {topics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
         </label>
         <label className={label}>Firma
           <input className={input} value={firma} onChange={(e) => setFirma(e.target.value)} placeholder="Francesco" />
         </label>
-        {talk && (!talk.callUrl || !talk.paymentUrl) && (
-          <p className="text-[12.5px] text-warn sm:col-span-2 lg:col-span-4">
-            Per questa serata mancano {[!talk.callUrl && "il link della call", !talk.paymentUrl && "il link di pagamento"].filter(Boolean).join(" e ")}: nei messaggi restano tra [parentesi].{" "}
-            <Link href="/studio/open-talk" className="font-bold underline">Aggiungili in Open Talk</Link>
-          </p>
-        )}
+        <label className={label}>Giorno e ora
+          <input className={input} value={when} onChange={(e) => setWhen(e.target.value)} placeholder="martedì 12 gennaio alle 19" />
+        </label>
+        <label className={label}>Link della call
+          <input className={input} value={callUrl} onChange={(e) => setCallUrl(e.target.value)} placeholder="https://zoom.us/…" />
+        </label>
+        <label className={label}>Link al materiale
+          <input className={input} value={materialUrl} onChange={(e) => setMaterialUrl(e.target.value)} placeholder="https://…" />
+        </label>
+        <label className={label}>Link di pagamento
+          <input className={input} value={paymentUrl} onChange={(e) => setPaymentUrl(e.target.value)} placeholder="Solo dalla seconda sessione" />
+        </label>
+        <p className="text-[12.5px] text-muted sm:col-span-2 lg:col-span-4">I campi vuoti restano tra [parentesi] nei messaggi.</p>
       </section>
 
       <div className="space-y-12">

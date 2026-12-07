@@ -111,7 +111,9 @@ export function BookButton({ session, className = "", label = "Book your seat", 
                       : <>{session.when}. Online, 60 minuti, gratis. Massimo 5 persone con un tutor: ti mandiamo il link il giorno prima.</>)
                     : kind === "waitlist"
                       ? <>Lascia i tuoi dati: ti scriviamo appena apre.</>
-                      : <>Le date del primo ciclo sono in via di definizione: lascia i tuoi dati e ti riserviamo un posto. Il pagamento avviene solo dopo la conferma.</>}
+                      : session.id.startsWith("week-")
+                        ? <>Si parte a gennaio: lascia i tuoi dati e ti riserviamo un posto. La prima sessione è gratis; dalla seconda paghi solo dopo la conferma della data.</>
+                        : <>Lascia i tuoi dati: ti scriviamo entro 48 ore.</>}
               </p>
               <label className="block">
                 <span className="mb-1.5 block text-[12px] font-bold">Nome</span>

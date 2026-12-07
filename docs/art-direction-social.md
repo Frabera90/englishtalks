@@ -45,4 +45,4 @@ Not every colour in every carousel.
 | Tiny text | Instantly readable on a phone |
 | Generic template icons | Proprietary graphic language |
 | English-school copy | Curious, intelligent, ironic tone |
-| Generic sales CTAs | A clear, concrete invitation to the club ("Allenati dal vivo, con un piccolo gruppo" + what the club is + Open Talk gratuita) |
+| Generic sales CTAs | A clear, concrete invitation to the club ("Allenati dal vivo, con un piccolo gruppo" + what the club is + la prima sessione è gratis) |

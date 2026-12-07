@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Lead, LeadProgress } from "@/lib/types";
 
-// Seat requests with what happened next: contacted, paid, attended, wants the club.
+// Seat requests with what happened next: contacted, paid, attended, wants to book the next session (field wantsClub).
 // These ticks feed the weekly scoreboard (docs/validazione/scoreboard.md).
 
 const TICKS: { key: "contacted" | "paid" | "attended"; label: string }[] = [
@@ -50,7 +50,7 @@ export function LeadsTable({ initial }: { initial: Lead[] }) {
             <thead className="text-[12px] text-muted">
               <tr className="border-b border-line">
                 <th className="px-5 py-3 font-bold">Sessione</th><th className="px-3 py-3 font-bold">Richieste</th><th className="px-3 py-3 font-bold">Contattati</th>
-                <th className="px-3 py-3 font-bold">Pagati</th><th className="px-3 py-3 font-bold">Presenti</th><th className="px-3 py-3 font-bold">«Entrerei nel Club»</th>
+                <th className="px-3 py-3 font-bold">Pagati</th><th className="px-3 py-3 font-bold">Presenti</th><th className="px-3 py-3 font-bold">«Prenoto la prossima»</th>
               </tr>
             </thead>
             <tbody>
@@ -90,7 +90,7 @@ export function LeadsTable({ initial }: { initial: Lead[] }) {
                   </button>
                 ))}
                 <label className="ml-1 flex items-center gap-2 text-[13px]">
-                  Club?
+                  Prossima?
                   <select value={p.wantsClub ?? ""} onChange={(e) => patch(l.id, { wantsClub: e.target.value })} className="rounded-lg border border-line-2 bg-paper px-2 py-1 text-[13px]">
                     <option value="">—</option><option value="si">Sì</option><option value="forse">Forse</option><option value="no">No</option>
                   </select>

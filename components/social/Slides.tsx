@@ -167,7 +167,7 @@ function Closing({ post, page, total, head, t = INK_BG }: { post: SocialPost; pa
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 26, maxWidth: 820 }}>
         <p style={text(40, t.fg, { fontWeight: 600 })}>
           English Talks è un club online: ogni settimana parli inglese su un tema nuovo, in piccoli gruppi di 3–5 persone con un tutor.
-          Si inizia con una Open Talk gratuita. {post.platform === "linkedin" ? "Trovi il link nel nostro profilo." : "Link in bio."}
+          La prima sessione è gratis. {post.platform === "linkedin" ? "Trovi il link nel nostro profilo." : "Link in bio."}
         </p>
         <div style={{ height: 3, background: t.dark ? LIME : INK, width: 120 }} />
         <p style={text(30, t.fg, { opacity: 0.85 })}>Salvalo per {post.format === "prima-dopo" ? "il prossimo messaggio" : "la prossima volta"} e mandalo a chi ne ha bisogno.</p>

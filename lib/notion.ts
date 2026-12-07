@@ -3,7 +3,7 @@ import type { Lead } from "./types";
 
 // Copies every request from the site into Antonio's Notion CRM ("English Talks – CRM"):
 // one card per person in Persone (deduplicated by email), and for bookings of a dated session
-// (Open Talk or weekly theme) a card in Sessioni plus a row in Presenze.
+// (a weekly themed session) a card in Sessioni plus a row in Presenze.
 // Notion is a copy, never a step of the booking: without NOTION_TOKEN it does nothing, and any
 // error is logged ("notion sync failed") without touching the response to the person.
 
@@ -50,23 +50,20 @@ export interface NotionSession {
   id: string;
   title: string;
   kind?: string;
-  /** ISO local date-time of the session, when it has one (Open Talks). */
+  /** ISO local date-time of the session, when it has one. */
   date?: string;
 }
 
-/** Which bookings get a Sessioni card and a Presenze row: dated Open Talks and weekly themes. */
+/** Which bookings get a Sessioni card and a Presenze row: the weekly themed sessions (offer of 7 Dec 2026). */
 function sessionType(s?: NotionSession) {
-  if (!s) return null;
-  if (s.kind === "openTalk") return "Open Talk";
-  if (s.id.startsWith("week-")) return "Settimana a tema";
-  return null;
+  return s?.id.startsWith("week-") ? "Settimana a tema" : null;
 }
 
 function nextStep(lead: Lead, s?: NotionSession) {
-  if (lead.sessionId === "level-test") return `Risultato test: ${lead.level ?? "?"}. Invitare alla prossima Open Talk`;
-  if (s?.kind === "openTalk") return lead.waitlist ? "Lista d'attesa Open Talk: confermare" : "Confermare l'Open Talk su WhatsApp";
+  if (lead.sessionId === "level-test") return `Risultato test: ${lead.level ?? "?"}. Invitare alla prima sessione gratis`;
   if (s?.id.startsWith("waitlist")) return `Lista d'attesa: ${s.title}`;
-  if (s) return `Mandare il link di pagamento: ${s.title}`;
+  if (s?.id.startsWith("week-")) return `Confermare data e link, mandare il materiale: ${s.title} (gratis se è la prima sessione)`;
+  if (s) return `Rispondere: ${s.title}`;
   return "Iscritto alla newsletter";
 }
 
@@ -83,9 +80,9 @@ async function upsertPerson(lead: Lead, s?: NotionSession) {
     props["Canale preferito"] = select("WhatsApp");
   }
   if (lead.level) props["Livello"] = select(crmLevel(lead.level));
-  if (s?.kind === "openTalk") {
+  if (s?.id.startsWith("week-")) {
     const current = found?.properties?.["Stato"]?.status?.name;
-    if (!found || EARLY.has(current)) props["Stato"] = { status: { name: "Open Talk prenotata" } };
+    if (!found || EARLY.has(current)) props["Stato"] = { status: { name: "Prima sessione prenotata" } };
   }
 
   if (found) {
@@ -95,7 +92,7 @@ async function upsertPerson(lead: Lead, s?: NotionSession) {
     await call(`/pages/${found.id}`, "PATCH", { properties: props });
     return found.id as string;
   }
-  const source = lead.sessionId === "level-test" ? "Sito – test livello" : s?.kind === "openTalk" ? "Sito – prenotazione Open Talk" : lead.kind === "newsletter" ? "Sito – newsletter" : "Sito – prenotazione";
+  const source = lead.sessionId === "level-test" ? "Sito – test livello" : lead.kind === "newsletter" ? "Sito – newsletter" : "Sito – prenotazione";
   const page = await call<{ id: string }>("/pages", "POST", {
     parent: { database_id: DB.people },
     properties: {
@@ -123,7 +120,6 @@ async function upsertSession(s: NotionSession, type: string) {
       Stato: select("Pianificata"),
       Livello: select("Misto"),
       ...(s.date ? { "Data e ora": { date: { start: `${s.date.slice(0, 16)}:00`, time_zone: "Europe/Rome" } } } : {}),
-      ...(type === "Open Talk" && process.env.SITE_URL ? { "Link pagina": { url: `${process.env.SITE_URL.replace(/\/$/, "")}/open-talk/${s.id}` } } : {}),
     },
   });
   return page.id;

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SELF_CHECK, TOTAL_STEPS, itemsFor, resultNote, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
-import { BOOKABLES, nextOpenTalk, openTalkBookable, type Bookable } from "@/data/sessions";
+import { BOOKABLES } from "@/data/sessions";
 import { BookButton } from "./forms";
 
 // The entry test: about 3 minutes, 12 steps. Phase 1 is the same for everyone; phase 2 is easier or harder
@@ -24,13 +24,11 @@ function shuffled(n: number) {
   return a;
 }
 
-export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } = {}) {
+export function PlacementTest() {
   const [step, setStep] = useState(0); // 0 intro, 1..11 questions, 12 self-check, 13 result
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [self, setSelf] = useState<number | undefined>();
   const [order, setOrder] = useState<Record<string, number[]>>({});
-  const fallback = nextOpenTalk();
-  const openTalk = fromServer ?? (fallback ? openTalkBookable(fallback) : undefined);
 
   const items = itemsFor(answers);
   const done = step > TOTAL_STEPS;
@@ -102,7 +100,6 @@ export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } 
   const r = scorePlacement(answers, self);
   const copy = RESULT_COPY[r.level];
   const note = resultNote(r, answers);
-  const bookLevel = r.group === "A2" ? "A2" : r.level === "C1+" ? "C1" : r.group;
   return (
     <div className="grid gap-4">
       <div className="rounded-[30px] bg-ink p-7 text-paper md:p-10">
@@ -115,8 +112,7 @@ export function PlacementTest({ openTalk: fromServer }: { openTalk?: Bookable } 
             <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-a2")!} label="Mettimi in lista d'attesa" className="btn btn-lime" defaultLevel="A2" extraNote={note} />
           ) : (
             <>
-              {openTalk && <BookButton session={openTalk} label="Vieni all'Open Talk gratuita" className="btn btn-lime" defaultLevel={bookLevel} extraNote={note} />}
-              <a href={`/prova?livello=${r.group}`} className="btn btn-ghost !border-paper !text-paper">La settimana 1 è un regalo <span aria-hidden>→</span></a>
+              <a href="/#prossimi" className="btn btn-lime">Prenota la prima sessione, è gratis <span aria-hidden>→</span></a>
               {r.level === "C1+" && <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-advanced")!} label="Avvisami per il gruppo avanzato" className="btn btn-ghost !border-paper !text-paper" defaultLevel="C1" extraNote={note} />}
             </>
           )}
