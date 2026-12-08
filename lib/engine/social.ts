@@ -101,7 +101,12 @@ const CONTENT: Record<FormatId, { schema: z.ZodTypeAny; shape: string }> = {
   "pronuncia-trappola": {
     schema: z.object({ word: s(24), syllables: z.array(s(12)).min(1).max(6), stress: z.number().int().min(0).max(5), italian: s(40), sentence: s(90), tip: s(140) }),
     shape: `{ "word": "an English word Italians often mispronounce (stress or silent letters): comfortable, schedule, determine, colleague, focus, purpose, develop, chaos, suite, receipt, Wednesday, vegetable, hierarchy, entrepreneur, idea… not one in MEMORY", "syllables": [ the spoken syllables as they sound, simple spelling, e.g. ["COMF","ta","ble"] ], "stress": index of the stressed syllable, "italian": "how Italians tend to say it, with the wrong stress in capitals, e.g. com-for-TÀ-ble", "sentence": "a short everyday sentence with the word, *accent* on the word, ≤ 70 chars", "tip": "it, ≤ 120 chars, the trick to remember it" }`,
+  },  "ti-suona-familiare": {
+    // Added by hand only (data/ugcPosts.ts); the plan never asks the engine for it.
+    schema: z.object({ photo: s(120), quote: s(110) }),
+    shape: `{ "photo": "/photos/ugc/<name>.jpg", "quote": "it, first person" }`,
   },
+
 };
 
 const BANNED = [/\becco (\d+|come|cosa)\b/i, /\bscopri\b/i, /in un mondo/i, /non è solo/i, /game.?changer/i, /\bsvolta\b/i, /segret/i, /trucco infallibile/i, /livello successivo/i];

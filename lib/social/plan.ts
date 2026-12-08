@@ -95,12 +95,12 @@ export function planWeek(week: string, clubWeek = defaultClubWeek(week)): Slot[]
   for (let day = 1; day <= 7; day++) {
     const today: FormatId[] = [];
     for (const platform of ["instagram", "linkedin"] as Platform[]) {
-      for (const f of FORMATS) formatKey.set(f.id, rand());
+      for (const f of FORMATS) if (!f.manual) formatKey.set(f.id, rand()); // manual formats draw nothing: the plan stays as it was
       // Instagram reels on Tuesday, Thursday and Saturday; carousels everywhere else.
       const reelDay = platform === "instagram" && (day === 2 || day === 4 || day === 6);
       const weekNo = Number(week.split("-W")[1]) || 0;
       const reel: FormatId | null = !reelDay ? null : day === 2 ? "ripeti-con-me" : day === 4 ? "pronuncia-trappola" : weekNo % 2 ? "ripeti-con-me" : "pronuncia-trappola";
-      const options = reel ? [reel] : FORMATS.filter((f) => f.platforms.includes(platform) && f.kind !== "reel")
+      const options = reel ? [reel] : FORMATS.filter((f) => f.platforms.includes(platform) && f.kind !== "reel" && !f.manual)
         .map((f) => f.id)
         .filter((id) => id !== last[platform] && !today.includes(id) && (used.get(id) ?? 0) < 2);
       // prefer the least used formats, break ties at random
@@ -130,7 +130,7 @@ export function planWeek(week: string, clubWeek = defaultClubWeek(week)): Slot[]
 /** The third post of each day: an Instagram carousel on the least covered territory of the week. */
 function addThirdPosts(week: string, slots: Slot[], territories: string[]) {
   const rand = seeded(`${week}-ig2`);
-  const igCarousels = FORMATS.filter((f) => f.platforms.includes("instagram") && f.kind !== "reel").map((f) => f.id);
+  const igCarousels = FORMATS.filter((f) => f.platforms.includes("instagram") && f.kind !== "reel" && !f.manual).map((f) => f.id);
   const used = new Map<FormatId, number>();
   const covered = new Map<string, number>(territories.map((t) => [t, 0]));
   for (const s of slots) {

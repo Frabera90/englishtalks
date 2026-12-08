@@ -54,6 +54,13 @@ export type TrentaSecondiContent = {
   steal: string[]; // 3 phrases to keep
 };
 
+/** "Ti suona familiare?": a selfie and a first-person line the viewer may recognise in themselves.
+ *  Never a testimonial: no name, no claim that the person is a member. Added by hand (data/ugcPosts.ts). */
+export type FamiliareContent = {
+  photo: string; // public path, 1080×1350
+  quote: string; // it, first person, a wish or a feeling, *accent* allowed
+};
+
 /** Reel: a native voice says 4–5 lines; after each one, a pause to repeat it out loud. */
 export type RipetiContent = {
   moment: string; // it: when you need these lines, e.g. "aprire una call"
@@ -85,7 +92,8 @@ export type FormatContent =
   | { format: "parola-trappola"; content: TrappolaContent }
   | { format: "trenta-secondi"; content: TrentaSecondiContent }
   | { format: "ripeti-con-me"; content: RipetiContent }
-  | { format: "pronuncia-trappola"; content: PronunciaContent };
+  | { format: "pronuncia-trappola"; content: PronunciaContent }
+  | { format: "ti-suona-familiare"; content: FamiliareContent };
 
 export type FormatId = FormatContent["format"];
 

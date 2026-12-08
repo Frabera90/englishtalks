@@ -222,6 +222,26 @@ export function slidesFor(post: SocialPost): ReactNode[] {
     ];
   }
 
+  /* Ti suona familiare?: a selfie, a first-person line the viewer recognises. Not a testimonial. */
+  if (post.format === "ti-suona-familiare") {
+    const c = post.content;
+    return [
+      <div key="photo" style={{ width: W, height: H, position: "relative", overflow: "hidden", background: INK }}>
+        <img src={c.photo} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(24,60,54,0.55) 0%, rgba(24,60,54,0) 24%, rgba(24,60,54,0) 44%, rgba(24,60,54,0.92) 78%, rgba(24,60,54,0.97) 100%)" }} />
+        <div style={{ position: "absolute", left: MX, right: MX, top: TOP, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <span style={{ ...label(INK), background: LIME, padding: "14px 24px", borderRadius: 999 }}>{f.name}</span>
+          <img src="/brand/logo-light.png" alt="English Talks" style={{ height: LOGO_H, width: (LOGO_H * 824) / 430 }} />
+        </div>
+        <div style={{ position: "absolute", left: MX, right: MX, bottom: BOTTOM }}>
+          <img src="/brand/comma-lime.png" alt="" style={{ width: 92, height: 123, transform: "rotate(180deg)", marginBottom: 18, marginLeft: -4 }} />
+          <p style={headline(fit(c.quote, [[60, 92], [80, 80]], 70), PAPER, { lineHeight: 1.02 })}><Em value={c.quote} color={LIME} /></p>
+        </div>
+      </div>,
+      <Closing key="cta" post={post} page={2} total={2} head="Ti riconosci? *Vieni a provare.*" />,
+    ];
+  }
+
   /* Il momento: the line you hear is the hero; then three answers, each a poster. */
   if (post.format === "momento") {
     const c = post.content;

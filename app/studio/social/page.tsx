@@ -13,6 +13,8 @@ import { autopilotMode } from "@/lib/social/autopilotServer";
 import { AUTOPILOT_MODES, SLOT_TIME } from "@/lib/social/autopilot";
 import { instagramReady } from "@/lib/publish/instagram";
 import { linkedinReady } from "@/lib/publish/linkedin";
+import { UgcButton } from "@/components/social/UgcButton";
+import { UGC_POSTS } from "@/data/ugcPosts";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       </PageHeader>
 
       <AutopilotBox />
+      <UgcButton total={UGC_POSTS.length} />
 
       {error && (
         <p className="mb-8 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">
