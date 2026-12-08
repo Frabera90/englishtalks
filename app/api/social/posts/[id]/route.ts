@@ -74,7 +74,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (body.voiceFrom) {
       const src = await getSocialPost(body.voiceFrom);
       if (!src?.voice) return NextResponse.json({ error: "Il reel da cui copiare la voce non ha una voce registrata" }, { status: 400 });
-      if (src.format !== post.format || JSON.stringify(src.content) !== JSON.stringify(post.content))
+      if (src.format !== post.format || stable(src.content) !== stable(post.content))
         return NextResponse.json({ error: "Per riusare la voce, formato e testo del reel devono essere identici" }, { status: 400 });
       post.voice = src.voice;
     }
@@ -84,4 +84,13 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   } catch (err) {
     return errorResponse(err);
   }
+}
+
+/** JSON with object keys sorted, so two contents compare equal whatever their key order. */
+function stable(v: unknown): string {
+  return JSON.stringify(v, (_k, x) =>
+    x && typeof x === "object" && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      : x,
+  );
 }
