@@ -16,6 +16,8 @@ The founders are Italian (Francesco and his partner): talk to them in Italian, p
 - Weekly rhythm: Monday the week's audio and kit, prepare, Thursday 60-min session, Friday personal recap. Homework ≈ 30 min + 15 optional.
 - MVP = Season 1 only. Seasons 2–3 are written when the first group reaches week 8.
 
+- **One funnel (decided 8 Dec 2026, Antonio's proposal, confirmed by Francesco; overrides the landing CTAs of 7 Dec):** ads → landing, whose only action is "Prenota la prima sessione gratis" → `/livello` → result + "Ricevi il tuo invito" (name, email, WhatsApp optional) → email with the level, the dates of the person's group and a personal signed link (`lib/bookingToken.ts`, 90 days) → `/prenota?t=` books with one click (`/api/book`, public) → confirmation email with calendar invite and the theme's material link → reminder with the Zoom link from Studio → Sessioni ("Manda promemoria e link Zoom"; automatic later via AUTOMATION_TOKEN). Sessions live in the `open_talks` table with `level` (B1 / B2 / tutti), `topicId`, `materialUrl`; a row without `level` is a legacy Open Talk and is never offered. No booking buttons, newsletter or sample-week link on the landing.
+
 ## Architecture
 - Next.js 15 App Router, React 19, TypeScript, Tailwind v4, zod. Deployed on Vercel (project from GitHub `Frabera90/englishtalks`, branch `main`), data on Supabase (tables `week_packs`, `social_posts`, `topics`, `leads`…, storage bucket `media` for MP3s).
 - Store abstraction: `lib/store.ts` → `lib/storage/supabase.ts` (prod) or `lib/storage/local.ts` (dev, `data/db.json`).
