@@ -46,7 +46,7 @@ async function publishContainer(creationId: string) {
 /** One image, or a carousel of 2–10 images. `aiGenerated` applies Instagram's "AI info" label
  *  (`is_ai_generated`, Content Publishing API since 22 Jun 2026; on carousels only on the parent container). */
 export async function instagramPublishImages(urls: string[], caption: string, aiGenerated = false) {
-  const ai = aiGenerated ? { is_ai_generated: "true" } : {};
+  const ai: Record<string, string> = aiGenerated ? { is_ai_generated: "true" } : {};
   if (!urls.length) throw new Error("Instagram: nessuna immagine");
   if (urls.length > 10) throw new Error("Instagram: un carosello ha al massimo 10 immagini");
   const user = env("INSTAGRAM_USER_ID");
