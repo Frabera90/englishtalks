@@ -43,20 +43,22 @@ async function publishContainer(creationId: string) {
   return { remoteId: id, url: permalink };
 }
 
-/** One image, or a carousel of 2–10 images. */
-export async function instagramPublishImages(urls: string[], caption: string) {
+/** One image, or a carousel of 2–10 images. `aiGenerated` applies Instagram's "AI info" label
+ *  (`is_ai_generated`, Content Publishing API since 22 Jun 2026; on carousels only on the parent container). */
+export async function instagramPublishImages(urls: string[], caption: string, aiGenerated = false) {
+  const ai = aiGenerated ? { is_ai_generated: "true" } : {};
   if (!urls.length) throw new Error("Instagram: nessuna immagine");
   if (urls.length > 10) throw new Error("Instagram: un carosello ha al massimo 10 immagini");
   const user = env("INSTAGRAM_USER_ID");
   if (urls.length === 1) {
-    const { id } = await graph<{ id: string }>(`${user}/media`, { image_url: urls[0], caption });
+    const { id } = await graph<{ id: string }>(`${user}/media`, { image_url: urls[0], caption, ...ai });
     await waitReady(id);
     return publishContainer(id);
   }
   const children: string[] = [];
   for (const image_url of urls) children.push((await graph<{ id: string }>(`${user}/media`, { image_url, is_carousel_item: "true" })).id);
   for (const c of children) await waitReady(c);
-  const { id } = await graph<{ id: string }>(`${user}/media`, { media_type: "CAROUSEL", children: children.join(","), caption });
+  const { id } = await graph<{ id: string }>(`${user}/media`, { media_type: "CAROUSEL", children: children.join(","), caption, ...ai });
   await waitReady(id);
   return publishContainer(id);
 }

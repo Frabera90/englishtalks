@@ -131,6 +131,9 @@ function CarouselCard({ post }: { post: SocialPost }) {
         <button className="btn btn-ghost" onClick={copy}>{copied ? "Copiato" : "Copia il testo"}</button>
         {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
       </div>
+      {formatById(post.format).aiImages && (
+        <p className="mt-3 rounded-xl bg-[#efecff] px-4 py-2.5 text-[13px]"><strong>Foto generate con l&apos;AI:</strong> se lo pubblicate a mano, attivate l&apos;etichetta IA (Impostazioni avanzate → «Etichetta IA»). Il pubblicatore automatico la mette da solo.</p>
+      )}
     </article>
   );
 }
