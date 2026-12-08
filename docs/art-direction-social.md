@@ -46,3 +46,10 @@ Not every colour in every carousel.
 | Generic template icons | Proprietary graphic language |
 | English-school copy | Curious, intelligent, ironic tone |
 | Generic sales CTAs | A clear, concrete invitation to the club ("Allenati dal vivo, con un piccolo gruppo" + what the club is + la prima sessione è gratis) |
+
+## Content rules (decided 8 Dec 2026)
+- **The test for every post:** has anyone aged 25–45 lived it, or will they, whether they work in a bank, a hospital or an agency? Yes to interviews, "So, what do you do?", the first day, the boss's feedback, asking for a raise, a colleague who gets your name wrong. No to job-specific operations: demos, bugs, supplier quotes, invoices, B2B clients, chatbots and pilots.
+- **Instagram** (both carousel slots and reels): everyday life, travel, living abroad, friends, and the work moments everyone lives. **LinkedIn**: work, but the people side (career, meetings, relationships), never the technical or operational side.
+- The common thread is not the topic but the feeling: *in Italian you'd know what to say; in English it sounds wrong*. Light or serious, every post solves that.
+- Never say or imply the club is already running ("questa settimana al club…", "nei nostri gruppi", "una partecipante…") and never invent member stories. When real groups exist, use real quotes only with permission.
+- Don't tie posts to a club "theme of the week" unless that theme is really on the calendar (`data/weeklyTopics.ts`).
