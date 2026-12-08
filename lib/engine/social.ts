@@ -28,6 +28,8 @@ NEVER (slop):
 - Emoji in slide text; at most one emoji in a caption (better none). No hashtag walls: 3–5 specific hashtags at the end of Instagram captions, none on LinkedIn.
 - Politics, religion, anything that divides people into camps.
 - Repeating hooks, phrases or situations already used (see MEMORY).
+- Saying or implying the club is already running ("questa settimana al club", "nei nostri gruppi", "una partecipante") or inventing member stories: the first sessions start in January 2027.
+- Job-specific operations (demos, bugs, supplier quotes, invoices, B2B clients): every situation must be one that anyone aged 25–45 has lived or will live, whatever their job. On LinkedIn, work means the people side (career, meetings, relationships).
 
 CAPTIONS: Instagram 50–110 words, a real opening line (not the hook repeated), the insight in 2–3 short paragraphs, a natural question at the end, then the hashtags. LinkedIn 120–220 words, first person plural or the founders' voice, short lines, one concrete example, a question at the end, no hashtags, no links.
 

@@ -1,0 +1,648 @@
+{
+ "note": "8 Dec 2026, hand-written in chat: 8 W50–W53 posts rewritten on the people side (PATCH) and 18 carousels for 2027-W01 (PUT). Club claims removed from 7 W52–W53 LinkedIn captions (edited in place). Originals in the founder's browser localStorage et-backup-social-2026-12-08:<id>.",
+ "rewritten": {
+  "2026-W50-d1-ig2": {
+   "format": "termometro",
+   "hook": "Arrivi in ritardo? Sei modi per scusarti, dal più leggero al più *formale*",
+   "caption": "Il treno è fermo, il tram non passa, la riunione prima è finita tardi. Prima o poi arrivi in ritardo, e in inglese la scusa giusta dipende da chi ti aspetta: un amico, un medico, un colloquio di lavoro.\n\nCon gli amici basta una battuta. A un appuntamento serve riconoscere che l'altro ha aspettato. A un colloquio, una scusa breve e niente romanzi sul traffico.\n\nSalvalo per la prossima volta che corri.\n\nQual è la scusa più creativa che hai sentito per un ritardo?\n\n#ingleseparlato #inglesequotidiano #parlareinglese #englishtalks",
+   "content": {
+    "move": "Scusarsi per il ritardo",
+    "phrases": [
+     {
+      "en": "Sorry, sorry, I'm *here*!",
+      "it": "Scusa, eccomi! Tra amici, entri di corsa: leggero e simpatico."
+     },
+     {
+      "en": "So sorry, the metro was a *nightmare*.",
+      "it": "Scusa, la metro era un incubo. Con amici o colleghi: scusa più motivo in una riga."
+     },
+     {
+      "en": "Thanks for *waiting*.",
+      "it": "Grazie di avermi aspettato. Ringrazi invece di scusarti: suona sicuro, non colpevole."
+     },
+     {
+      "en": "Sorry to keep you *waiting*.",
+      "it": "Scusa se ti ho fatto aspettare. Appuntamento, visita, chiamata fissata."
+     },
+     {
+      "en": "Apologies, I got *held up*.",
+      "it": "Mi scuso, sono stato trattenuto. In riunione: niente dettagli, si parte."
+     },
+     {
+      "en": "I do apologise for being *late*.",
+      "it": "Mi scuso davvero per il ritardo. Colloquio o primo incontro: formale e breve."
+     }
+    ]
+   }
+  },
+  "2026-W50-d3-li": {
+   "format": "termometro",
+   "hook": "Hai sbagliato tu. Sei modi per dirlo in inglese, senza *drammi*",
+   "caption": "In italiano, quando sbagliamo, tendiamo a spiegare tutto: il contesto, i motivi, chi altro era coinvolto. In inglese, sul lavoro, questo suona come una difesa.\n\nLa regola che vediamo funzionare è semplice: ammetti in una frase, poi passa a cosa fai per sistemare. Il peso della frase cambia con la gravità dell'errore e con chi hai davanti.\n\n«My bad» va bene con il collega di scrivania per un file sbagliato. Con un cliente, per un errore che gli è costato tempo, serve qualcosa di più pieno.\n\nIn mezzo ci sono le frasi più utili di tutte: «You're right, I missed that» quando qualcuno te lo fa notare, e «I got that wrong. Here's the fix» quando vuoi chiudere subito il problema.\n\nNessuno ricorda l'errore piccolo. Si ricorda come l'hai gestito.\n\nE tu, quando sbagli, tendi a scusarti troppo o troppo poco?",
+   "content": {
+    "move": "Ammettere un errore",
+    "phrases": [
+     {
+      "en": "My bad, I'll *fix it*.",
+      "it": "Colpa mia, lo sistemo. Tra colleghi stretti, per un errore piccolo."
+     },
+     {
+      "en": "Oops, that's on *me*.",
+      "it": "Ops, è colpa mia. In chat: ti prendi la responsabilità senza peso."
+     },
+     {
+      "en": "You're right, I *missed* that.",
+      "it": "Hai ragione, mi era sfuggito. Quando qualcuno te lo fa notare."
+     },
+     {
+      "en": "Sorry, that was my *mistake*.",
+      "it": "Scusa, errore mio. Semplice e chiaro: va bene quasi ovunque."
+     },
+     {
+      "en": "I got that wrong. Here's the *fix*.",
+      "it": "Ho sbagliato, lo sistemo così. Con il capo: errore e soluzione insieme."
+     },
+     {
+      "en": "I take full *responsibility* for this.",
+      "it": "Me ne assumo la piena responsabilità. Errore serio, con un cliente o in riunione."
+     }
+    ]
+   }
+  },
+  "2026-W50-d5-li": {
+   "format": "trenta-secondi",
+   "hook": "Il capo ti chiede un aggiornamento a sorpresa: 30 secondi per *rispondere*",
+   "caption": "Riunione di team, si parla d'altro, e a un certo punto il capo si gira: «Where are we with this?». Nessuna slide, nessuna nota. Solo tu.\n\nÈ uno dei momenti in cui l'inglese ci tradisce di più: sappiamo benissimo a che punto siamo, ma iniziamo a raccontare tutto dall'inizio, perdiamo il filo e finiamo per sembrare meno preparati di quanto siamo.\n\nUn aggiornamento che funziona ha quattro pezzi:\n- a che punto sei, in una frase;\n- cosa è fatto;\n- cosa ti serve dagli altri;\n- quando sarà pronto.\n\n«Quick update» all'inizio ti compra due secondi e dice a tutti che sarai breve. «One thing I need» è il pezzo che di solito dimentichiamo, ed è quello che fa muovere le cose.\n\nTrenta secondi bastano. Il resto, se interessa, lo chiederanno.\n\nQual è la domanda a sorpresa che ti mette più in difficoltà in riunione?",
+   "content": {
+    "moment": "In riunione il capo ti chiede a che punto sei, senza preavviso.",
+    "script": [
+     "Sure, *quick update*.",
+     "We're about eighty percent there.",
+     "The main part is done, and I'm finishing the last checks this week.",
+     "One thing I need: a decision on the launch date by *Friday*.",
+     "If we get that, we're on track for the end of the month."
+    ],
+    "steal": [
+     "Quick update.",
+     "We're about … percent there.",
+     "One thing I need:"
+    ]
+   }
+  },
+  "2026-W51-d5-li": {
+   "format": "rispondi-tu",
+   "hook": "In call non hai capito la domanda. Come chiedi di *ripetere*?",
+   "caption": "Succede a tutti, anche a chi parla inglese da anni: in call c'è un'eco, qualcuno parla veloce, e la domanda arriva proprio a te. Hai capito metà.\n\nLa tentazione è rispondere lo stesso, sperando di indovinare. Quasi sempre va peggio che chiedere.\n\nChiedere di ripetere non è un segno di debolezza. Lo fanno anche i madrelingua, di continuo. Il punto è come lo chiedi: se dici che non hai capito, sembra un problema tuo di inglese; se dici che ti sei perso un pezzo, sembra un problema di audio. Ed è quasi sempre così.\n\nCi sono tre possibili risposte nel carosello: una troppo secca, una tradotta dall'italiano, una naturale. Tu quale sceglieresti? Scrivi A, B o C.\n\nE tu, quando non capisci in call, chiedi o tiri a indovinare?",
+   "content": {
+    "situation": "Call con il team, c'è un po' di eco. Ti fanno una domanda e hai capito solo metà. Vuoi chiedere di ripetere senza sembrare *perso*.",
+    "question": "Cosa dici?",
+    "options": [
+     "Sorry, can you repeat? I don't understand.",
+     "Excuse me, can you return on the question?",
+     "Sorry, I missed the last part. Could you say that again?"
+    ],
+    "answer": 2,
+    "why": "«I missed the last part» sposta il problema sull'audio, non sul tuo inglese. «Return on» è un calco di tornare su."
+   }
+  },
+  "2026-W51-d7-li": {
+   "format": "momento",
+   "hook": "Il capo scrive «Where are we on this?». E sei in *ritardo*",
+   "caption": "Il messaggio arriva in chat, tre parole: «Where are we on this?». La consegna era ieri, e ti servono ancora due giorni.\n\nIn italiano partiremmo con una lunga spiegazione: gli imprevisti, le altre priorità, chi non ci ha mandato cosa. In inglese, scritto in chat, tutto questo suona come una giustificazione, e chi legge cerca solo una cosa: quando.\n\nLa risposta che funziona è corta. Una frase per riconoscere il ritardo, senza drammi. Una data precisa. Se serve, un'offerta concreta: una parte subito, il resto dopo.\n\nNella versione «Sicura» non c'è niente di sbagliato, ma sembra una resa. In quella «Da madrelingua» il ritardo c'è lo stesso, ma chi legge chiude la chat tranquillo.\n\nLe spiegazioni, se interessano, arriveranno con la domanda successiva.\n\nTu come rispondi quando sei in ritardo: spieghi tutto o vai dritto alla data?",
+   "content": {
+    "trigger": "Where are we on this?",
+    "situation": "Il tuo responsabile ti scrive in chat. Il lavoro era per ieri e ti servono altri due giorni. Vuoi dirlo senza sembrare *in difficoltà*.",
+    "answers": [
+     {
+      "level": "Sicura",
+      "en": "Sorry, I'm late. I need two more days.",
+      "note": "Corretta, ma suona come una resa: c'è il problema, manca il piano."
+     },
+     {
+      "level": "Naturale",
+      "en": "Almost there. I need until Thursday to finish it.",
+      "note": "Positiva e con una data. Chi legge sa cosa aspettarsi."
+     },
+     {
+      "level": "Da madrelingua",
+      "en": "It's taking longer than planned. You'll have it by *Thursday*.",
+      "note": "Ammetti in poche parole e chiudi con una data precisa. Niente scuse lunghe."
+     }
+    ],
+    "formula": "In ritardo? Una frase di contesto, poi una data *precisa*."
+   }
+  },
+  "2026-W52-d3-li": {
+   "format": "cosa-intendono",
+   "hook": "«No rush» in chat: cosa vuol dire *davvero*",
+   "caption": "Le chat di lavoro in inglese hanno un loro dialetto. Frasi brevi, gentili, che sembrano dire una cosa e spesso ne dicono un'altra.\n\n«No rush» è il caso più famoso: scritto da un collega può essere sincero, scritto dal capo a fine giornata di solito vuol dire «entro domattina». «Just following up» è un promemoria educato. «Per my last message» è un promemoria molto meno educato.\n\nNessuna di queste frasi è difficile. Il difficile è leggere il tono, che in una chat non ha la voce a guidarlo. E quando le usiamo noi, è facile mandare un messaggio più freddo o più insistente di quello che volevamo.\n\nNel carosello ne abbiamo raccolte sei, con quello che di solito c'è dietro.\n\nQual è la frase di chat che ti fa scattare l'allarme appena la leggi?",
+   "content": {
+    "items": [
+     {
+      "phrase": "No *rush*.",
+      "means": "Dipende da chi lo scrive. Dal capo, alle 18, di solito vuol dire: domattina."
+     },
+     {
+      "phrase": "When you get a *chance*.",
+      "means": "Non è urgente, ma non dimenticartene. Entro un paio di giorni va bene."
+     },
+     {
+      "phrase": "Just *following up*.",
+      "means": "Ti avevo già scritto e non hai risposto. Promemoria gentile."
+     },
+     {
+      "phrase": "Per my last *message*…",
+      "means": "Ti avevo già risposto, rileggi. È il modo educato di essere seccati."
+     },
+     {
+      "phrase": "Quick *question*.",
+      "means": "La domanda è veloce. La risposta, spesso, no."
+     },
+     {
+      "phrase": "Happy to *help*!",
+      "means": "Lo dico volentieri. A volte vuol dire anche: per me la cosa è chiusa."
+     }
+    ]
+   }
+  },
+  "2026-W53-d1-li": {
+   "format": "rispondi-tu",
+   "hook": "Una collega è stata promossa. Cosa le scrivi, senza *calchi*?",
+   "caption": "Una collega del team di Dublino è stata promossa. Vuoi scriverle in chat, e vuoi che si capisca che sei contento davvero.\n\nÈ un momento piccolo, ma è uno di quelli che costruiscono i rapporti di lavoro, soprattutto a distanza. E proprio nei complimenti l'inglese tradotto dall'italiano si sente di più: «ti faccio i complimenti» diventa una frase che nessun madrelingua direbbe, e la preposizione sbagliata salta all'occhio.\n\nIl modo naturale è più corto e più caldo. «Congrats on…» al posto di «congratulations for…», e «well deserved» per dire che te lo aspettavi, che è il complimento vero.\n\nTre possibili messaggi nel carosello. Tu quale manderesti? Scrivi A, B o C.\n\nQual è il complimento più bello che hai ricevuto da un collega?",
+   "content": {
+    "situation": "Una collega del team di Dublino è stata promossa. Vuoi scriverle in chat qualcosa di sincero, non da *biglietto*.",
+    "question": "Cosa le scrivi?",
+    "options": [
+     "Huge congrats on the new role! So well deserved.",
+     "I make you my compliments for the promotion.",
+     "Congratulations for your promotion."
+    ],
+    "answer": 0,
+    "why": "Si dice congrats on, non for. «Well deserved» è il complimento vero. «I make you my compliments» è un calco."
+   }
+  },
+  "2026-W53-d7-li": {
+   "format": "prima-dopo",
+   "hook": "Inizio anno: chiedi al capo di parlare dei tuoi *obiettivi*",
+   "caption": "Gennaio è il momento giusto per chiedere al tuo responsabile mezz'ora per parlare di crescita: cosa vuoi imparare, dove vuoi arrivare, cosa ti serve. Molti lo rimandano perché non sanno come chiederlo, figuriamoci in inglese.\n\nLa prima versione del messaggio è corretta nelle intenzioni, ma è piena di calchi: «I write to ask you if it is possible», «discuss about», «make a point of the situation». Chi la riceve capisce, ma sente un tono rigido, quasi preoccupato, come se ci fosse un problema.\n\nNella versione riscritta cambiano quattro cose:\n- una domanda diretta, con durata e tempi;\n- goals al posto di objectives;\n- cosa vuoi ottenere dall'incontro, al posto di «fare il punto»;\n- un saluto finale semplice.\n\nIl risultato è un messaggio che si legge in cinque secondi e a cui viene voglia di dire sì.\n\nQuest'anno questa conversazione con il tuo responsabile l'hai già in programma?",
+   "content": {
+    "context": "Inizio anno: chiedi al tuo responsabile un incontro sui tuoi obiettivi",
+    "before": "Dear Mark, I write to ask you if it is possible to have a meeting with you to discuss about my objectives for the new year. I would like to make a point of the situation. Let me know your availability.\nThanks in advance",
+    "after": "Hi Mark, hope you had a good break! Could we grab 30 minutes in the next couple of weeks to talk about my goals for this year? I'd love to get your take on where I can grow. Let me know what works for you.\nThanks",
+    "changes": [
+     {
+      "from": "I write to ask you if it is possible to have a meeting with you",
+      "to": "Could we grab 30 minutes in the next couple of weeks",
+      "why": "Il giro lungo è tradotto dall'italiano. Una domanda diretta, con durata e tempi, è più facile da accettare."
+     },
+     {
+      "from": "to discuss about my objectives",
+      "to": "to talk about my goals",
+      "why": "Discuss non vuole about. E per gli obiettivi personali si dice goals."
+     },
+     {
+      "from": "I would like to make a point of the situation.",
+      "to": "I'd love to get your take on where I can grow.",
+      "why": "«Fare il punto» tradotto non esiste. Meglio dire cosa vuoi ottenere dall'incontro."
+     },
+     {
+      "from": "Thanks in advance",
+      "to": "Thanks",
+      "why": "«Thanks in advance» può sembrare che dai per scontato il sì. Un grazie semplice basta."
+     }
+    ]
+   }
+  }
+ },
+ "2027-W01": {
+  "2027-W01-d1-ig": {
+   "format": "trenta-secondi",
+   "hook": "Gennaio, palestra nuova. Il trainer chiede i tuoi obiettivi: *30 secondi*",
+   "caption": "Prima lezione con un personal trainer, in inglese. Ti chiede «So, what are your goals?» e tu rispondi «I want to be more in form». Lui capisce, più o meno.\n\nCon trenta secondi in più gli dai tutto quello che gli serve: cosa fai oggi, cosa vuoi cambiare, cosa ti blocca, quanto tempo hai. E al posto di «in form», che è tradotto, dici «get fitter» o «get stronger».\n\nSalvalo se gennaio per te comincia in palestra.\n\nQual è il tuo obiettivo per quest'anno, in una riga e in inglese?\n\n#inglesequotidiano #palestra #buonipropositi #englishtalks",
+   "content": {
+    "moment": "Prima lezione in palestra: il trainer ti chiede cosa vuoi ottenere.",
+    "script": [
+     "Right now I *work out* maybe once a week, if I'm lucky.",
+     "This year I'd like to get stronger and feel less tired.",
+     "My back gets stiff after long days at the desk.",
+     "I can do three sessions a week, early in the *morning*.",
+     "And honestly, I need someone to keep me on track."
+    ],
+    "steal": [
+     "I work out once a week.",
+     "I'd like to get stronger.",
+     "keep me on track"
+    ]
+   }
+  },
+  "2027-W01-d1-li": {
+   "format": "momento",
+   "hook": "«And what's your role?» In call rispondi col titolo. E nessuno *capisce*",
+   "caption": "Prima call dell'anno con un team nuovo. Giro di presentazioni, e quando tocca a te arriva la domanda: «And what's your role?».\n\nLa risposta istintiva è il titolo che c'è sulla firma dell'email. Corretta, ma per chi non lavora con te dice pochissimo: «Senior Associate» o «Project Specialist» possono voler dire dieci cose diverse.\n\nQuello che le persone vogliono sapere in quel momento è più semplice: cosa fai, e per cosa possono contare su di te. Una frase per il ruolo, una per il pezzo di lavoro che li riguarda.\n\n«So, what do you actually do?» è una domanda che troviamo difficile già in italiano. In inglese, ancora di più.\n\nNella versione «Da madrelingua» non c'è nessuna parola difficile. C'è solo il punto di vista di chi ascolta.\n\nCome rispondi tu, di solito: con il titolo o con quello che fai?",
+   "content": {
+    "trigger": "And what's your role?",
+    "situation": "Prima call con un team nuovo, giro di presentazioni. Tocca a te: vuoi far capire cosa fai, non solo come si chiama il tuo *ruolo*.",
+    "answers": [
+     {
+      "level": "Sicura",
+      "en": "I'm a Senior Associate in the Milan office.",
+      "note": "Corretta, ma è solo un titolo: chi ascolta non sa ancora cosa fai."
+     },
+     {
+      "level": "Naturale",
+      "en": "I'm in the Milan team. I look after our biggest client accounts.",
+      "note": "«Look after» dice cosa fai ogni giorno. Già molto più chiaro."
+     },
+     {
+      "level": "Da madrelingua",
+      "en": "I look after our key clients, so I'll be your *go-to person* on the project.",
+      "note": "Ruolo più il motivo per cui conta per loro: sanno subito quando cercarti."
+     }
+    ],
+    "formula": "Il titolo dice chi sei sulla carta. Cosa fai dice perché *conti*."
+   }
+  },
+  "2027-W01-d1-ig2": {
+   "format": "parola-trappola",
+   "hook": "Cerchi una libreria a Londra? Se chiedi una library, ti mandano a *studiare*",
+   "caption": "Sei a Londra e vuoi comprare un libro per il viaggio di ritorno. Chiedi a un passante «Is there a library near here?» e lui, gentilissimo, ti indica la biblioteca comunale.\n\nLibrary è la biblioteca, dove i libri si prendono in prestito. Il negozio dove i libri si comprano è il bookshop, o bookstore in America.\n\nSalvalo per il prossimo viaggio, o mandalo a chi passa le vacanze tra gli scaffali.\n\nQual è l'ultimo libro che hai comprato in viaggio?\n\n#falsiamici #ingleseperviaggiare #libri #englishtalks",
+   "content": {
+    "word": "library",
+    "looksLike": "libreria",
+    "means": "biblioteca: i libri si prendono in *prestito*",
+    "wrongExample": "I bought this novel at a library near the station.",
+    "rightExample": "I return my books to the *library* every Saturday.",
+    "instead": "bookshop"
+   }
+  },
+  "2027-W01-d2-li": {
+   "format": "prima-dopo",
+   "hook": "Rientro dalle feste: rispondi all'email rimasta *indietro*",
+   "caption": "Primo giorno dopo le feste, la casella è piena. Tra le email ce n'è una di un collega di Londra, arrivata il 23 dicembre, a cui nessuno ha risposto.\n\nLa risposta che ci viene istintiva parte con una lunga scusa: «I apologize for the delay in my answer but I was in holidays». Corretta nelle intenzioni, ma pesante, e con due errori che si notano.\n\nIn inglese, per un ritardo di pochi giorni dovuto alle feste, basta molto meno. Una scusa leggera, un motivo in tre parole, e subito la risposta vera. Chi ha scritto non vuole sapere perché non hai risposto: vuole la risposta.\n\nNella versione riscritta cambiano quattro cose:\n- «sorry for the slow reply» al posto delle scuse formali;\n- on holiday, non in holidays;\n- la risposta arriva nella prima riga utile;\n- una proposta concreta per chiudere.\n\nQuante email ti aspettano al rientro? E da quale cominci?",
+   "content": {
+    "context": "Al rientro rispondi a un collega che ti aveva scritto prima delle feste",
+    "before": "Dear Tom, I apologize for the delay in my answer but I was in holidays until yesterday. Regarding your question, I confirm you that the file is ready. If you want, we can make a call this week to see it together.\nBest regards",
+    "after": "Hi Tom, sorry for the slow reply, I've just got back from the break. Good news: the file is ready. Happy to walk you through it on a quick call this week. Does Thursday work?\nBest",
+    "changes": [
+     {
+      "from": "I apologize for the delay in my answer",
+      "to": "sorry for the slow reply",
+      "why": "Per qualche giorno di ritardo basta una scusa leggera. Quella formale fa sembrare il ritardo più grave."
+     },
+     {
+      "from": "I was in holidays until yesterday",
+      "to": "I've just got back from the break",
+      "why": "Si dice on holiday, non in holidays. «Just got back» basta a spiegare tutto."
+     },
+     {
+      "from": "I confirm you that the file is ready",
+      "to": "Good news: the file is ready",
+      "why": "«Confirm you» è un calco. Meglio arrivare subito alla notizia."
+     },
+     {
+      "from": "we can make a call this week to see it together",
+      "to": "Does Thursday work?",
+      "why": "«Make a call» e «see it together» sono tradotti. Una proposta con un giorno chiude meglio."
+     }
+    ]
+   }
+  },
+  "2027-W01-d2-ig2": {
+   "format": "come-suoni",
+   "hook": "Saldi a Londra: «Is it *in sale*?» non vuol dire quello che pensi",
+   "caption": "I saldi sono il momento perfetto per un weekend a Londra. Trovi un cappotto, cerchi il cartellino e chiedi «Is it in sale?».\n\nIl commesso ti capisce lo stesso, ma la frase non esiste: in saldo si dice on sale. E attenzione, for sale vuol dire un'altra cosa ancora: in vendita, come una casa.\n\nSalvalo prima del prossimo giro di saldi.\n\nQual è l'affare migliore che hai fatto ai saldi?\n\n#ingleseperviaggiare #shopping #errorideglitaliani #englishtalks",
+   "content": {
+    "wrong": "Is it in sale?",
+    "right": "Is it on sale?",
+    "heard": "Si capisce, ma suona tradotto. E se dici for sale, chiedi se il cappotto è in *vendita*.",
+    "why": "In saldo: on sale. In vendita: for sale. I saldi in generale: the sales, «the sales are on».",
+    "more": [
+     {
+      "wrong": "There are the sales now.",
+      "right": "The sales are on now."
+     },
+     {
+      "wrong": "Can you make me a discount?",
+      "right": "Is there any discount on this?"
+     },
+     {
+      "wrong": "OK, I take it.",
+      "right": "OK, I'll take it."
+     }
+    ]
+   }
+  },
+  "2027-W01-d3-ig": {
+   "format": "rispondi-tu",
+   "hook": "Il rider ti porta la cena sbagliata. Cosa scrivi in *chat*?",
+   "caption": "Ordini la cena dall'app, apri il sacchetto e trovi il piatto di qualcun altro. Si apre la chat di assistenza, e devi scrivere in inglese.\n\nIn questi casi funziona sempre la stessa formula: cosa è successo, in una riga, e cosa vuoi che facciano. Niente rabbia, niente romanzo. Chi risponde in chat ha cento conversazioni aperte: aiuta prima chi è chiaro.\n\nLa soluzione è nell'ultima slide. Tu cosa scriveresti? Scrivi A, B o C.\n\nQual è l'ordine più strano che ti è arrivato?\n\n#inglesequotidiano #vivereallestero #parlareinglese #englishtalks",
+   "content": {
+    "situation": "Sei a Dublino e ordini la cena da un'app. Nel sacchetto c'è un piatto che non hai ordinato. Apri la chat di assistenza e vuoi una soluzione *veloce*.",
+    "question": "Cosa scrivi?",
+    "options": [
+     "I would like to make a reclamation for my order.",
+     "Hi, I got the wrong order. Could I get a refund?",
+     "You sent me the wrong food. I want my money back."
+    ],
+    "answer": 1,
+    "why": "Dice cosa è successo e cosa vuoi, con un tono gentile. «Reclamation» non esiste in questo senso: si dice complaint."
+   }
+  },
+  "2027-W01-d3-li": {
+   "format": "cosa-intendono",
+   "hook": "Job title in inglese: cosa vogliono dire *davvero*",
+   "caption": "Scorrendo LinkedIn, o in un giro di presentazioni, i titoli in inglese sembrano chiari. Poi si viene a sapere che un «Associate» può essere un junior o quasi un socio, e che «Head of» può guidare un team di trenta persone o di nessuno.\n\nÈ uno dei motivi per cui, alla domanda «So, what do you actually do?», il titolo da solo non basta mai. Vale per gli altri e vale per noi: quando lo traduciamo dall'italiano, spesso suona più grande o più piccolo di quello che è.\n\nNel carosello ne abbiamo raccolti sei, con quello che di solito c'è dietro. Con un po' di ironia, ma neanche troppa.\n\nIl consiglio pratico: dopo il titolo, aggiungi sempre una frase con «I look after…» o «I work on…». È lì che le persone capiscono cosa fai.\n\nQual è il titolo più misterioso che hai visto su un biglietto da visita?",
+   "content": {
+    "items": [
+     {
+      "phrase": "*Associate*",
+      "means": "Dipende dal settore: in uno è il primo gradino, in un altro sei quasi socio."
+     },
+     {
+      "phrase": "*Head of* Marketing",
+      "means": "Guida il marketing. A volte un team di trenta persone, a volte solo se stesso."
+     },
+     {
+      "phrase": "Account *Manager*",
+      "means": "Segue i clienti e li tiene contenti. Non gestisce necessariamente persone."
+     },
+     {
+      "phrase": "*Lead*",
+      "means": "Coordina il lavoro degli altri, spesso senza esserne il capo sulla carta."
+     },
+     {
+      "phrase": "*Consultant*",
+      "means": "Lavora per i clienti di qualcun altro. O da solo, e lo dice con eleganza."
+     },
+     {
+      "phrase": "Chief *Happiness* Officer",
+      "means": "Si occupa del benessere in azienda. O il titolo l'ha scelto da solo."
+     }
+    ]
+   }
+  },
+  "2027-W01-d3-ig2": {
+   "format": "momento",
+   "hook": "Il coinquilino dice: dividiamo le bollette a metà. Ma tu sei via *due settimane*",
+   "caption": "Condividere casa all'estero vuol dire, prima o poi, parlare di soldi con il coinquilino. E le bollette sono il classico momento imbarazzante.\n\nIn italiano sapresti come dirlo senza sembrare tirchio. In inglese il rischio è essere troppo diretto o così vago che non si capisce cosa proponi. La chiave è riconoscere che la sua idea è ragionevole, poi proporre un'alternativa concreta.\n\nSalvalo se vivi con qualcuno, o mandalo al tuo coinquilino.\n\nCome dividete le spese a casa tua?\n\n#vivereallestero #coinquilini #inglesequotidiano #englishtalks",
+   "content": {
+    "trigger": "Shall we just split it?",
+    "situation": "Vivi a Londra con un coinquilino. Ti propone di dividere le bollette a metà, ma questo mese sei stato via due settimane. Vuoi dirlo senza sembrare *tirchio*.",
+    "answers": [
+     {
+      "level": "Sicura",
+      "en": "No, I was not here for two weeks.",
+      "note": "Corretta, ma suona come un no secco. Manca una proposta."
+     },
+     {
+      "level": "Naturale",
+      "en": "Sure, but I was away for two weeks. Could we adjust it a bit?",
+      "note": "Accetti il principio e chiedi un aggiustamento. Tono collaborativo."
+     },
+     {
+      "level": "Da madrelingua",
+      "en": "Normally yes, but I was away half the month. Fair to *split it by days*?",
+      "note": "Proponi una regola chiara e chiedi se è giusta: difficile dire di no."
+     }
+    ],
+    "formula": "Prima riconosci la sua idea, poi proponi una regola *concreta*."
+   }
+  },
+  "2027-W01-d4-li": {
+   "format": "termometro",
+   "hook": "Hai dimenticato il suo nome. Sei modi per *richiederlo*",
+   "caption": "Ti hanno presentato una persona trenta secondi fa, hai stretto la mano, e il nome è già sparito. Succede a tutti, in tutte le lingue.\n\nIn inglese, però, tendiamo a evitare di chiederlo di nuovo, per paura di sembrare distratti o di aver capito male la pronuncia. E così passiamo un'intera cena, o un intero progetto, senza mai chiamare quella persona per nome.\n\nChiederlo di nuovo è normalissimo, a patto di farlo presto e con leggerezza. Il tono cambia con il contesto: a una festa basta una battuta, in una riunione o con un cliente serve qualcosa di più curato.\n\nLa frase che usiamo più spesso è la quarta: «I'm sorry, could you tell me your name again?». Funziona quasi ovunque. E se il nome è difficile, chiedere come si scrive è un segno di attenzione, non di confusione.\n\nE tu, quando dimentichi un nome, lo chiedi o fai finta di niente?",
+   "content": {
+    "move": "Chiedere di nuovo un nome",
+    "phrases": [
+     {
+      "en": "Sorry, what was your name *again*?",
+      "it": "Scusa, come ti chiamavi? Tra amici o a una festa: diretto e leggero."
+     },
+     {
+      "en": "Remind me of your *name*?",
+      "it": "Ricordami il tuo nome? Informale, quando vi siete già visti una volta."
+     },
+     {
+      "en": "I didn't quite *catch* your name.",
+      "it": "Non ho capito bene il nome. Utile subito dopo la presentazione."
+     },
+     {
+      "en": "Could you tell me your name *again*?",
+      "it": "Puoi ripetermi il nome? Va bene quasi ovunque, anche in riunione."
+     },
+     {
+      "en": "How do you *spell* that?",
+      "it": "Come si scrive? Per i nomi difficili: mostra attenzione, non confusione."
+     },
+     {
+      "en": "I'm sorry, I've *forgotten* your name.",
+      "it": "Mi scusi, ho dimenticato il suo nome. Formale e onesto, meglio presto."
+     }
+    ]
+   }
+  },
+  "2027-W01-d4-ig2": {
+   "format": "rispondi-tu",
+   "hook": "L'amico inglese ti manda vocali da cinque minuti. Come gli dici di *scrivere*?",
+   "caption": "Ognuno ha un amico che manda vocali da cinque minuti. Se l'amico è inglese, il problema è doppio: vanno ascoltati con attenzione, e spesso sei in metro.\n\nChiedere di scrivere si può, purché sia leggero. In inglese «the short stuff» è perfetto: non chiedi di smettere, chiedi di scrivere le cose veloci. E il motivo lo dai tu, non lui.\n\nLa soluzione è nell'ultima slide. Tu cosa gli scriveresti? Scrivi A, B o C.\n\nTu sei da vocali o da messaggi?\n\n#inglesequotidiano #amicistranieri #parlareinglese #englishtalks",
+   "content": {
+    "situation": "Un amico di Manchester ti manda vocali da cinque minuti, anche per dirti l'orario di un film. Vuoi chiedergli di scrivere, con *leggerezza*.",
+    "question": "Cosa gli scrivi?",
+    "options": [
+     "Can you write me instead of sending vocals?",
+     "Haha, could you text me the short stuff? I'm always on the go.",
+     "Stop sending voice messages, please."
+    ],
+    "answer": 1,
+    "why": "Chiedi solo le cose brevi per iscritto e il motivo è tuo. «Vocals» vuol dire la voce di una canzone: si dice voice notes."
+   }
+  },
+  "2027-W01-d5-ig": {
+   "format": "parola-trappola",
+   "hook": "Weekend in campagna, in una fattoria. Non chiamarla *factory*",
+   "caption": "Gennaio è il mese dei weekend lenti: campagna, animali, aria buona. Racconti a un'amica inglese che sei stato «in a factory with horses and goats» e lei immagina capre in mezzo ai macchinari.\n\nFactory vuol dire fabbrica, con le macchine e i turni. La fattoria, con gli animali e i campi, è la farm. E l'agriturismo? Di solito si dice farm stay.\n\nSalvalo per il prossimo weekend fuori città.\n\nQual è il posto dove vai a staccare? Una riga, in inglese.\n\n#falsiamici #inglesequotidiano #weekend #englishtalks",
+   "content": {
+    "word": "factory",
+    "looksLike": "fattoria",
+    "means": "fabbrica: macchine, turni, *produzione*",
+    "wrongExample": "We spent the weekend in a factory with horses and goats.",
+    "rightExample": "My dad worked in a car *factory* for thirty years.",
+    "instead": "farm"
+   }
+  },
+  "2027-W01-d5-li": {
+   "format": "cosa-intendono",
+   "hook": "«I'm between jobs»: cosa vuol dire *davvero* quando si presentano",
+   "caption": "Quando qualcuno ci chiede «So, what do you actually do?», non sempre la risposta è un titolo e un'azienda. Si cambia lavoro, si fa una pausa, si lavora in proprio, si fanno tre cose insieme.\n\nL'inglese ha un modo elegante per dire tutte queste situazioni. «I'm between jobs», «I'm freelancing at the moment», «I wear a few hats»: frasi che sentirai spesso, e che è utile saper usare anche tu, perché tolgono imbarazzo a chi parla e a chi ascolta.\n\nPresentarsi per quello che si fa davvero, qualunque cosa sia in questo momento, è più facile di quanto sembri. Nessuno ti chiede un curriculum.\n\nNel carosello ne abbiamo raccolte sei, con quello che di solito vogliono dire.\n\nTu come rispondi quando la tua situazione è difficile da spiegare in una frase?",
+   "content": {
+    "items": [
+     {
+      "phrase": "I'm *between jobs*.",
+      "means": "Ha lasciato un lavoro e cerca il prossimo. Detto così, senza drammi."
+     },
+     {
+      "phrase": "I'm *freelancing* at the moment.",
+      "means": "Lavora in proprio, per scelta o di passaggio. «At the moment» lascia aperto."
+     },
+     {
+      "phrase": "I wear a few *hats*.",
+      "means": "Fa più lavori o più ruoli insieme. Di solito in una piccola azienda."
+     },
+     {
+      "phrase": "I'm on a *career break*.",
+      "means": "Si è preso una pausa voluta: studio, viaggio, famiglia. Niente da giustificare."
+     },
+     {
+      "phrase": "It's a bit hard to *explain*.",
+      "means": "Il lavoro è complicato, o ha voglia di parlare d'altro. Chiedi del weekend."
+     },
+     {
+      "phrase": "Basically, I'm in *sales*.",
+      "means": "Vende. «Basically» semplifica: chiedi pure cosa, ti racconterà volentieri."
+     }
+    ]
+   }
+  },
+  "2027-W01-d5-ig2": {
+   "format": "trenta-secondi",
+   "hook": "Devi chiedere un giorno libero al capo. 30 secondi, senza *giustificarti*",
+   "caption": "Ti serve un venerdì libero. In italiano lo chiedi con naturalezza; in inglese partono le giustificazioni, e la richiesta suona come un favore enorme.\n\nUna richiesta che funziona ha tre pezzi: il giorno, il fatto che il lavoro è coperto, una domanda aperta. Il motivo puoi dirlo in due parole, o non dirlo affatto.\n\nSalvalo per il prossimo ponte.\n\nQual è il giorno libero che non hai mai avuto il coraggio di chiedere?\n\n#ingleseperillavoro #inglesequotidiano #parlareinglese #englishtalks",
+   "content": {
+    "moment": "Chiedi al tuo responsabile un giorno libero, a voce o in call.",
+    "script": [
+     "Quick one: could I take next *Friday* off?",
+     "It's a family thing, nothing serious.",
+     "I'll finish the report by Thursday, so nothing's left hanging.",
+     "And Giulia's happy to cover anything urgent.",
+     "Would that *work for you*?"
+    ],
+    "steal": [
+     "Could I take Friday off?",
+     "nothing's left hanging",
+     "Would that work for you?"
+    ]
+   }
+  },
+  "2027-W01-d6-li": {
+   "format": "prima-dopo",
+   "hook": "Nuovo anno: il messaggio per riprendere i contatti con un ex *collega*",
+   "caption": "Gennaio è il mese in cui pensiamo alle persone con cui abbiamo perso i contatti: un ex collega, il responsabile di un vecchio stage, qualcuno conosciuto a un evento. Scrivere dopo tanto tempo mette sempre un po' di imbarazzo. In inglese ancora di più.\n\nLa prima versione del messaggio è gentile, ma è piena di calchi: «it's a lot of time that we don't speak», «a coffee virtual», «I remain in attempt of your news». Chi la riceve capisce, ma sente un tono rigido, quasi da lettera ufficiale.\n\nNella versione riscritta cambiano quattro cose:\n- l'apertura ammette con leggerezza il tempo passato;\n- un motivo concreto per scrivere ora;\n- una proposta precisa e facile da accettare;\n- una chiusura che non mette pressione.\n\nUn messaggio così si legge in dieci secondi. E soprattutto, viene voglia di rispondere.\n\nC'è qualcuno a cui scriveresti quest'anno, dopo tanto tempo?",
+   "content": {
+    "context": "A inizio anno scrivi su LinkedIn a un ex collega che non senti da tempo",
+    "before": "Hi Paul, how are you? It's a lot of time that we don't speak! I saw your new job, congratulations. I would like to know if you have time for a coffee virtual one of these days. I remain in attempt of your news.",
+    "after": "Hi Paul, it's been ages! I saw the news about your new role, congrats, that's great. Would you be up for a quick virtual coffee sometime this month? No pressure at all, would just be nice to catch up.",
+    "changes": [
+     {
+      "from": "It's a lot of time that we don't speak!",
+      "to": "it's been ages!",
+      "why": "Il calco di «è tanto che non ci sentiamo» non esiste. «It's been ages» è il modo naturale."
+     },
+     {
+      "from": "I saw your new job, congratulations.",
+      "to": "I saw the news about your new role, congrats",
+      "why": "Più naturale e più caldo. Tra ex colleghi «congrats» va benissimo."
+     },
+     {
+      "from": "a coffee virtual one of these days",
+      "to": "a quick virtual coffee sometime this month",
+      "why": "L'aggettivo va prima del nome. E un tempo preciso rende la proposta più facile da accettare."
+     },
+     {
+      "from": "I remain in attempt of your news.",
+      "to": "No pressure at all, would just be nice to catch up.",
+      "why": "«In attesa di tue notizie» tradotto suona burocratico. Togliere la pressione aiuta a ricevere un sì."
+     }
+    ]
+   }
+  },
+  "2027-W01-d6-ig2": {
+   "format": "rispondi-tu",
+   "hook": "A yoga l'istruttrice chiede se hai dolori. Ti fa male la *schiena*",
+   "caption": "Prima lezione di yoga all'estero. Prima di iniziare l'istruttrice chiede a tutti «Any injuries I should know about?». E tu da settimane hai mal di schiena.\n\nÈ il momento di essere precisi, perché ti cambierà gli esercizi. Ma attenzione alle parole: broken vuol dire rotto, fratturato, e mezza sala si girerebbe a guardarti. Per un fastidio si dice sore, o stiff se è rigido.\n\nLa soluzione è nell'ultima slide. Tu cosa diresti? Scrivi A, B o C.\n\nYoga, palestra o divano? Rispondi in inglese.\n\n#inglesequotidiano #benessere #yoga #englishtalks",
+   "content": {
+    "situation": "Prima lezione di yoga a Berlino, in inglese. L'istruttrice chiede se qualcuno ha infortuni. Tu hai mal di schiena da settimane e vuoi dirlo con *precisione*.",
+    "question": "Cosa dici?",
+    "options": [
+     "Yes, my back is broken.",
+     "I have a pain at the back.",
+     "Yeah, my lower back's been a bit sore lately."
+    ],
+    "answer": 2,
+    "why": "«Sore» è il fastidio, «lower back» dice dove. «Broken» vuol dire fratturato. «A pain at the back» è un calco."
+   }
+  },
+  "2027-W01-d7-ig": {
+   "format": "come-suoni",
+   "hook": "«My phone is *discharged*»: in inglese il telefono è uscito dall'ospedale",
+   "caption": "Sei fuori con amici stranieri, il telefono si spegne e dici «Sorry, my phone is discharged». Qualcuno sorride.\n\nDischarged si usa per chi viene dimesso dall'ospedale o congedato dall'esercito. Per la batteria si dice che il telefono è dead, o che sei out of battery. E per caricarlo, charge, ma con «I need to», non con «I must».\n\nSalvalo, o mandalo all'amico che ha sempre il telefono al 2%.\n\nA quanto è la batteria del tuo telefono adesso?\n\n#inglesequotidiano #errorideglitaliani #parlareinglese #englishtalks",
+   "content": {
+    "wrong": "My phone is discharged.",
+    "right": "My phone's dead.",
+    "heard": "Suona come se il telefono fosse stato dimesso dall'*ospedale*, o congedato.",
+    "why": "Discharged: dimesso, congedato. Per la batteria: my phone's dead, I'm out of battery.",
+    "more": [
+     {
+      "wrong": "I must charge the phone.",
+      "right": "I need to charge my phone."
+     },
+     {
+      "wrong": "There is no field here.",
+      "right": "I've got no signal here."
+     },
+     {
+      "wrong": "Can you give me your charger?",
+      "right": "Can I borrow your charger?"
+     }
+    ]
+   }
+  },
+  "2027-W01-d7-li": {
+   "format": "termometro",
+   "hook": "Che lavoro fai? Sei modi per dirlo, dal bar alla *conferenza*",
+   "caption": "«So, what do you actually do?» è una delle domande che sentiamo più spesso. E in inglese si risponde in modi molto diversi a seconda di dove sei.\n\nAl bar con un amico basta mezza frase. A un evento serve qualcosa di più preciso. Su un palco, o in una presentazione formale, si dice il ruolo per intero, con l'azienda.\n\nQuello che notiamo spesso è che usiamo sempre la stessa versione, di solito la più formale, anche quando non serve. «I am responsible for the marketing department» detto a una cena tra amici crea distanza. «I do marketing for a food brand» detto a un colloquio può sembrare troppo poco.\n\nIl verbo più utile di tutti è nel mezzo: «I look after…». Dice cosa fai, senza titoli, e va bene quasi ovunque.\n\nTu quale versione usi di solito? E quale ti viene più naturale?",
+   "content": {
+    "move": "Dire che lavoro fai",
+    "phrases": [
+     {
+      "en": "I'm in *marketing*.",
+      "it": "Lavoro nel marketing. Al bar o a una festa: mezza frase basta."
+     },
+     {
+      "en": "I do marketing for a *food brand*.",
+      "it": "Mi occupo di marketing per un marchio alimentare. Informale ma preciso."
+     },
+     {
+      "en": "I work on the *marketing* side.",
+      "it": "Lavoro sulla parte marketing. Quando l'azienda è nota o non conta."
+     },
+     {
+      "en": "I *look after* marketing at Rossi.",
+      "it": "Seguo il marketing da Rossi. Il verbo più utile: va bene quasi ovunque."
+     },
+     {
+      "en": "I'm *responsible* for our campaigns.",
+      "it": "Sono responsabile delle nostre campagne. A un evento di settore."
+     },
+     {
+      "en": "I *lead* the marketing team at Rossi.",
+      "it": "Guido il team marketing di Rossi. Formale: palco, colloquio, presentazione."
+     }
+    ]
+   }
+  },
+  "2027-W01-d7-ig2": {
+   "format": "parola-trappola",
+   "hook": "«I pretend a refund»: in inglese stai solo *fingendo* di volerlo",
+   "caption": "Il volo ha tre ore di ritardo e tu, giustamente, vuoi un rimborso. Al banco dici con decisione «I pretend a refund». L'addetto ti guarda perplesso.\n\nPretend vuol dire fingere, fare finta: i bambini «pretend to be pirates». Per pretendere qualcosa si dice demand, oppure, con più garbo, I'd like o I'm entitled to, che vuol dire ne ho diritto.\n\nSalvalo, e mandalo a chi viaggia spesso.\n\nTi è mai capitato di dover chiedere un rimborso in inglese?\n\n#falsiamici #ingleseperviaggiare #parlareinglese #englishtalks",
+   "content": {
+    "word": "pretend",
+    "looksLike": "pretendere",
+    "means": "fingere, fare *finta*",
+    "wrongExample": "My flight was three hours late. I pretend a refund.",
+    "rightExample": "The kids love to *pretend* they're pirates.",
+    "instead": "demand"
+   }
+  }
+ }
+}
