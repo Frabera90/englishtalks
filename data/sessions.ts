@@ -155,10 +155,10 @@ export function invitableSessions<T extends OpenTalk>(talks: T[], group: "B1" | 
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** The group a test level books into ("B1?" → B1, "C1+" → B2). */
+/** The group a test level books into: A2, B1, "B1?" → intermediate ("B1"); B2, "C1+" → advanced ("B2"). */
 export function groupOf(level?: string): "B1" | "B2" | null {
   if (!level) return null;
-  if (level.startsWith("B1")) return "B1";
+  if (level.startsWith("B1") || level === "A2") return "B1"; // nobody is left out (8 Dec 2026)
   if (level === "B2" || level.startsWith("C")) return "B2";
   return null;
 }

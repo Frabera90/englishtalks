@@ -60,7 +60,7 @@ function sessionType(s?: NotionSession) {
 }
 
 function nextStep(lead: Lead, s?: NotionSession) {
-  if (lead.sessionId === "level-test") return `Risultato test: ${lead.level ?? "?"}. Invito mandato con il link per prenotare la prima sessione gratis`;
+  if (lead.sessionId === "level-test") return `Risultato test: ${lead.level ?? "?"}. posto riservato alla prima sessione gratis: mandare giorno e ora (Studio → Sessioni → Manda le date)`;
   if (s?.id.startsWith("waitlist")) return `Lista d'attesa: ${s.title}`;
   if (s?.id.startsWith("week-") && s.date) return `Mandare materiale e link Zoom: ${s.title}`;
   if (s?.id.startsWith("week-")) return `Confermare data e link, mandare il materiale: ${s.title} (gratis se è la prima sessione)`;

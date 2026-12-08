@@ -8,7 +8,7 @@ import { Photo } from "@/components/site/Photo";
 export const metadata = {
   title: "English Talks — L'inglese ce l'hai. Ti manca con chi parlarlo.",
   description:
-    "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di tutto quello che ti fa crescere: lavoro, soldi, viaggi, benessere, vita all'estero. Dal B1 in su. La prima sessione è gratis.",
+    "Non un corso, un club: ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello con un tutor, per parlare in inglese di tutto quello che ti fa crescere: lavoro, soldi, viaggi, benessere, vita all'estero. Due gruppi, intermedio e avanzato. La prima sessione è gratis.",
 };
 
 const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
@@ -183,7 +183,7 @@ const FACTS = [
   { big: "3–5", small: "persone del tuo livello" },
   { big: "60′", small: "online, dal vivo" },
   { big: `€${LAUNCH_EUR}`, small: "a sessione, prezzo di lancio" },
-  { big: "B1+", small: "dal B1 in su" },
+  { big: "2", small: "gruppi: intermedio e avanzato" },
 ];
 
 const PILLARS: { n: string; title: string; body: string; tint: Tint }[] = [
@@ -250,7 +250,7 @@ const FAQ = [
   { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo." },
   { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana su temi che ti interessano torna fluido in fretta, e non si arrugginisce più." },
   { q: "Si parla solo di lavoro?", a: "No. Il lavoro è il punto di partenza, poi tutto quello che ti fa crescere: carriera, soldi, tecnologia, benessere e sport, viaggi, vita all'estero, cultura. Mai di politica." },
-  { q: "Che livello serve?", a: "Dal B1 in su. Per ora i gruppi sono B1 e B2; il gruppo avanzato (C1–C2) arriva presto. Non è adatto a chi parte da zero. Il test di livello, prima della prima sessione, ti dice in quale gruppo ti trovi meglio." },
+  { q: "Che livello serve?", a: "Basta riuscire a farsi capire nelle situazioni di tutti i giorni. Ci sono due gruppi: intermedio (A2–B1) e avanzato (B2 e oltre). Il test di livello, prima della prima sessione, ti dice in quale ti trovi meglio. Non è adatto a chi parte da zero." },
   { q: "Quando pago?", a: "La prima sessione è gratis. Dalla seconda ti scriviamo con giorno, orario e link per pagare: paghi solo dopo la conferma." },
 ];
 
@@ -318,7 +318,7 @@ export default function Landing() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[13.5px] text-muted">Persone tra i 25 e i 45 anni, dal B1 in su. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
+          <p className="mt-5 text-[13.5px] text-muted">Persone tra i 25 e i 45 anni, in due gruppi: intermedio e avanzato. Non è adatto a chi parte da zero: si parla dal primo minuto.</p>
         </section>
 
         {/* Facts */}

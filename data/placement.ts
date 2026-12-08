@@ -96,13 +96,15 @@ export function itemsFor(answers: Record<string, number>): PlacementItem[] {
   return [...COMMON, ...PLACEMENT.filter((i) => i.phase === b)];
 }
 
-/** "B1?" = on the border: the tutor confirms at the first session. "C1+" joins the B2 group (decided 6 Dec). */
+/** "B1?" = on the border: the tutor confirms at the first session. "C1+" joins the B2 group (decided 6 Dec).
+ *  Since 8 Dec 2026 nobody is excluded: two groups, intermediate (A2–B1, code "B1") and advanced (B2 and up, code "B2"). */
+export const GROUP_NAME: Record<"B1" | "B2", string> = { B1: "intermedio", B2: "avanzato" };
 export type PlacementLevel = "A2" | "B1?" | "B1" | "B2" | "C1+";
 
 export type PlacementResult = {
   level: PlacementLevel;
-  /** The group to book: the result always maps to a real group (or the A2 waitlist). */
-  group: "A2" | "B1" | "B2";
+  /** The group to book (8 Dec 2026: nobody is left out): A2 and B1 → the intermediate group ("B1"), B2 and C1+ → the advanced group ("B2"). */
+  group: "B1" | "B2";
   branch: "base" | "adv";
   /** Internal, never shown: B2 close to C1, to group with C1+ when bookings allow. */
   highB2?: boolean;
@@ -131,7 +133,7 @@ export function scorePlacement(answers: Record<string, number>, self?: number): 
     const a2 = right("A2"), b1 = right("B1");
     if (b1 >= 4) return { ...base, level: "B1", group: "B1" };
     if (b1 === 3 && a2 >= 2 && s >= 2) return { ...base, level: "B1?", group: "B1" };
-    return { ...base, level: "A2", group: "A2" };
+    return { ...base, level: "A2", group: "B1" }; // joins the intermediate group: the material before the session helps
   }
   const b2 = right("B2"), c1 = right("C1");
   if (c1 >= 2 && b2 >= 3) return { ...base, level: "C1+", group: "B2" };

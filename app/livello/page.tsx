@@ -3,8 +3,8 @@ import Link from "next/link";
 import { PlacementTest } from "@/components/site/PlacementTest";
 
 export const metadata = {
-  title: "Sei pronto per il club? Il test · English Talks",
-  description: "Tre minuti, con un ascolto: scopri se sei pronto per il club di conversazione online e in quale gruppo ti trovi meglio, B1 o B2. Gratis.",
+  title: "Trova il tuo gruppo: il test · English Talks",
+  description: "Tre minuti, con un ascolto: scopri in quale gruppo del club ti trovi meglio, intermedio o avanzato, e ricevi l'invito alla prima sessione gratuita.",
 };
 
 export default function LevelPage() {
