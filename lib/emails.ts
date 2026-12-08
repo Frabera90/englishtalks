@@ -89,6 +89,38 @@ ${SIGN}`,
   };
 }
 
+/** Right after booking a dated session from the personal link: date, calendar invite and the material if ready. */
+export function sessionBookingEmail(lead: Lead, talk: OpenTalk, site: string, first: boolean): Mail {
+  const when = talk.when.charAt(0).toLowerCase() + talk.when.slice(1);
+  const material = talk.materialUrl
+    ? `Il materiale del tema, da guardare prima (20–30 minuti: audio, frasi da usare, domande e una piccola missione da raccontare al gruppo):\n${talk.materialUrl}`
+    : "Qualche giorno prima ti mandiamo il materiale del tema: audio, frasi da usare, domande e una piccola missione da raccontare al gruppo.";
+  return {
+    to: lead.email,
+    subject: `Prenotato: ${talk.title} · ${talk.when}`,
+    text: `Ciao ${lead.name || "ciao"},
+il tuo posto è riservato.
+
+"${talk.title}"${talk.it ? `\n${talk.it}` : ""}
+${when}, online su Zoom, 60 minuti, in un piccolo gruppo del tuo livello con un tutor.
+${first ? "È la tua prima sessione: è gratis." : "Dalla seconda sessione il prezzo di lancio è 10 €: ti mandiamo noi come pagare."}
+
+${material}
+
+Il link Zoom arriva per email prima della sessione, insieme a un promemoria.
+Nell'allegato trovi l'invito da aggiungere al calendario.
+
+Se non puoi più venire, rispondi a questa email: il posto va a qualcun altro.
+
+${SIGN}`,
+    attachments: [{
+      filename: "english-talks.ics",
+      contentType: "text/calendar; charset=utf-8; method=PUBLISH",
+      content: icsInvite({ uid: `${talk.id}-${lead.id}`, startLocal: talk.date, title: `English Talks: ${talk.title}`, description: `Il link Zoom arriva per email prima della sessione.${talk.materialUrl ? `\nMateriale: ${talk.materialUrl}` : ""}`, url: talk.materialUrl || site }),
+    }],
+  };
+}
+
 /** Alert to the team for every new request, with what to do next. */
 export function teamAlert(lead: Lead, session: Bookable, site: string, waitlist: boolean, to: string): Mail {
   const tag = waitlist ? "LISTA D'ATTESA" : session.kind === "openTalk" ? "OPEN TALK" : session.kind === "trial" ? "PROVA" : "RICHIESTA";
@@ -108,20 +140,20 @@ Tutte le richieste: ${site}/studio/richieste
   };
 }
 
-/** The day before an Open Talk: the call link, sent from the Studio to everyone booked. */
+/** Before a session: the reminder with the Zoom link (and the material), sent from the Studio to everyone booked. */
 export function openTalkReminder(lead: Lead, talk: OpenTalk, site: string): Mail {
+  const when = talk.when.charAt(0).toLowerCase() + talk.when.slice(1);
+  const prep = talk.materialUrl ? `Il materiale del tema, se non l'hai ancora guardato: ${talk.materialUrl}` : talk.level ? "" : `Per prepararti (10 minuti): ${site}/open-talk/${talk.id}`;
   return {
     to: lead.email,
-    subject: `Domani: ${talk.title} · il link della call`,
+    subject: `Promemoria: ${talk.title} · ${talk.when} · il link Zoom`,
     text: `Ciao ${lead.name},
-ci vediamo ${talk.when.charAt(0).toLowerCase()}${talk.when.slice(1)}.
+ci vediamo ${when}.
 
-Link della call: ${talk.callUrl}
+Link Zoom: ${talk.callUrl}
 Entra 2 minuti prima, con il microfono. La videocamera è facoltativa ma aiuta.
-
-Per prepararti (10 minuti): ${site}/open-talk/${talk.id}
-Si comincia con questa domanda, ognuno risponde in 30 secondi:
-"${talk.warmUp}"
+${prep ? `\n${prep}\n` : ""}${talk.warmUp ? `\nSi comincia con questa domanda, ognuno risponde in 30 secondi:\n"${talk.warmUp}"\n` : ""}
+Se all'ultimo non puoi venire, rispondi a questa email.
 
 ${SIGN}`,
   };
@@ -163,20 +195,26 @@ const LEVEL_TITLE: Record<PlacementResult["level"], string> = {
   "C1+": "Sei oltre il B2: entri nel gruppo B2",
 };
 
-/** The detailed result of the entry test, asked for after seeing the level. */
-export function testResultEmail(lead: Lead, r: PlacementResult, site: string): Mail {
+/** After the level test: the level, a short report and the invitation to the first free session.
+ *  The booking link is personal (no form to fill again) and always shows the dates open at that moment. */
+export function testResultEmail(lead: Lead, r: PlacementResult, site: string, sessions: OpenTalk[] = [], bookUrl?: string): Mail {
   const lines = (Object.keys(r.bySkill) as Skill[]).filter((k) => r.bySkill[k].asked > 0).map((k) => {
     const s = r.bySkill[k];
     return `• ${s.right / s.asked >= 0.67 ? SKILL_LINES[k].good : SKILL_LINES[k].work}`;
   });
-  const next = r.group === "A2"
-    ? `I gruppi del club partono dal B1, perché si parla da subito per un'ora. Ti abbiamo messo in lista: ti scriviamo noi. Puoi rifare il test quando vuoi: ${site}/livello`
-    : `Il prossimo passo:
-– Scegli il tema della settimana che ti interessa: la prima sessione è gratis. ${site}/#prossimi
-– Dopo la prenotazione ti mandiamo il materiale della settimana: audio, frasi e domande al tuo livello.`;
+  const dates = sessions.slice(0, 4).map((t) => `– ${t.when}: "${t.title}"`).join("\n");
+  const next = r.group === "A2" || !bookUrl
+    ? `I gruppi del club partono dal B1, perché si parla da subito per un'ora. Ti abbiamo messo in lista: ti scriviamo noi quando apre un gruppo per te. Puoi rifare il test quando vuoi: ${site}/livello`
+    : `Il tuo invito: la prima sessione è gratis.
+Un'ora online, in un piccolo gruppo del tuo livello con un tutor. Ogni settimana un tema nuovo.
+
+${dates ? `Le prossime date per il tuo gruppo:\n${dates}\n\nScegli la tua e prenota con un clic:` : "Le date di gennaio escono a giorni. Da questo link le vedi appena sono pronte, e prenoti con un clic:"}
+${bookUrl}
+
+Dopo la prenotazione ti mandiamo il materiale del tema (audio, frasi e domande al tuo livello), poi un promemoria con il link Zoom.`;
   return {
     to: lead.email,
-    subject: `${LEVEL_TITLE[r.level]} · il tuo test English Talks`,
+    subject: r.group === "A2" ? `${LEVEL_TITLE[r.level]} · il tuo test English Talks` : `${LEVEL_TITLE[r.level]} · il tuo invito alla prima sessione gratuita`,
     text: `Ciao ${lead.name},
 
 grazie per aver fatto il test. ${LEVEL_TITLE[r.level]}.

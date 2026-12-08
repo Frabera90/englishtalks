@@ -11,14 +11,14 @@ export default async function OpenTalkPage() {
   const counts = await bookingCounts();
   return (
     <div className="animate-rise">
-      <PageHeader eyebrow="Open Talk" title={<>Serate gratuite, <em>aperte a tutti.</em></>}>
+      <PageHeader eyebrow="Sessioni" title={<>Le sessioni, <em>con data e link.</em></>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Dal B1 in su, gratis e senza limite di posti: chi prenota entra. Se una serata diventa troppo grande per un tutor, createne un&apos;altra o dividete in stanze.
-          Il sito si aggiorna appena salvate. Tutor, link della call e appunti del tutor restano qui: sul sito non compaiono.
+          Il percorso di chi arriva dal sito: test di livello → email con l&apos;invito → prenota con un clic una delle sessioni qui sotto (solo quelle del suo gruppo, future e non nascoste) → conferma con il materiale → promemoria con il link Zoom (il pulsante verde, da usare il giorno prima).
+          Per ogni sessione: gruppo, tema, data e ora, link Zoom e link al materiale. Le sessioni senza gruppo sono le vecchie Open Talk e non compaiono nell&apos;invito.
         </p>
       </PageHeader>
 
-      {error && <p className="mb-6 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">Non riesco a leggere le Open Talk dal database: {error}. Intanto uso le date scritte nel codice.</p>}
+      {error && <p className="mb-6 rounded-xl bg-bad-soft px-4 py-3 text-[14px]">Non riesco a leggere le sessioni dal database: {error}. Intanto uso le date scritte nel codice.</p>}
       {!editable && !error && (
         <div className="mb-8 rounded-2xl border-2 border-ink bg-lime/40 p-5 text-[14px]">
           <p className="font-bold">Per modificare le Open Talk da qui serve un passaggio, una volta sola.</p>
@@ -33,7 +33,7 @@ export default async function OpenTalkPage() {
 
       <OpenTalkEditor initial={talks} editable={editable} territories={[...TERRITORIES]} counts={counts} />
 
-      <h2 className="eyebrow mt-16 mb-4">La scaletta del tutor (60 minuti, uguale per tutte le serate)</h2>
+      <h2 className="eyebrow mt-16 mb-4">La scaletta del tutor (60 minuti)</h2>
       <ol className="grid gap-3 md:grid-cols-5">
         {OPEN_TALK_FLOW.map((f) => (
           <li key={f.minute} className="rounded-2xl bg-paper-2 p-4">
