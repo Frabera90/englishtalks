@@ -14,6 +14,8 @@ type Draft = {
   feedback: { worked: string; drop: string; missing: string };
 };
 
+const LEVEL_LABEL: Record<string, string> = { B1: "Gruppo intermedio (A2–B1)", B2: "Gruppo avanzato (B2 e oltre)", tutti: "Tutti insieme" };
+
 const EMPTY_PHRASES = 5;
 const EMPTY_QUESTIONS = 3;
 
@@ -52,14 +54,14 @@ export function OpenTalkEditor({ initial, editable, territories, counts = {} }: 
 
       <ul className="space-y-3">
         {talks.map((t) => {
-          const missing = [!t.tutor && "tutor", !t.callUrl && "link Zoom", t.level && !t.materialUrl && "materiale"].filter(Boolean) as string[];
+          const missing = [!t.tutor && "tutor", !t.callUrl && "link Zoom", t.level && !t.materialUrl && !WEEKLY_TOPICS.find((w) => w.id === t.topicId)?.pack && "materiale"].filter(Boolean) as string[];
           const booked = counts[t.id] ?? 0;
           return (
             <li key={t.id} className={`rounded-2xl border bg-card ${isPast(t) ? "border-line opacity-70" : "border-line"}`}>
               <div className="flex flex-wrap items-start justify-between gap-4 p-5">
                 <div className="min-w-0">
                   <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">
-                    {t.when}{t.level ? ` · gruppo ${t.level === "tutti" ? "B1 e B2" : t.level}` : " · Open Talk vecchia: non è nell'invito"}{isPast(t) ? " · passata" : ""}{t.hidden ? " · nascosta" : ""}
+                    {t.when}{t.level ? ` · ${LEVEL_LABEL[t.level]}` : " · Open Talk vecchia: non è nell'invito"}{isPast(t) ? " · passata" : ""}{t.hidden ? " · nascosta" : ""}
                   </p>
                   <p className="display mt-1 text-[22px] leading-snug">{t.title}</p>
                   <p className="text-[13px] text-ink-2">{t.stream}{t.it ? ` · ${t.it}` : ""}</p>
@@ -139,7 +141,7 @@ function Form({ talk, territories, onSaved, onCancel, onDeleted }: {
         <legend className="eyebrow mb-2">Chi la riceve nell&apos;invito</legend>
         <label className={label}>Gruppo
           <select className={input} value={d.level} onChange={(e) => set("level", e.target.value)}>
-            {SESSION_LEVELS.map((l) => <option key={l} value={l}>{l === "tutti" ? "B1 e B2 insieme" : l}</option>)}
+            {SESSION_LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
             <option value="">Nessuno (Open Talk vecchia)</option>
           </select>
         </label>
@@ -208,6 +210,7 @@ function Form({ talk, territories, onSaved, onCancel, onDeleted }: {
         </label>
         <label className={`${label} md:col-span-2`}>Link al materiale del tema (va nella conferma e nel promemoria)
           <input className={input} value={d.materialUrl} onChange={(e) => set("materialUrl", e.target.value)} placeholder="https://… (pagina della settimana, Google Drive, PDF)" />
+          <span className="mt-1 block text-[12px] font-normal text-muted">Vuoto = la lezione della Stagione 1 collegata al tema{(() => { const p = WEEKLY_TOPICS.find((w) => w.id === d.topicId)?.pack; return p ? ` (${p.replace("s1-w", "settimana ")})` : ""; })()}, solo quando è segnata come rivista.</span>
         </label>
       </fieldset>
 

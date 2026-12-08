@@ -6,6 +6,7 @@ import { notifyAddress, sendMail, siteUrl } from "@/lib/mailer";
 import { sessionBookingEmail, teamAlert } from "@/lib/emails";
 import { syncLeadToNotion } from "@/lib/notion";
 import { errorResponse } from "@/lib/api";
+import { missionOf, resolveMaterial } from "@/lib/material";
 import type { Lead } from "@/lib/types";
 
 // Public: booking a dated session with the personal link received after the level test (one click).
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     const team = notifyAddress();
     const first = ctx.bookedBefore === 0;
     await Promise.all([
-      sendMail(sessionBookingEmail(lead, talk, site, first)),
+      sendMail(sessionBookingEmail(lead, { ...talk, materialUrl: await resolveMaterial(talk, site) }, site, first, missionOf(talk))),
       team ? sendMail(teamAlert(lead, { id: talk.id, title: talk.title, eyebrow: "Sessione", when: talk.when, kind: "club" }, site, false, team)) : Promise.resolve(false),
       syncLeadToNotion(lead, { id: `week-${talk.id}`, title: `${talk.title} · ${talk.when}`, kind: "club", date: talk.date }),
     ]);

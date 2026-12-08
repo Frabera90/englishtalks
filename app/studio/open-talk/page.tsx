@@ -3,18 +3,23 @@ import { OPEN_TALK_FLOW } from "@/data/sessions";
 import { TERRITORIES } from "@/data/curriculum";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { OpenTalkEditor } from "@/components/studio/OpenTalkEditor";
+import { InviteWaiting } from "@/components/studio/InviteWaiting";
+import { waitingForDates } from "@/lib/booking";
 
 export const dynamic = "force-dynamic";
 
 export default async function OpenTalkPage() {
   const { talks, editable, error } = await getOpenTalks({ includeHidden: true });
   const counts = await bookingCounts();
+  const { people, open } = await waitingForDates().catch(() => ({ people: [], open: { B1: [], B2: [] } }));
+  const pending = people.filter((p) => !p.lead.invitedAt);
+  const toInvite = pending.filter((p) => open[p.group].length).length;
   return (
     <div className="animate-rise">
       <PageHeader eyebrow="Sessioni" title={<>Le sessioni, <em>con data e link.</em></>}>
         <p className="max-w-xl text-[15px] text-ink-2">
-          Il percorso di chi arriva dal sito: test di livello → email con l&apos;invito → prenota con un clic una delle sessioni qui sotto (solo quelle del suo gruppo, future e non nascoste) → conferma con il materiale → promemoria con il link Zoom (il pulsante verde, da usare il giorno prima).
-          Per ogni sessione: gruppo, tema, data e ora, link Zoom e link al materiale. Le sessioni senza gruppo sono le vecchie Open Talk e non compaiono nell&apos;invito.
+          Il percorso di chi arriva dal sito: test di livello → email con il posto riservato → quando ci sono le date, «Manda le date a chi aspetta» → prenota con un clic una sessione del suo gruppo → conferma con il materiale → promemoria con il link Zoom (il pulsante verde, il giorno prima).
+          Due gruppi: intermedio (A2–B1) e avanzato (B2 e oltre). Per ogni sessione: gruppo, tema, data e ora, link Zoom; il materiale, se non lo inserite, è la lezione della Stagione 1 collegata al tema (solo se segnata come rivista). Le sessioni senza gruppo sono le vecchie Open Talk e non compaiono nell&apos;invito.
         </p>
       </PageHeader>
 
@@ -30,6 +35,8 @@ export default async function OpenTalkPage() {
           <p className="mt-2 text-muted">Fino ad allora qui sotto vedete le serate scritte nel codice, in sola lettura.</p>
         </div>
       )}
+
+      <InviteWaiting waiting={pending.length} toInvite={toInvite} noDates={pending.length - toInvite} />
 
       <OpenTalkEditor initial={talks} editable={editable} territories={[...TERRITORIES]} counts={counts} />
 

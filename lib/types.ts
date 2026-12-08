@@ -173,6 +173,8 @@ export interface Lead {
   waitlist?: boolean;
   /** Optional WhatsApp number (entry test detail form). */
   phone?: string;
+  /** Level test only: when the dates of the person's group were emailed from Studio → Sessioni. */
+  invitedAt?: string;
   createdAt: string;
   /** What happened after the request, ticked by the founders in the Studio. Dates are ISO strings. */
   progress?: LeadProgress;

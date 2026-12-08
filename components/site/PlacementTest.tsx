@@ -1,20 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { SELF_CHECK, TOTAL_STEPS, itemsFor, resultNote, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
-import { BOOKABLES } from "@/data/sessions";
-import { BookButton } from "./forms";
+import { SELF_CHECK, TOTAL_STEPS, itemsFor, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
 
 // The entry test: about 3 minutes, 12 steps. Phase 1 is the same for everyone; phase 2 is easier or harder
 // depending on phase 1; one self-assessment closes it. The level shows at once; the detailed result goes
-// by email only if the person asks for it (name + email, WhatsApp optional). No AI, no cost.
+// with the invitation to the first free session (name + email, WhatsApp optional). Nobody is left out: A2 joins the
+// intermediate group, C1+ the advanced one (8 Dec 2026). No AI, no cost.
 
 const RESULT_COPY: Record<PlacementLevel, { big: string; title: string; body: string }> = {
-  B1: { big: "B1", title: "Il tuo gruppo è il B1.", body: "Te la cavi nelle situazioni di tutti i giorni, racconti esperienze e progetti e dici cosa ne pensi in modo semplice. Nel gruppo B1 parli dal primo minuto, con persone del tuo livello." },
-  "B1?": { big: "B1", title: "Il tuo gruppo è il B1.", body: "Te la cavi nelle situazioni di tutti i giorni e dici cosa ne pensi in modo semplice. Sei al confine tra due gruppi: alla prima sessione il tutor sceglie con te quello in cui ti trovi meglio." },
-  B2: { big: "B2", title: "Il tuo gruppo è il B2.", body: "Reggi una conversazione con scioltezza, spieghi il tuo punto di vista e metti a confronto pro e contro. Nel gruppo B2 i temi si aprono e la discussione va più a fondo." },
-  "C1+": { big: "C1+", title: "Sei oltre il B2.", body: "Ti esprimi in modo fluido, cogli anche quello che non viene detto e scegli il registro giusto. Entri nel gruppo B2, con le persone più vicine al tuo livello. Quando apriremo un gruppo avanzato, ti avvisiamo." },
-  A2: { big: "A2", title: "Sei sulla strada giusta.", body: "Ti fai capire nelle situazioni quotidiane: ti presenti, chiedi e dai informazioni su cose familiari. I gruppi del club partono dal B1, perché si parla da subito per un'ora, e vogliamo che per te sia una serata piacevole, non faticosa. Ti mettiamo in lista d'attesa, e puoi rifare il test quando vuoi." },
+  A2: { big: "A2", title: "Il tuo gruppo è quello intermedio.", body: "Ti fai capire nelle situazioni di tutti i giorni: ti presenti, chiedi e racconti cose familiari. Nel gruppo intermedio si parla con calma, con persone vicine al tuo livello, e prima della sessione ricevi il materiale del tema: audio, frasi pronte e domande. Arrivi sapendo cosa dire." },
+  B1: { big: "B1", title: "Il tuo gruppo è quello intermedio.", body: "Te la cavi nelle situazioni di tutti i giorni, racconti esperienze e progetti e dici cosa ne pensi in modo semplice. Nel gruppo intermedio parli dal primo minuto, con persone del tuo livello." },
+  "B1?": { big: "B1", title: "Il tuo gruppo è quello intermedio.", body: "Te la cavi nelle situazioni di tutti i giorni e dici cosa ne pensi in modo semplice. Sei al confine con il gruppo avanzato: alla prima sessione il tutor sceglie con te quello in cui ti trovi meglio." },
+  B2: { big: "B2", title: "Il tuo gruppo è quello avanzato.", body: "Reggi una conversazione con scioltezza, spieghi il tuo punto di vista e metti a confronto pro e contro. Nel gruppo avanzato i temi si aprono e la discussione va più a fondo." },
+  "C1+": { big: "C1+", title: "Il tuo gruppo è quello avanzato.", body: "Ti esprimi in modo fluido, cogli anche quello che non viene detto e scegli il registro giusto. Nel gruppo avanzato trovi le persone più vicine al tuo livello e discussioni che vanno a fondo." },
 };
 
 /** Fisher–Yates; done once when the test starts, so server and browser render the same page first. */
@@ -43,9 +42,9 @@ export function PlacementTest() {
     return (
       <div className="rounded-[30px] bg-lilac p-7 md:p-10">
         <p className="eyebrow mb-3">3 minuti · 12 domande · con ascolto · gratis</p>
-        <h1 className="display text-[40px] leading-[1.02] md:text-[56px]">Sei pronto <em>per il club?</em></h1>
+        <h1 className="display text-[40px] leading-[1.02] md:text-[56px]">Trova il tuo <em>gruppo.</em></h1>
         <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-2">
-          Nel club non si fa lezione: si parla in inglese per un&apos;ora, in un piccolo gruppo dello stesso livello. Perché la conversazione scorra e nessuno resti indietro, si entra dal B1. Questo test ti dice se sei pronto e in quale gruppo ti troverai meglio: B1 o B2.
+          Nel club non si fa lezione: si parla in inglese per un&apos;ora, in un piccolo gruppo di persone vicine al tuo livello. Ci sono due gruppi, intermedio e avanzato: questo test ti dice in quale ti trovi meglio, e alla fine ricevi l&apos;invito alla prima sessione, che è gratis.
         </p>
         <ul className="mt-4 space-y-1 text-[14.5px] text-ink-2">
           <li>• Domande di grammatica, parole e situazioni, più un breve ascolto (due, se vai avanti): alza il volume.</li>
@@ -99,7 +98,6 @@ export function PlacementTest() {
 
   const r = scorePlacement(answers, self);
   const copy = RESULT_COPY[r.level];
-  const note = resultNote(r, answers);
   return (
     <div className="grid gap-4">
       <div className="rounded-[30px] bg-ink p-7 text-paper md:p-10">
@@ -108,14 +106,7 @@ export function PlacementTest() {
         <h2 className="display mt-2 text-[34px] text-paper md:text-[44px]">{copy.title}</h2>
         <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">{copy.body}</p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          {r.group === "A2" ? (
-            <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-a2")!} label="Mettimi in lista d'attesa" className="btn btn-lime" defaultLevel="A2" extraNote={note} />
-          ) : (
-            <>
-              <a href="#invito" className="btn btn-lime">Ricevi l&apos;invito alla prima sessione gratis <span aria-hidden>↓</span></a>
-              {r.level === "C1+" && <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-advanced")!} label="Avvisami per il gruppo avanzato" className="btn btn-ghost !border-paper !text-paper" defaultLevel="C1" extraNote={note} />}
-            </>
-          )}
+          <a href="#invito" className="btn btn-lime">Ricevi l&apos;invito alla prima sessione gratis <span aria-hidden>↓</span></a>
         </div>
         <p className="mt-6 text-[13px] text-paper/70">
           Il test è indicativo: alla prima sessione il tutor conferma il gruppo giusto per te.
@@ -123,13 +114,13 @@ export function PlacementTest() {
           <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
         </p>
       </div>
-      <DetailForm answers={answers} self={self} invite={r.group !== "A2"} />
+      <DetailForm answers={answers} self={self} />
     </div>
   );
 }
 
 /** After the result: name and email to receive the detailed result; WhatsApp is optional. */
-function DetailForm({ answers, self, invite }: { answers: Record<string, number>; self?: number; invite: boolean }) {
+function DetailForm({ answers, self }: { answers: Record<string, number>; self?: number }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [bookUrl, setBookUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -147,23 +138,21 @@ function DetailForm({ answers, self, invite }: { answers: Record<string, number>
   if (state === "sent")
     return (
       <div className="rounded-[26px] bg-[#eefadd] p-6 text-[15px] md:p-8">
-        {invite && bookUrl ? (
+        <p className="display text-[26px] leading-tight">Ti abbiamo mandato l&apos;invito.</p>
+        {bookUrl ? (
           <>
-            <p className="display text-[26px] leading-tight">Ti abbiamo mandato l&apos;invito.</p>
             <p className="mt-2 text-ink-2">Nell&apos;email trovi il risultato dettagliato e il link personale per prenotare (controlla anche lo spam). Vuoi scegliere subito la data?</p>
             <a href={bookUrl} className="btn btn-primary mt-5">Scegli la data della tua sessione <span aria-hidden>→</span></a>
           </>
         ) : (
-          <p><strong>Fatto.</strong> Ti abbiamo mandato il risultato dettagliato: controlla la posta (anche lo spam).</p>
+          <p className="mt-2 text-ink-2">Il tuo posto alla prima sessione gratuita è riservato. Ti scriviamo presto con giorno e ora e il link per confermare. Intanto nell&apos;email trovi il risultato dettagliato (controlla anche lo spam).</p>
         )}
       </div>
     );
   return (
     <form id="invito" onSubmit={submit} className="scroll-mt-6 rounded-[26px] border border-line bg-card p-6 md:p-8">
-      <h3 className="display text-[26px] leading-tight">{invite ? "Ricevi il tuo invito" : "Vuoi il risultato dettagliato?"}</h3>
-      <p className="mt-1 text-[14.5px] text-ink-2">{invite
-        ? "Ti mandiamo il risultato dettagliato e il link per prenotare la prima sessione, che è gratis, con le date del tuo gruppo."
-        : "Ti mandiamo cosa ti viene già bene, su cosa lavorare e tre frasi utili per il tuo livello."}</p>
+      <h3 className="display text-[26px] leading-tight">Ricevi il tuo invito</h3>
+      <p className="mt-1 text-[14.5px] text-ink-2">Ti riserviamo un posto alla prima sessione, che è gratis, e ti mandiamo il risultato dettagliato. Giorno e ora te li scriviamo noi.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
         <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
@@ -171,7 +160,7 @@ function DetailForm({ answers, self, invite }: { answers: Record<string, number>
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? "Invio…" : invite ? "Mandami l'invito" : "Mandami il risultato"}</button>
+        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? "Invio…" : "Mandami l'invito"}</button>
         {state === "error" && <p className="text-[13.5px] text-bad">{error}</p>}
       </div>
       <p className="mt-4 text-[12px] text-muted">Usiamo i tuoi dati solo per mandarti il risultato, l&apos;invito e i dettagli delle sessioni che prenoti. <a href="/privacy" className="underline">Privacy</a>.</p>

@@ -28,10 +28,10 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
   return (
     <div className="grid gap-4">
       <div className="rounded-[30px] bg-ink p-7 text-paper md:p-10">
-        <p className="eyebrow mb-3 !text-lime">Gruppo {group}</p>
+        <p className="eyebrow mb-3 !text-lime">Gruppo {group === "B1" ? "intermedio" : "avanzato"}</p>
         <h1 className="display text-[36px] leading-[1.05] text-paper md:text-[48px]">{name ? `${name}, scegli` : "Scegli"} la tua <em className="text-lime">sessione.</em></h1>
         <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">
-          Un&apos;ora online su Zoom, in un piccolo gruppo del tuo livello con un tutor. Ogni settimana un tema nuovo.
+          Un&apos;ora online su Zoom, in un piccolo gruppo di persone vicine al tuo livello, con un tutor. Ogni settimana un tema nuovo.
           {first ? " La prima sessione è gratis." : " Dalla seconda sessione il prezzo di lancio è 10 €: ti scriviamo noi come pagare."}
         </p>
       </div>

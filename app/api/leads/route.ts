@@ -74,14 +74,14 @@ export async function POST(req: Request) {
       const site = siteUrl(req);
       const team = notifyAddress();
       // The invitation: a personal booking link (B1 and up) and the dates open now for this group.
-      const bookUrl = r.group === "A2" ? undefined : bookingUrl(site, await bookingToken(lead.id));
-      const sessions = r.group === "A2" ? [] : invitableSessions((await getOpenTalks()).talks, r.group);
+      const sessions = invitableSessions((await getOpenTalks()).talks, r.group);
+      const bookUrl = bookingUrl(site, await bookingToken(lead.id));
       await Promise.all([
         sendMail(testResultEmail(lead, r, site, sessions, bookUrl)),
         team ? sendMail(teamAlert(lead, session, site, false, team)) : Promise.resolve(false),
         syncLeadToNotion(lead),
       ]);
-      return NextResponse.json({ ok: true, level: r.level, bookUrl });
+      return NextResponse.json({ ok: true, level: r.level, bookUrl: sessions.length ? bookUrl : null });
     } else {
       const lead: Lead = { id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() };
       await addLead(lead);
