@@ -42,13 +42,15 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 }
 
 /** Save a hand-written post into a slot of the plan (creates it or replaces it, format included).
- *  Same limits as the engine; the recorded voice and rendered files of a replaced post are dropped. */
+ *  Same limits as the engine; the recorded voice and rendered files of a replaced post are dropped.
+ *  `voiceFrom`: id of an existing reel whose recorded voice is reused, only if format and content are identical
+ *  (a reel published again in a later week without spending voice credits). */
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const m = /^(\d{4}-W\d{2})-d([1-7])-(ig|li|ig2)$/.exec(id);
     if (!m) return NextResponse.json({ error: "Id non valido (es. 2026-W50-d1-ig2)" }, { status: 400 });
-    const body = (await req.json()) as { format?: string; hook?: string; caption?: string; content?: unknown; status?: string };
+    const body = (await req.json()) as { format?: string; hook?: string; caption?: string; content?: unknown; status?: string; voiceFrom?: string };
     const format = FORMATS.find((f) => f.id === body.format);
     if (!format) return NextResponse.json({ error: "Formato sconosciuto" }, { status: 400 });
     const platform = m[3] === "li" ? "linkedin" : "instagram";
@@ -69,6 +71,13 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       ...(old?.published ? { published: old.published } : {}),
       updatedAt: new Date().toISOString(),
     } as SocialPost;
+    if (body.voiceFrom) {
+      const src = await getSocialPost(body.voiceFrom);
+      if (!src?.voice) return NextResponse.json({ error: "Il reel da cui copiare la voce non ha una voce registrata" }, { status: 400 });
+      if (src.format !== post.format || JSON.stringify(src.content) !== JSON.stringify(post.content))
+        return NextResponse.json({ error: "Per riusare la voce, formato e testo del reel devono essere identici" }, { status: 400 });
+      post.voice = src.voice;
+    }
     post.qc = qcPost(post);
     await saveSocialPost(post);
     return NextResponse.json(post);
