@@ -238,7 +238,7 @@ export function slidesFor(post: SocialPost): ReactNode[] {
           <p style={headline(fit(c.quote, [[60, 92], [80, 80]], 70), PAPER, { lineHeight: 1.02 })}><Em value={c.quote} color={LIME} /></p>
         </div>
       </div>,
-      <Closing key="cta" post={post} page={2} total={2} head="Ti riconosci? *Vieni a provare.*" />,
+      <Closing key="cta" post={post} page={2} total={2} head="Ti suona familiare? *Vieni a provare.*" />,
     ];
   }
 

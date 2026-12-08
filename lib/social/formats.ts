@@ -12,6 +12,8 @@ export type FormatInfo = {
   kind?: "carousel" | "reel";
   /** Added by hand only: the weekly plan never picks it. */
   manual?: boolean;
+  /** Uses photorealistic AI-generated images: published with Instagram's AI label (required since 2 Dec 2026). */
+  aiImages?: boolean;
 };
 
 export const FORMATS: FormatInfo[] = [
@@ -35,7 +37,7 @@ export const FORMATS: FormatInfo[] = [
     mechanic: "Reel: una voce madrelingua dice 4–5 frasi per un momento preciso, le parole si colorano mentre le dice, poi tocca a te ripeterle." },
   { id: "pronuncia-trappola", name: "Pronuncia trappola", tint: "coral", platforms: ["instagram"], kind: "reel",
     mechanic: "Reel: una parola che pronunciamo male, sillaba per sillaba, poi dentro una frase." },
-  { id: "ti-suona-familiare", name: "Ti suona familiare?", tint: "lilac", platforms: ["instagram"], manual: true,
+  { id: "ti-suona-familiare", name: "Ti suona familiare?", tint: "lilac", platforms: ["instagram"], manual: true, aiImages: true,
     mechanic: "Un selfie e una frase in prima persona in cui chi guarda si riconosce. Non è una testimonianza: niente nomi, niente «sono iscritto»." },
 ];
 

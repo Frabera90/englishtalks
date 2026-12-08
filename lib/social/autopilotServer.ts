@@ -1,6 +1,6 @@
 import "server-only";
 import { listSocialPosts, saveSocialPost } from "@/lib/store";
-import { isReel } from "./formats";
+import { formatById, isReel } from "./formats";
 import { isoWeek, planWeek, shiftWeek } from "./plan";
 import { blockedReason, MAX_LATE_HOURS, publishAt, type AutopilotMode } from "./autopilot";
 import type { SocialPost } from "./types";
@@ -81,7 +81,7 @@ export async function publishPost(post: SocialPost): Promise<{ state: "published
       }
       done = r;
     } else {
-      done = await instagramPublishImages(post.media.urls, post.caption);
+      done = await instagramPublishImages(post.media.urls, post.caption, Boolean(formatById(post.format)?.aiImages));
     }
     const next = await save({ status: "published", published: { at: new Date().toISOString(), ...done }, pending: undefined, publishError: undefined });
     return { state: "published", post: next };
