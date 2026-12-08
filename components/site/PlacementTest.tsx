@@ -50,7 +50,7 @@ export function PlacementTest() {
         <ul className="mt-4 space-y-1 text-[14.5px] text-ink-2">
           <li>• Domande di grammatica, parole e situazioni, più un breve ascolto (due, se vai avanti): alza il volume.</li>
           <li>• Se non sai, scegli quella che ti suona meglio. Niente trabocchetti.</li>
-          <li>• Vedi subito il risultato. L&apos;email la chiediamo solo dopo, se vuoi il dettaglio.</li>
+          <li>• Vedi subito il risultato. Poi, se vuoi, ti mandiamo l&apos;invito alla prima sessione, che è gratis.</li>
         </ul>
         <button className="btn btn-primary mt-7" onClick={start}>Inizia il test <span aria-hidden>→</span></button>
       </div>
@@ -112,7 +112,7 @@ export function PlacementTest() {
             <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-a2")!} label="Mettimi in lista d'attesa" className="btn btn-lime" defaultLevel="A2" extraNote={note} />
           ) : (
             <>
-              <a href="/#prossimi" className="btn btn-lime">Prenota la prima sessione, è gratis <span aria-hidden>→</span></a>
+              <a href="#invito" className="btn btn-lime">Ricevi l&apos;invito alla prima sessione gratis <span aria-hidden>↓</span></a>
               {r.level === "C1+" && <BookButton session={BOOKABLES.find((b) => b.id === "waitlist-advanced")!} label="Avvisami per il gruppo avanzato" className="btn btn-ghost !border-paper !text-paper" defaultLevel="C1" extraNote={note} />}
             </>
           )}
@@ -123,14 +123,15 @@ export function PlacementTest() {
           <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
         </p>
       </div>
-      <DetailForm answers={answers} self={self} />
+      <DetailForm answers={answers} self={self} invite={r.group !== "A2"} />
     </div>
   );
 }
 
 /** After the result: name and email to receive the detailed result; WhatsApp is optional. */
-function DetailForm({ answers, self }: { answers: Record<string, number>; self?: number }) {
+function DetailForm({ answers, self, invite }: { answers: Record<string, number>; self?: number; invite: boolean }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [bookUrl, setBookUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -140,15 +141,29 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, answers, self, website: f.get("website") || undefined }),
     }).catch(() => null);
-    if (res?.ok) setState("sent");
+    if (res?.ok) { setBookUrl((await res.json().catch(() => null))?.bookUrl ?? null); setState("sent"); }
     else { setError((await res?.json().catch(() => null))?.error ?? "Qualcosa non ha funzionato. Riprova tra poco."); setState("error"); }
   }
   if (state === "sent")
-    return <div className="rounded-[26px] bg-[#eefadd] p-6 text-[15px]"><strong>Fatto.</strong> Ti abbiamo mandato il risultato dettagliato: controlla la posta (anche lo spam).</div>;
+    return (
+      <div className="rounded-[26px] bg-[#eefadd] p-6 text-[15px] md:p-8">
+        {invite && bookUrl ? (
+          <>
+            <p className="display text-[26px] leading-tight">Ti abbiamo mandato l&apos;invito.</p>
+            <p className="mt-2 text-ink-2">Nell&apos;email trovi il risultato dettagliato e il link personale per prenotare (controlla anche lo spam). Vuoi scegliere subito la data?</p>
+            <a href={bookUrl} className="btn btn-primary mt-5">Scegli la data della tua sessione <span aria-hidden>→</span></a>
+          </>
+        ) : (
+          <p><strong>Fatto.</strong> Ti abbiamo mandato il risultato dettagliato: controlla la posta (anche lo spam).</p>
+        )}
+      </div>
+    );
   return (
-    <form onSubmit={submit} className="rounded-[26px] border border-line bg-card p-6 md:p-8">
-      <h3 className="display text-[26px] leading-tight">Vuoi il risultato dettagliato?</h3>
-      <p className="mt-1 text-[14.5px] text-ink-2">Ti mandiamo cosa ti viene già bene, su cosa lavori nelle prime sessioni e tre frasi utili per il tuo livello.</p>
+    <form id="invito" onSubmit={submit} className="scroll-mt-6 rounded-[26px] border border-line bg-card p-6 md:p-8">
+      <h3 className="display text-[26px] leading-tight">{invite ? "Ricevi il tuo invito" : "Vuoi il risultato dettagliato?"}</h3>
+      <p className="mt-1 text-[14.5px] text-ink-2">{invite
+        ? "Ti mandiamo il risultato dettagliato e il link per prenotare la prima sessione, che è gratis, con le date del tuo gruppo."
+        : "Ti mandiamo cosa ti viene già bene, su cosa lavorare e tre frasi utili per il tuo livello."}</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
         <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
@@ -156,10 +171,10 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? "Invio…" : "Mandami il risultato"}</button>
+        <button className="btn btn-primary" disabled={state === "sending"}>{state === "sending" ? "Invio…" : invite ? "Mandami l'invito" : "Mandami il risultato"}</button>
         {state === "error" && <p className="text-[13.5px] text-bad">{error}</p>}
       </div>
-      <p className="mt-4 text-[12px] text-muted">Usiamo i tuoi dati solo per mandarti il risultato e, se vuoi, i dettagli delle sessioni. <a href="/privacy" className="underline">Privacy</a>.</p>
+      <p className="mt-4 text-[12px] text-muted">Usiamo i tuoi dati solo per mandarti il risultato, l&apos;invito e i dettagli delle sessioni che prenoti. <a href="/privacy" className="underline">Privacy</a>.</p>
     </form>
   );
 }

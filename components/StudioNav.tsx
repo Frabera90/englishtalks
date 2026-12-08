@@ -7,7 +7,7 @@ const MAIN = [
   { href: "/studio", label: "Oggi" },
   { href: "/studio/percorsi", label: "Lezioni" },
   { href: "/studio/social", label: "Social" },
-  { href: "/studio/open-talk", label: "Open Talk" },
+  { href: "/studio/open-talk", label: "Sessioni" },
   { href: "/studio/richieste", label: "Richieste" },
   { href: "/studio/iscritti", label: "Iscritti" },
   { href: "/studio/percorso", label: "Percorso cliente" },

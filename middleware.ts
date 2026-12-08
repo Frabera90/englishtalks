@@ -3,7 +3,7 @@ import { authEnabled, SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
 // The public site (/) and its public endpoints stay open; the Studio and every
 // other API route need a valid session.
-const PUBLIC_API = ["/api/leads", "/api/auth/login"];
+const PUBLIC_API = ["/api/leads", "/api/auth/login", "/api/book"];
 // The member area has its own access (signed link + cookie, checked in each route).
 const PUBLIC_PREFIX = ["/api/area/"];
 

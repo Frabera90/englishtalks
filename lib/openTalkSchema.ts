@@ -16,6 +16,9 @@ export const OpenTalkInput = z.object({
   callUrl: url,
   paymentUrl: url,
   hidden: z.boolean().optional(),
+  level: z.union([z.literal(""), z.enum(["B1", "B2", "tutti"])]).optional().transform((v) => v || undefined),
+  topicId: z.string().trim().max(60).optional().transform((v) => v || undefined),
+  materialUrl: url,
   seats: z.coerce.number().int().min(1).max(20).optional(),
   feedback: z.object({ worked: z.string().trim().max(1000).optional(), drop: z.string().trim().max(1000).optional(), missing: z.string().trim().max(1000).optional() }).optional(),
 });

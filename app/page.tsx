@@ -1,9 +1,8 @@
 import Image from "next/image";
-import { BOOKABLES, type Tint } from "@/data/sessions";
+import type { Tint } from "@/data/sessions";
 import { LAUNCH_EUR, SESSION_DAYS, SESSION_EUR, SESSION_PLACE, WEEKLY_TOPICS } from "@/data/weeklyTopics";
 import { TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
-import { BookButton, NewsletterForm } from "@/components/site/forms";
 import { Photo } from "@/components/site/Photo";
 
 export const metadata = {
@@ -21,7 +20,6 @@ const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
 // Brand photo frame: the same organic corner rhythm as the hero shapes.
 const FRAME = "rounded-[18px_56px_18px_56px]";
 
-const bookable = (id: string) => BOOKABLES.find((b) => b.id === id)!;
 
 function Underlined({ children }: { children: React.ReactNode }) {
   return (
@@ -143,7 +141,7 @@ function Nav() {
         </nav>
         <div className="flex items-center gap-4">
           <a href="/area" className="hidden text-[14px] font-semibold hover:link-lime sm:inline">Area iscritti</a>
-          <a href="#prossimi" className="btn btn-primary">Prova gratis</a>
+          <a href={START} className="btn btn-primary">Prova gratis</a>
         </div>
       </div>
     </header>
@@ -246,13 +244,13 @@ const SESSION_FLOW = [
 
 const FAQ = [
   { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e arrivi preparato: hai già ascoltato l'audio e hai le frasi pronte. Si parte da cose semplici." },
-  { q: "Come funziona la prima sessione gratuita?", a: "Scegli un tema e prenoti. Ricevi il materiale della settimana (audio, frasi, domande) e partecipi alla sessione online. Non paghi niente e non ti impegni a niente." },
+  { q: "Come funziona la prima sessione gratuita?", a: "Fai il test di livello (3 minuti) e ricevi per email l'invito con le date del tuo gruppo. Prenoti con un clic, ricevi il materiale del tema (audio, frasi, domande) e, prima della sessione, il link Zoom. Non paghi niente e non ti impegni a niente." },
   { q: "Devo venire tutte le settimane?", a: "No. Ogni settimana c'è un tema nuovo: prenoti solo quelli che ti interessano. Chi viene spesso ritrova facce note, e ne conosce di nuove." },
-  { q: "Dove e quando?", a: "Online, su Zoom: ti basta un computer o il telefono con le cuffie. Le sessioni durano 60 minuti, la sera (martedì, mercoledì e giovedì). Il link arriva per email il giorno prima." },
+  { q: "Dove e quando?", a: "Online, su Zoom: ti basta un computer o il telefono con le cuffie. Le sessioni durano 60 minuti, la sera (martedì, mercoledì e giovedì). Il link Zoom arriva per email prima della sessione, con un promemoria." },
   { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo." },
   { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana su temi che ti interessano torna fluido in fretta, e non si arrugginisce più." },
   { q: "Si parla solo di lavoro?", a: "No. Il lavoro è il punto di partenza, poi tutto quello che ti fa crescere: carriera, soldi, tecnologia, benessere e sport, viaggi, vita all'estero, cultura. Mai di politica." },
-  { q: "Che livello serve?", a: "Dal B1 in su. Per ora i gruppi sono B1 e B2; il gruppo avanzato (C1–C2) arriva presto. Non è adatto a chi parte da zero. Non sai se sei pronto? Fai il test: pochi minuti, gratis." },
+  { q: "Che livello serve?", a: "Dal B1 in su. Per ora i gruppi sono B1 e B2; il gruppo avanzato (C1–C2) arriva presto. Non è adatto a chi parte da zero. Il test di livello, prima della prima sessione, ti dice in quale gruppo ti trovi meglio." },
   { q: "Quando pago?", a: "La prima sessione è gratis. Dalla seconda ti scriviamo con giorno, orario e link per pagare: paghi solo dopo la conferma." },
 ];
 
@@ -271,12 +269,12 @@ export default function Landing() {
     <div id="top" className="overflow-x-clip pb-24 md:pb-0">
       <Nav />
       <main>
-        {/* Hero: title, line, big photo, then the two actions */}
+        {/* Hero: title, line, big photo, then the one action (the level test, which leads to the free first session) */}
         <section className="relative">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_55%_at_80%_30%,#eefadd_0%,transparent_70%),radial-gradient(45%_40%_at_10%_10%,#efecff_0%,transparent_70%)]" />
           <div className="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-10 pt-5 md:px-8 md:pb-16 md:pt-10 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
             <div className="relative z-10">
-              <a href="#prossimi" className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold shadow-[0_6px_18px_-12px_rgba(24,60,54,0.5)]">
+              <a href={START} className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold shadow-[0_6px_18px_-12px_rgba(24,60,54,0.5)]">
                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-80 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7cc21f]" /></span>
                 La prima sessione è gratis · da gennaio
                 <span aria-hidden>→</span>
@@ -298,7 +296,7 @@ export default function Landing() {
             </div>
             <HeroPhoto />
             <div className="lg:hidden">
-              <div className="flex flex-col gap-3 sm:flex-row"><HeroActions /></div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><HeroActions /></div>
               <div className="mt-5"><ComfortLine /></div>
             </div>
           </div>
@@ -333,7 +331,6 @@ export default function Landing() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[14px] text-ink-2">Non sai il tuo livello? <a href="/livello" className="font-bold link-lime">Fai il test</a> · 3 minuti, gratis.</p>
         </section>
 
         {/* The club: bento */}
@@ -401,7 +398,7 @@ export default function Landing() {
               <Eyebrow>I prossimi temi</Eyebrow>
               <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Next on <Underlined>the table.</Underlined></h2>
             </div>
-            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo, online. Prenoti solo quelli che ti interessano: la prima sessione è gratis, poi €{LAUNCH_EUR}. Si parte a gennaio.</p>
+            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo, online. Vieni quando il tema ti interessa: la prima sessione è gratis, poi €{LAUNCH_EUR}. Si parte a gennaio.</p>
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {WEEKLY_TOPICS.map((t, i) => (
@@ -414,12 +411,11 @@ export default function Landing() {
                 <p className="mt-1 text-[12px] font-bold text-ink-2/80">Online · 60′ · €{LAUNCH_EUR}, la prima è gratis</p>
                 <h3 className="display mt-2 text-[28px] leading-[1.02]">{t.title}</h3>
                 <p className="mt-1 text-[14.5px] font-semibold text-ink-2">{t.it}</p>
-                <div className="mt-auto pt-5"><BookButton session={bookable(`week-${t.id}`)} label="Prenota questa settimana" className="btn btn-ghost bg-white/70" /></div>
                 </div>
               </li>
             ))}
           </ol>
-          <p className="mt-5 text-[14.5px] text-ink-2">Non sai se il tuo livello va bene? <a href="/livello" className="font-bold link-lime">Fai il test</a>: 3 minuti, gratis.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2"><StartButton /><StartNote /></div>
         </section>
 
         {/* How it works */}
@@ -473,7 +469,6 @@ export default function Landing() {
               ))}
             </ol>
           </div>
-          <p className="mt-5 text-[14.5px]"><a href="/prova?livello=B1" className="font-bold link-lime">Guarda la pagina di una settimana vera →</a></p>
         </section>
 
         {/* What we talk about */}
@@ -534,11 +529,10 @@ export default function Landing() {
                     <p className="mt-1 text-[13px] text-paper/75">Una alla volta, solo le settimane che ti interessano.</p>
                   </li>
                 </ul>
-                <div className="relative mt-5"><a href="#prossimi" className="btn btn-lime">Scegli il tuo primo tema <span aria-hidden>→</span></a></div>
+                <div className="relative mt-5"><a href={START} className="btn btn-lime">Prenota la prima sessione gratis <span aria-hidden>→</span></a></div>
               </div>
               <div className="reveal flex flex-col gap-3 rounded-[26px] bg-[#efecff] p-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[14px]"><strong>Per aziende:</strong> il club per il tuo team.</p>
-                <BookButton session={bookable("company")} label="Scrivici" className="btn btn-ghost shrink-0" />
+                <p className="text-[14px]"><strong>Per aziende:</strong> il club per il tuo team. Scrivici a <a href="mailto:info@englishtalks.it" className="font-bold underline underline-offset-2">info@englishtalks.it</a></p>
               </div>
               <p className="px-1 text-[12.5px] text-muted">Prezzo di lancio per le prime settimane, poi €{SESSION_EUR} a sessione. Il prezzo ti viene confermato prima di qualsiasi pagamento.</p>
             </div>
@@ -562,23 +556,13 @@ export default function Landing() {
           <div className="reveal relative flex flex-col items-start gap-6 overflow-hidden rounded-[30px] bg-ink px-8 py-12 text-paper md:flex-row md:items-center md:justify-between md:px-12">
             <h2 className="display text-[38px] leading-[1] text-paper md:text-[48px]">Good ideas deserve<br /><em className="text-lime">good conversations.</em></h2>
             <div className="relative z-10 flex flex-col gap-3 md:mr-16">
-              <a href="#prossimi" className="btn btn-lime !px-6 !py-3.5 text-[15px]">Prenota la prima sessione, è gratis <span aria-hidden>→</span></a>
-              <a href="/livello" className="text-[14px] font-bold text-paper underline underline-offset-4">Oppure fai il test di livello →</a>
+              <a href={START} className="btn btn-lime !px-6 !py-3.5 text-[15px]">Prenota la prima sessione gratis <span aria-hidden>→</span></a>
+              <p className="max-w-[300px] text-[13px] text-paper/70">Prima un test di 3 minuti, per metterti nel gruppo del tuo livello.</p>
             </div>
             <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -right-3 -top-8 hidden h-auto w-24 md:block" />
           </div>
         </section>
 
-        {/* Newsletter */}
-        <section className="mx-auto max-w-6xl px-5 py-8 md:px-8">
-          <div className="relative flex flex-col gap-5 overflow-hidden rounded-[30px] bg-[#efecff] px-8 py-8 md:flex-row md:items-center md:justify-between md:px-12">
-            <div className="relative">
-              <h2 className="display text-[30px]">The English Brief</h2>
-              <p className="text-[14px] text-ink-2">Ogni settimana: frasi pronte da usare, un tema da discutere e le prossime date.</p>
-            </div>
-            <NewsletterForm />
-          </div>
-        </section>
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10 md:px-8">
@@ -600,17 +584,32 @@ export default function Landing() {
       {/* Mobile: the free first session always one tap away */}
       <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-paper shadow-[0_20px_40px_-16px_rgba(24,60,54,0.7)] md:hidden">
         <span className="min-w-0 truncate text-[13px] font-bold">La prima sessione è gratis</span>
-        <a href="#prossimi" className="btn btn-lime shrink-0 !px-5 !py-2.5">Scegli il tema</a>
+        <a href={START} className="btn btn-lime shrink-0 !px-5 !py-2.5">Prenota</a>
       </div>
     </div>
   );
 }
 
+/** The one way in (funnel of 8 Dec 2026): landing → level test → email invite → booking. */
+const START = "/livello";
+
+function StartButton({ big = false }: { big?: boolean }) {
+  return (
+    <a href={START} className={`btn btn-lime justify-center ${big ? "!px-6 !py-4 text-[15.5px] shadow-[0_14px_30px_-14px_rgba(124,194,31,0.9)]" : ""}`}>
+      Prenota la prima sessione gratis <span aria-hidden>→</span>
+    </a>
+  );
+}
+
+function StartNote() {
+  return <p className="max-w-[320px] text-[13px] font-semibold leading-snug text-ink-2">Prima un test di 3 minuti, per metterti nel gruppo del tuo livello.</p>;
+}
+
 function HeroActions() {
   return (
     <>
-      <a href="#prossimi" className="btn btn-lime justify-center !px-6 !py-4 text-[15.5px] shadow-[0_14px_30px_-14px_rgba(124,194,31,0.9)]">Prenota la prima sessione, è gratis <span aria-hidden>→</span></a>
-      <a href="/livello" className="btn btn-ghost justify-center bg-white/70 !px-6 !py-4 text-[15.5px]">Fai il test: sei pronto per il club? <span aria-hidden>→</span></a>
+      <StartButton big />
+      <StartNote />
     </>
   );
 }

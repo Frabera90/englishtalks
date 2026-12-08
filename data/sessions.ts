@@ -137,6 +137,30 @@ export interface OpenTalk extends OpenTopic {
   remindedAt?: string;
   hidden?: boolean; // not shown on the public site
   updatedAt?: string;
+  /** Weekly sessions (funnel of 8 Dec 2026): which group is invited after the level test. Unset = legacy Open Talk, never offered. */
+  level?: SessionLevel;
+  /** The weekly theme it belongs to (data/weeklyTopics.ts), optional. */
+  topicId?: string;
+  /** The week's material (audio, phrases, questions, mission): sent with the booking confirmation and the reminder. */
+  materialUrl?: string;
+}
+
+export type SessionLevel = "B1" | "B2" | "tutti";
+export const SESSION_LEVELS: SessionLevel[] = ["B1", "B2", "tutti"];
+
+/** Sessions a person of this group can book from the invite: level set, not hidden, still to come. */
+export function invitableSessions<T extends OpenTalk>(talks: T[], group: "B1" | "B2", now = Date.now()): T[] {
+  return talks
+    .filter((t) => !t.hidden && t.level && (t.level === "tutti" || t.level === group) && new Date(`${t.date}:00+01:00`).getTime() > now)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The group a test level books into ("B1?" → B1, "C1+" → B2). */
+export function groupOf(level?: string): "B1" | "B2" | null {
+  if (!level) return null;
+  if (level.startsWith("B1")) return "B1";
+  if (level === "B2" || level.startsWith("C")) return "B2";
+  return null;
 }
 
 const WEEKDAYS = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];

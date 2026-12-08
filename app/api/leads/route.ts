@@ -6,7 +6,8 @@ import type { Lead } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { addLead } from "@/lib/store";
-import { BOOKABLES, openTalkBookable } from "@/data/sessions";
+import { BOOKABLES, invitableSessions, openTalkBookable } from "@/data/sessions";
+import { bookingToken, bookingUrl } from "@/lib/bookingToken";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
 import { errorResponse } from "@/lib/api";
 import { syncLeadToNotion } from "@/lib/notion";
@@ -72,12 +73,15 @@ export async function POST(req: Request) {
       await addLead(lead);
       const site = siteUrl(req);
       const team = notifyAddress();
+      // The invitation: a personal booking link (B1 and up) and the dates open now for this group.
+      const bookUrl = r.group === "A2" ? undefined : bookingUrl(site, await bookingToken(lead.id));
+      const sessions = r.group === "A2" ? [] : invitableSessions((await getOpenTalks()).talks, r.group);
       await Promise.all([
-        sendMail(testResultEmail(lead, r, site)),
+        sendMail(testResultEmail(lead, r, site, sessions, bookUrl)),
         team ? sendMail(teamAlert(lead, session, site, false, team)) : Promise.resolve(false),
         syncLeadToNotion(lead),
       ]);
-      return NextResponse.json({ ok: true, level: r.level });
+      return NextResponse.json({ ok: true, level: r.level, bookUrl });
     } else {
       const lead: Lead = { id, kind: "newsletter", email: data.email.toLowerCase(), createdAt: new Date().toISOString() };
       await addLead(lead);
