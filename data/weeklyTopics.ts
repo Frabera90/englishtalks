@@ -26,7 +26,7 @@ export type WeeklyTopic = { id: string; title: string; it: string; territory: st
 // Each topic: a question with no right answer, open to people with or without a job, B1-friendly,
 // and a mission anyone can do in a week. Reserve topic: "Sport: passion or duty?" (benessere e sport).
 export const WEEKLY_TOPICS: WeeklyTopic[] = [
-  { id: "habits-that-stuck", pack: "s1-w7", title: "Habits that stuck", it: "Quale abitudine ti ha cambiato davvero?", territory: "Crescita personale", tint: "lilac",
+  { id: "habits-that-stuck", pack: "s1-w1", title: "Habits that stuck", it: "Quale abitudine ti ha cambiato davvero?", territory: "Crescita personale", tint: "lilac",
     mission: "Prova una mini-abitudine per 5 giorni (10 minuti al giorno, quella che vuoi) e racconta al gruppo com'è andata." },
   { id: "renting-abroad", pack: "s1-w5", title: "Renting abroad", it: "Cercare casa all'estero: storie di sopravvivenza", territory: "Vita all'estero", tint: "coral",
     mission: "Trova un annuncio vero di un affitto a Londra, Berlino o Dublino e porta il prezzo al gruppo." },
