@@ -130,7 +130,7 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
     setState("sending");
     const res = await fetch("/api/leads", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, answers, self, website: f.get("website") || undefined }),
+      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, answers, self, website: f.get("website") || undefined }),
     }).catch(() => null);
     if (res?.ok) { setBookUrl((await res.json().catch(() => null))?.bookUrl ?? null); setState("sent"); }
     else { setError((await res?.json().catch(() => null))?.error ?? "Qualcosa non ha funzionato. Riprova tra poco."); setState("error"); }
@@ -157,6 +157,7 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
         <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
         <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
         <label className="grid gap-1 text-[13px] font-bold sm:col-span-2">WhatsApp <span className="font-normal text-muted">(facoltativo: per conferme e promemoria delle sessioni)</span><input name="whatsapp" type="tel" maxLength={30} className="field" autoComplete="tel" /></label>
+        <label className="grid gap-1 text-[13px] font-bold sm:col-span-2">Ti ha invitato qualcuno? <span className="font-normal text-muted">(facoltativo: scrivi il suo nome, la vostra prossima sessione è gratis)</span><input name="invitedBy" maxLength={80} className="field" autoComplete="off" /></label>
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">

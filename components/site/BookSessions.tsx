@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Tint } from "@/data/sessions";
+import { PACK_EUR, PACK_WEEKS, SESSION_EUR } from "@/data/weeklyTopics";
 
 // One click per date: the personal link already knows name, email and level.
 
@@ -32,7 +33,7 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
         <h1 className="display text-[36px] leading-[1.05] text-paper md:text-[48px]">{name ? `${name}, scegli` : "Scegli"} la tua <em className="text-lime">sessione.</em></h1>
         <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">
           Un&apos;ora online su Zoom, con poche persone del tuo livello e un tutor che tiene viva la conversazione. Ogni settimana un tema nuovo, e nessuno ti giudica.
-          {first ? " La prima sessione è gratis." : " Da questa sessione vale il prezzo di lancio, 10 €: ti scriviamo noi come pagare."}
+          {first ? " La prima sessione è gratis." : ` Per continuare: ${PACK_WEEKS} settimane di fila a €${PACK_EUR} (offerta fondatori) o una sessione singola a €${SESSION_EUR}. Ti scriviamo noi come pagare.`}
         </p>
       </div>
 

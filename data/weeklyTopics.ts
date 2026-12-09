@@ -4,16 +4,20 @@ import type { Tint } from "./sessions";
 // Every week a new theme; people book the weeks they want. The landing shows the next ones.
 // Edit this list to change the calendar; ids become bookable ("week-<id>").
 
-export const SESSION_EUR = 15; // full price per session
-export const LAUNCH_EUR = 10; // launch price ("prezzo di lancio", not a Christmas offer)
+/** Offer (decided 9 Dec 2026, replaces €10 per single session of 7 Dec): first session free, then the founders'
+ *  offer of 4 weeks for €39 (same evening, same people), or a single session at €15. Plus "porta un amico". */
+export const SESSION_EUR = 15; // single session
+export const PACK_WEEKS = 4;
+export const PACK_EUR = 39; // founders' offer: 4 weeks in a row, same evening
+export const REFERRAL = "Porta un amico: se viene anche lui, la vostra prossima sessione è gratis, per tutti e due.";
 
 /** Where and when (6 Dec 2026: more evenings, to be refined by the founders). Edit here, the landing follows. */
 export const SESSION_PLACE = "Online su Zoom";
-export const SESSION_DAYS = "martedì, mercoledì e giovedì sera";
+/** Fixed slots (9 Dec 2026): each level always meets the same evening at the same time, so people who come back
+ *  find the same faces. The founders pick the evenings when they create the sessions in Studio → Sessioni. */
+export const SESSION_DAYS = "ogni settimana la stessa sera, alla stessa ora";
 
-/** How to join (decided 7 Dec 2026, replaces the plans of 6 Dec): only single weekly sessions, the first one free,
- *  then €10 at launch (€15 later). No packs, no path, no separate Open Talks on the site.
- *  The mission of each topic goes inside the week's material sent after booking, not on the landing. */
+/** The mission of each topic goes inside the week's material sent after booking, not on the landing. */
 export const FIRST_SESSION_FREE = true;
 
 

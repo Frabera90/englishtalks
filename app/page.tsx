@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Tint } from "@/data/sessions";
-import { LAUNCH_EUR, SESSION_DAYS, SESSION_EUR, SESSION_PLACE, WEEKLY_TOPICS } from "@/data/weeklyTopics";
+import { PACK_EUR, PACK_WEEKS, REFERRAL, SESSION_DAYS, SESSION_EUR, SESSION_PLACE, WEEKLY_TOPICS } from "@/data/weeklyTopics";
 import { TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { Photo } from "@/components/site/Photo";
@@ -182,7 +182,7 @@ function TopicBand() {
 const FACTS = [
   { big: "3–5", small: "persone del tuo livello" },
   { big: "60′", small: "online, dal vivo" },
-  { big: `€${LAUNCH_EUR}`, small: "a sessione, prezzo di lancio" },
+  { big: "1", small: "sera fissa a settimana, sempre la stessa" },
   { big: "2", small: "gruppi: intermedio e avanzato" },
 ];
 
@@ -245,13 +245,14 @@ const SESSION_FLOW = [
 const FAQ = [
   { q: "Ho paura di fare brutta figura.", a: "È normale. Il gruppo è piccolo, tutti hanno il tuo livello e arrivi preparato: hai già ascoltato l'audio e hai le frasi pronte. Si parte da cose semplici." },
   { q: "Come funziona la prima sessione gratuita?", a: "Fai il test di livello (3 minuti) e ricevi per email l'invito con le date del tuo gruppo. Prenoti con un clic, ricevi il materiale del tema (audio, frasi, domande) e, prima della sessione, il link Zoom. Non paghi niente e non ti impegni a niente." },
-  { q: "Devo venire tutte le settimane?", a: "No. Ogni settimana c'è un tema nuovo: prenoti solo quelli che ti interessano. Chi viene spesso ritrova facce note, e ne conosce di nuove." },
-  { q: "Dove e quando?", a: "Online, su Zoom: ti basta un computer o il telefono con le cuffie. Le sessioni durano 60 minuti, la sera (martedì, mercoledì e giovedì). Il link Zoom arriva per email prima della sessione, con un promemoria." },
+  { q: "Devo venire tutte le settimane?", a: `Non sei obbligato: puoi venire anche solo per un tema (€${SESSION_EUR}). Ma il bello è tornare: il tuo gruppo si vede sempre la stessa sera alla stessa ora, e chi torna ritrova le stesse facce. Per questo c'è l'offerta fondatori: ${PACK_WEEKS} settimane di fila a €${PACK_EUR}.` },
+  { q: "Dove e quando?", a: "Online, su Zoom: ti basta un computer o il telefono con le cuffie. Le sessioni durano 60 minuti, la sera: ogni gruppo ha la sua sera fissa, sempre alla stessa ora. Il link Zoom arriva per email prima della sessione, con un promemoria." },
   { q: "Quanto tempo serve?", a: "Circa 30 minuti di preparazione, quando vuoi, più l'ora dal vivo." },
   { q: "Lo parlavo bene, ma l'ho perso. Fa per me?", a: "Sì: con un'ora a settimana su temi che ti interessano torna fluido in fretta, e non si arrugginisce più." },
   { q: "Si parla solo di lavoro?", a: "No. Il lavoro è il punto di partenza, poi tutto quello che ti fa crescere: carriera, soldi, tecnologia, benessere e sport, viaggi, vita all'estero, cultura. Mai di politica." },
   { q: "Che livello serve?", a: "Basta riuscire a farsi capire nelle situazioni di tutti i giorni. Ci sono due gruppi: intermedio (A2–B1) e avanzato (B2 e oltre). Il test di livello, prima della prima sessione, ti dice in quale ti trovi meglio. Non è adatto a chi parte da zero." },
-  { q: "Quando pago?", a: "La prima sessione è gratis. Dalla seconda ti scriviamo con giorno, orario e link per pagare: paghi solo dopo la conferma." },
+  { q: "Quando pago?", a: `La prima sessione è gratis. Se poi vuoi continuare, scegli tra ${PACK_WEEKS} settimane a €${PACK_EUR} o una sessione singola a €${SESSION_EUR}: ti scriviamo con serata e link per pagare, e paghi solo dopo la conferma.` },
+  { q: "Posso portare un amico?", a: `Sì, ed è il modo migliore per iniziare. ${REFERRAL.split(": ")[1]} Basta che quando fa il test scriva il tuo nome.` },
 ];
 
 export const revalidate = 300;
@@ -398,7 +399,7 @@ export default function Landing() {
               <Eyebrow>I prossimi temi</Eyebrow>
               <h2 className="display text-[44px] leading-[0.98] md:text-[60px]">Next on <Underlined>the table.</Underlined></h2>
             </div>
-            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo, online. Vieni quando il tema ti interessa: la prima sessione è gratis, poi €{LAUNCH_EUR}. Si parte a gennaio.</p>
+            <p className="max-w-md text-[16px] text-ink-2">Ogni settimana un tema nuovo, online, sempre la stessa sera alla stessa ora: chi torna ritrova le stesse facce. La prima sessione è gratis. Si parte a gennaio.</p>
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {WEEKLY_TOPICS.map((t, i) => (
@@ -408,7 +409,7 @@ export default function Landing() {
                 </div>
                 <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
                 <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-ink-2">Settimana {i + 1} · {t.territory}</p>
-                <p className="mt-1 text-[12px] font-bold text-ink-2/80">Online · 60′ · €{LAUNCH_EUR}, la prima è gratis</p>
+                <p className="mt-1 text-[12px] font-bold text-ink-2/80">Online · 60′ · la prima è gratis</p>
                 <h3 className="display mt-2 text-[28px] leading-[1.02]">{t.title}</h3>
                 <p className="mt-1 text-[14.5px] font-semibold text-ink-2">{t.it}</p>
                 </div>
@@ -511,7 +512,7 @@ export default function Landing() {
             <div className="grid gap-3">
               <div className="reveal relative overflow-hidden rounded-[26px] bg-ink p-7 text-paper">
                 <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -bottom-10 -right-5 h-auto w-20" />
-                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Prezzi di lancio</span>
+                <span className="relative rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink">Si parte a gennaio</span>
                 <p className="relative mt-4 text-[14px] text-paper/80">Ogni sessione: 60 minuti online, dal vivo, in un piccolo gruppo del tuo livello, con audio, frasi, domande e il tuo riepilogo.</p>
                 <ul className="relative mt-5 grid gap-2.5">
                   <li className="rounded-[18px] bg-lime p-4 text-ink">
@@ -521,20 +522,28 @@ export default function Landing() {
                     </div>
                     <p className="mt-1 text-[13px] text-ink-2">Scegli il tema che vuoi. Nessun impegno.</p>
                   </li>
+                  <li className="rounded-[18px] bg-paper/[0.08] p-4 ring-1 ring-lime/50">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <p className="text-[15px] font-extrabold">{PACK_WEEKS} settimane <span className="ml-1 rounded-full bg-lime px-2 py-0.5 align-middle text-[10.5px] uppercase tracking-[0.06em] text-ink">Offerta fondatori</span></p>
+                      <p><span className="display text-[34px] leading-none">€{PACK_EUR}</span> <span className="text-[13px] text-paper/50 line-through">€{PACK_WEEKS * SESSION_EUR}</span></p>
+                    </div>
+                    <p className="mt-1 text-[13px] text-paper/75">La stessa sera per {PACK_WEEKS} settimane di fila, con le stesse persone. Si crea il gruppo, e l&apos;abitudine.</p>
+                  </li>
                   <li className="rounded-[18px] bg-paper/[0.08] p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="text-[15px] font-extrabold">Ogni sessione dopo</p>
-                      <p><span className="display text-[34px] leading-none">€{LAUNCH_EUR}</span> <span className="text-[13px] text-paper/50 line-through">€{SESSION_EUR}</span></p>
+                      <p className="text-[15px] font-extrabold">Una sessione singola</p>
+                      <p className="display text-[34px] leading-none">€{SESSION_EUR}</p>
                     </div>
-                    <p className="mt-1 text-[13px] text-paper/75">Una alla volta, solo le settimane che ti interessano.</p>
+                    <p className="mt-1 text-[13px] text-paper/75">Quando vuoi venire solo per un tema.</p>
                   </li>
                 </ul>
                 <div className="relative mt-5"><a href={START} className="btn btn-lime">Prenota la prima sessione gratis <span aria-hidden>→</span></a></div>
               </div>
-              <div className="reveal flex flex-col gap-3 rounded-[26px] bg-[#efecff] p-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[14px]"><strong>Per aziende:</strong> il club per il tuo team. Scrivici a <a href="mailto:info@englishtalks.it" className="font-bold underline underline-offset-2">info@englishtalks.it</a></p>
+              <div className="reveal flex items-start gap-3 rounded-[26px] bg-[#efecff] p-5">
+                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-[18px]">+1</span>
+                <p className="text-[14px]"><strong>{REFERRAL.split(":")[0]}:</strong>{REFERRAL.slice(REFERRAL.indexOf(":") + 1)}</p>
               </div>
-              <p className="px-1 text-[12.5px] text-muted">Prezzo di lancio per le prime settimane, poi €{SESSION_EUR} a sessione. Il prezzo ti viene confermato prima di qualsiasi pagamento.</p>
+              <p className="px-1 text-[12.5px] text-muted">L&apos;offerta fondatori vale per chi entra nei primi mesi. Paghi solo dopo che ti abbiamo confermato serata e gruppo.</p>
             </div>
             <div id="faq" className="scroll-mt-24 rounded-[26px] border border-line bg-card p-2">
               <h3 className="sr-only">Domande frequenti</h3>

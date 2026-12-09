@@ -3,6 +3,7 @@ import type { Bookable, OpenTalk } from "@/data/sessions";
 import type { Lead, Member } from "@/lib/types";
 import { icsInvite, type Mail } from "@/lib/mailer";
 import type { PlacementResult, Skill } from "@/data/placement";
+import { PACK_EUR, PACK_WEEKS, REFERRAL, SESSION_EUR } from "@/data/weeklyTopics";
 
 // The texts of the automatic emails. Written like a message from a person, not a booking system (9 Dec 2026,
 // Francesco: the tone was too stiff): warm opening, what the evening feels like, logistics short and at the end.
@@ -105,7 +106,7 @@ fatto, ti aspettiamo! 🙂
 
 "${talk.title}"${talk.it ? ` (${talk.it.charAt(0).toLowerCase()}${talk.it.slice(1)})` : ""}
 ${when.charAt(0).toUpperCase()}${when.slice(1)}, un'ora online su Zoom, con poche persone del tuo livello e un tutor.
-${first ? "È la tua prima sessione, quindi è gratis." : "Da questa sessione vale il prezzo di lancio, 10 €: ti scriviamo noi come pagare, niente di complicato."}
+${first ? `È la tua prima sessione, quindi è gratis.\n\n${REFERRAL} Basta che faccia il test di livello (${site}/livello) e scriva il tuo nome.` : `Per continuare puoi scegliere ${PACK_WEEKS} settimane di fila a ${PACK_EUR} € (offerta fondatori: stessa sera, stesse persone) o una sessione singola a ${SESSION_EUR} €. Ti scriviamo noi come pagare, niente di complicato.`}
 
 Non serve essere bravi né preparati: si parla di un tema, ognuno dice la sua con le parole che ha, e il tutor dà una mano quando serve. Nessuno ti giudica, siamo lì per chiacchierare.
 
