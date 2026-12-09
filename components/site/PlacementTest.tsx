@@ -23,7 +23,7 @@ function shuffled(n: number) {
   return a;
 }
 
-export function PlacementTest() {
+export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, string> }) {
   const [step, setStep] = useState(0); // 0 intro, 1..11 questions, 12 self-check, 13 result
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [self, setSelf] = useState<number | undefined>();
@@ -73,7 +73,7 @@ export function PlacementTest() {
         <div className="mb-8 h-2 overflow-hidden rounded-full bg-paper-2" aria-hidden>
           <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${((step - 1) / TOTAL_STEPS) * 100}%` }} />
         </div>
-        {item?.clip && <ClipPlayer key={item.id} clip={item.clip} />}
+        {item?.clip && <ClipPlayer key={item.id} clip={item.clip} src={clipUrls[item.id]} />}
         {item?.context && <p className="mb-3 text-[15px] text-ink-2">{item.context}</p>}
         <h2 className="display mb-6 text-[26px] leading-snug md:text-[32px]">
           {item ? item.prompt.split("___").map((part, i, all) => (
@@ -171,21 +171,28 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
 const FEMALE = /samantha|karen|serena|kate|moira|tessa|fiona|victoria|susan|zira|female|libby|sonia|aria|jenny|hazel|martha|catherine|emma|amy/i;
 const MALE = /daniel|alex|oliver|arthur|fred|tom|rishi|male|ryan|guy|david|mark|george|james|brian|aaron/i;
 
-/** Reads the clip with the browser's English voices (free). Two listens at most, like a real exam. */
-function ClipPlayer({ clip }: { clip: Clip }) {
+/**
+ * Plays the clip's MP3 (the club's voices). If the file is missing or won't load, the browser's English voices
+ * read it instead (free); if there are none, the text is shown. Two listens at most, like a real exam.
+ */
+function ClipPlayer({ clip, src }: { clip: Clip; src?: string }) {
   const [plays, setPlays] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [noVoice, setNoVoice] = useState(false);
+  const [useFile, setUseFile] = useState(Boolean(src));
   const cancelled = useRef(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) { setNoVoice(true); return; }
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const load = () => setVoices(window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en")));
     load();
     window.speechSynthesis.addEventListener("voiceschanged", load);
     return () => { cancelled.current = true; window.speechSynthesis.removeEventListener("voiceschanged", load); window.speechSynthesis.cancel(); };
   }, []);
+
+  useEffect(() => () => { audio.current?.pause(); }, []);
 
   function pickVoice(kind: "f" | "m") {
     const pool = [...voices].sort((a, b) => Number(b.lang === "en-GB") - Number(a.lang === "en-GB"));
@@ -193,8 +200,24 @@ function ClipPlayer({ clip }: { clip: Clip }) {
     return pool.find((v) => re.test(v.name)) ?? (kind === "m" ? pool[1] ?? pool[0] : pool[0]);
   }
 
-  function play() {
-    if (noVoice || playing || plays >= 2) return;
+  /** The file failed: fall back to the browser's voices without spending a listen. */
+  function fileFailed() {
+    setUseFile(false);
+    setPlaying(false);
+    setPlays((p) => Math.max(0, p - 1));
+  }
+
+  function playFile() {
+    const a = audio.current;
+    if (!a) return fileFailed();
+    a.currentTime = 0;
+    setPlaying(true);
+    setPlays((p) => p + 1);
+    a.play().catch(fileFailed);
+  }
+
+  function speak() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) { setNoVoice(true); return; }
     const synth = window.speechSynthesis;
     synth.cancel();
     cancelled.current = false;
@@ -214,6 +237,12 @@ function ClipPlayer({ clip }: { clip: Clip }) {
     });
   }
 
+  function play() {
+    if (noVoice || playing || plays >= 2) return;
+    if (useFile) playFile();
+    else speak();
+  }
+
   if (noVoice)
     return (
       <div className="mb-5 rounded-2xl bg-paper-2 p-4 text-[14.5px]">
@@ -223,6 +252,7 @@ function ClipPlayer({ clip }: { clip: Clip }) {
     );
   return (
     <div className="mb-5 flex items-center gap-4 rounded-2xl bg-[#efecff] p-4">
+      {src && useFile && <audio ref={audio} src={src} preload="auto" onEnded={() => setPlaying(false)} onError={() => { if (useFile) fileFailed(); }} />}
       <button type="button" onClick={play} disabled={playing || plays >= 2} aria-label="Ascolta"
         className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink text-[20px] text-paper disabled:opacity-40">
         {playing ? "…" : "▶"}

@@ -79,6 +79,28 @@ async function renderTimed(name: string, lines: { voiceId: string; text: string 
   return { url: await storeAudio(name, Buffer.concat(parts)), timings };
 }
 
+/**
+ * A short fixed clip (the level test's listening items): lines read by the host (f) or guest (m) voice,
+ * joined into one MP3 at a stable path, overwritten when regenerated. Returns its public URL.
+ */
+export async function renderFixedClip(file: string, lines: { voice: "f" | "m"; text: string }[], settings?: VoiceSettings) {
+  if (!isTtsConfigured()) throw new EngineError("Voci non configurate: aggiungi ELEVENLABS_API_KEY e gli ID delle due voci.");
+  if (!isSupabaseConfigured()) throw new EngineError("Serve Supabase per salvare l'audio del test.");
+  const parts: Buffer[] = [];
+  for (const l of lines) {
+    const voiceId = l.voice === "f" ? process.env.ELEVENLABS_VOICE_HOST! : process.env.ELEVENLABS_VOICE_GUEST!;
+    parts.push(audioFrames(await speak(l.text, voiceId, 0, settings)));
+  }
+  const { error } = await supabase().storage.from("media").upload(file, Buffer.concat(parts), { contentType: "audio/mpeg", upsert: true, cacheControl: "300" });
+  if (error) throw new EngineError(`Upload audio: ${error.message}`);
+  return supabase().storage.from("media").getPublicUrl(file).data.publicUrl;
+}
+
+/** Public URL of a file in the media bucket (it may not exist yet). */
+export function mediaPublicUrl(file: string) {
+  return isSupabaseConfigured() ? supabase().storage.from("media").getPublicUrl(file).data.publicUrl : null;
+}
+
 /** Saves an MP3 in Supabase storage (or locally) and returns its public URL. */
 export async function storeAudio(name: string, audio: Buffer) {
   const file = `${name}-${Date.now()}.mp3`;

@@ -9,7 +9,10 @@ export type ItemLevel = "A2" | "B1" | "B2" | "C1";
 export type Skill = "Struttura" | "Parole" | "Situazioni" | "Ascolto";
 export type Phase = "common" | "base" | "adv";
 
-/** Listening clips are read by the browser's own voices (free, nothing to download). */
+/**
+ * Listening clips: real MP3s made once with the club's two ElevenLabs voices (POST /api/placement/audio from a
+ * Studio session, stored at media/<clipFile(id)>); the browser's own voices only as a fallback.
+ */
 export type Clip = { voice: "f" | "m"; text: string }[];
 
 export type PlacementItem = {
@@ -81,6 +84,9 @@ export const SELF_CHECK = {
   prompt: "Quando parli in inglese di un argomento che ti interessa…",
   options: ["Mi blocco dopo poche frasi", "Dico l'essenziale con frasi semplici", "Dico quello che penso, anche se a volte cerco le parole", "Discuto e argomento senza troppi blocchi"],
 };
+
+/** Where an item's listening MP3 lives in the media bucket. Bump the version when a clip's text changes. */
+export const clipFile = (id: string) => `placement/clip-${id}-v1.mp3`;
 
 export const COMMON = PLACEMENT.filter((i) => i.phase === "common");
 export const BRANCH_LENGTH = 5;
