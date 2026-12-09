@@ -86,7 +86,7 @@ export const SELF_CHECK = {
 };
 
 /** Where an item's listening MP3 lives in the media bucket. Bump the version when a clip's text changes. */
-export const clipFile = (id: string) => `placement/clip-${id}-v1.mp3`;
+export const clipFile = (id: string) => `placement/clip-${id}-v2.mp3`;
 
 export const COMMON = PLACEMENT.filter((i) => i.phase === "common");
 export const BRANCH_LENGTH = 5;
