@@ -138,3 +138,33 @@ export async function publishPost(post: SocialPost): Promise<{ state: "published
     throw e;
   }
 }
+
+/**
+ * GitHub's own schedule is unreliable (on 9 Dec 2026 no scheduled run for 17 hours), so every Vercel Cron run
+ * also starts the GitHub job that prepares the files (workflow_dispatch). Needs GITHUB_DISPATCH_TOKEN on Vercel:
+ * a fine-grained token limited to this repository with "Actions: read and write".
+ */
+export async function startRenderJob(): Promise<string> {
+  const token = process.env.GITHUB_DISPATCH_TOKEN?.trim();
+  if (!token) return "preparazione file: GITHUB_DISPATCH_TOKEN mancante";
+  const repo = process.env.GITHUB_REPOSITORY?.trim() || "Frabera90/englishtalks";
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/social-autopilot.yml/dispatches`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "content-type": "application/json" },
+      body: JSON.stringify({ ref: "main" }),
+    });
+    return res.ok ? "preparazione file avviata su GitHub" : `preparazione file non avviata (${res.status}) ${(await res.text()).slice(0, 120)}`;
+  } catch (e) {
+    return `preparazione file non avviata: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
+
+/** Approved posts going out in the next hours that still have no files: shown in the Studio as a warning. */
+export async function postsWithoutFiles(hours = 30, now = new Date()) {
+  const { due } = await duePosts(now, hours);
+  return due.filter((d) => d.render && (d.publish || d.ahead)).map((d) => d.id);
+}
+
+/** Whether Vercel Cron can start the GitHub job (the token itself is never shown). */
+export const renderJobReady = () => Boolean(process.env.GITHUB_DISPATCH_TOKEN?.trim());
