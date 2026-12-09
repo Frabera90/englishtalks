@@ -1,7 +1,8 @@
-// Social autopilot runner. Runs in GitHub Actions three times a day (see .github/workflows/social-autopilot.yml).
-// 1) asks the site what to do; 2) writes the missing posts; 3) renders the due posts in a real browser
-// (same slides and reels as the Studio), converts reels to MP4 with ffmpeg, uploads the files;
-// 4) asks the site to publish them. Every decision (mode, approval, timing) is taken by the site.
+// Social autopilot runner. Runs in GitHub Actions (see .github/workflows/social-autopilot.yml), whenever GitHub starts it.
+// 1) asks the site what to do; 2) writes the missing posts; 3) renders in a real browser the posts due now and those
+// coming in the next hours (same slides and reels as the Studio), converts reels to MP4 with ffmpeg, uploads the files.
+// Publishing happens on the site itself, by Vercel Cron at the slot times (app/api/cron/social).
+// Every decision (mode, approval, timing) is taken by the site.
 // Env: SITE_URL, AUTOMATION_TOKEN; optional NOW (ISO date, for tests), ONLY (one post id).
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
@@ -81,25 +82,19 @@ async function main() {
 
   const due = plan.due.filter((d) => !process.env.ONLY || d.id === process.env.ONLY);
   if (plan.skipped.length) console.log(`Fermi: ${plan.skipped.length} (${[...new Set(plan.skipped.map((s) => s.reason))].join(", ")})`);
-  if (!due.length) { console.log("Niente da pubblicare adesso."); return failures; }
+  // Publishing is done by Vercel Cron at the slot times (GitHub's schedule can start hours late):
+  // this runner only prepares the files, for posts due now and for those coming in the next hours.
+  const toRender = due.filter((d) => d.render);
+  if (!toRender.length) { console.log("Nessun file da preparare adesso."); return failures; }
 
   const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const context = await browser.newContext({ extraHTTPHeaders: auth, viewport: { width: 1200, height: 2000 } });
   try {
-    for (const item of due) {
+    for (const item of toRender) {
       try {
-        if (item.render) {
-          const media = await render(context, item);
-          await api(`/api/automation/social/${item.id}/media`, { method: "POST", body: JSON.stringify(media) });
-          console.log(`File pronti per ${item.id}: ${media.urls.length} ${media.kind === "video" ? "video" : "immagini"}${media.pdfUrl ? " + PDF" : ""}`);
-        }
-        if (!item.publish) { console.log(`Prova a secco ${item.id}: ${item.platform} non collegato, non pubblico.`); continue; }
-        for (let i = 0; i < 24; i++) {
-          const r = await api(`/api/automation/social/${item.id}/publish`, { method: "POST", body: "{}" });
-          if (r.state === "pending") { await sleep(15_000); continue; }
-          console.log(r.state === "published" ? `Pubblicato ${item.id} ${r.url ?? ""}` : `Non pubblicato ${item.id}: ${r.reason ?? r.state}`);
-          break;
-        }
+        const media = await render(context, item);
+        await api(`/api/automation/social/${item.id}/media`, { method: "POST", body: JSON.stringify(media) });
+        console.log(`File pronti per ${item.id}${item.ahead ? " (in anticipo)" : ""}: ${media.urls.length} ${media.kind === "video" ? "video" : "immagini"}${media.pdfUrl ? " + PDF" : ""}`);
       } catch (e) {
         failures++;
         console.error(`Errore su ${item.id}: ${e.message}`);

@@ -104,7 +104,7 @@ function AutopilotBox() {
         <li className="flex items-center gap-2"><Dot on={li} /> LinkedIn {li ? "collegato" : "non collegato"}</li>
       </ul>
       <p className="mt-3 text-[13px] text-muted">
-        Orari di uscita: Instagram {SLOT_TIME.ig} e {SLOT_TIME.ig2}, LinkedIn {SLOT_TIME.li}. Senza Instagram o LinkedIn collegati prepara solo i file, per prova.
+        Orari di uscita: Instagram {SLOT_TIME.ig} e {SLOT_TIME.ig2}, LinkedIn {SLOT_TIME.li}; il post esce tra mezz&apos;ora prima e mezz&apos;ora dopo. I file si preparano in anticipo (GitHub), la pubblicazione la fa il sito (Vercel Cron). Senza Instagram o LinkedIn collegati prepara solo i file, per prova.
         Come si accende: <code>docs/social-autopilot.md</code>.
       </p>
     </section>

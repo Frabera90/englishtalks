@@ -68,9 +68,9 @@ export function integrationStatus(): IntegrationStatus[] {
     {
       key: "autopilot",
       name: "Pilota automatico social",
-      role: "Scrive, prepara e pubblica i post da solo (GitHub Actions)",
-      connected: (process.env.AUTOMATION_TOKEN?.trim().length ?? 0) >= 24 && ["approved", "auto"].includes(process.env.SOCIAL_AUTOPILOT?.trim() ?? ""),
-      detail: `Modo: ${process.env.SOCIAL_AUTOPILOT?.trim() || "off"} (off, approved, auto).`,
+      role: "Prepara i file (GitHub Actions) e pubblica agli orari dei post (Vercel Cron)",
+      connected: (process.env.AUTOMATION_TOKEN?.trim().length ?? 0) >= 24 && ["approved", "auto"].includes(process.env.SOCIAL_AUTOPILOT?.trim().toLowerCase() ?? ""),
+      detail: `Modo: ${process.env.SOCIAL_AUTOPILOT?.trim().toLowerCase() || "off"} (off, approved, auto).`,
       envVars: ["SOCIAL_AUTOPILOT", "AUTOMATION_TOKEN"],
     },
     {
