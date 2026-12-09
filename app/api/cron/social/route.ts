@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { publishDue } from "@/lib/social/autopilotServer";
+import { publishDue, startRenderJob } from "@/lib/social/autopilotServer";
 import { errorResponse } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +12,10 @@ export const maxDuration = 300;
 export async function GET() {
   try {
     const r = await publishDue();
-    console.log(`cron social · modo ${r.mode} · ${r.log.length ? r.log.join(" | ") : "niente da pubblicare"}`);
-    return NextResponse.json(r);
+    // Then have the files of the coming posts prepared, whatever GitHub's own schedule does.
+    const render = await startRenderJob();
+    console.log(`cron social · modo ${r.mode} · ${r.log.length ? r.log.join(" | ") : "niente da pubblicare"} · ${render}`);
+    return NextResponse.json({ ...r, render });
   } catch (err) {
     return errorResponse(err);
   }

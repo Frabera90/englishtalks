@@ -9,7 +9,7 @@ import { listSocialPosts } from "@/lib/store";
 import { isClaudeConfigured } from "@/lib/engine/claude";
 import { SOCIAL_SAMPLES } from "@/data/socialSamples";
 import type { SocialPost } from "@/lib/social/types";
-import { autopilotMode } from "@/lib/social/autopilotServer";
+import { autopilotMode, postsWithoutFiles, renderJobReady } from "@/lib/social/autopilotServer";
 import { AUTOPILOT_MODES, SLOT_TIME } from "@/lib/social/autopilot";
 import { instagramReady } from "@/lib/publish/instagram";
 import { linkedinReady } from "@/lib/publish/linkedin";
@@ -88,8 +88,10 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
 }
 
 /** Where the autopilot stands. Switches live in Vercel (no secret is printed here). */
-function AutopilotBox() {
+async function AutopilotBox() {
   const mode = autopilotMode();
+  const missing = await postsWithoutFiles(30).catch(() => [] as string[]);
+  const dispatch = renderJobReady();
   const ig = instagramReady();
   const li = linkedinReady();
   const token = (process.env.AUTOMATION_TOKEN?.trim().length ?? 0) >= 24;
@@ -102,7 +104,11 @@ function AutopilotBox() {
         <li className="flex items-center gap-2"><Dot on={token} /> Collegamento con il runner {token ? "attivo" : "da configurare"}</li>
         <li className="flex items-center gap-2"><Dot on={ig} /> Instagram {ig ? "collegato" : "non collegato"}</li>
         <li className="flex items-center gap-2"><Dot on={li} /> LinkedIn {li ? "collegato" : "non collegato"}</li>
+        <li className="flex items-center gap-2"><Dot on={dispatch} /> Preparazione file avviata dal sito {dispatch ? "attiva" : "da configurare (GITHUB_DISPATCH_TOKEN)"}</li>
       </ul>
+      {mode !== "off" && ig && (missing.length
+        ? <p className="mt-3 rounded-xl bg-bad-soft p-3 text-[13.5px]"><b>Attenzione:</b> {missing.length} post approvati escono nelle prossime 30 ore e non hanno ancora i file ({missing.join(", ")}). Se restano così a meno di un&apos;ora dall&apos;uscita, avvia a mano GitHub → Actions → Social autopilot → Run workflow.</p>
+        : <p className="mt-3 text-[13.5px] font-semibold">Tutti i post approvati delle prossime 30 ore hanno i file pronti.</p>)}
       <p className="mt-3 text-[13px] text-muted">
         Orari di uscita: Instagram {SLOT_TIME.ig} e {SLOT_TIME.ig2}, LinkedIn {SLOT_TIME.li}; il post esce tra mezz&apos;ora prima e mezz&apos;ora dopo. I file si preparano in anticipo (GitHub), la pubblicazione la fa il sito (Vercel Cron). Senza Instagram o LinkedIn collegati prepara solo i file, per prova.
         Come si accende: <code>docs/social-autopilot.md</code>.
