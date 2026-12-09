@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const ctx = await bookingContext(parsed.data.t);
     if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: 400 });
     const talk = ctx.sessions.find((s) => s.id === parsed.data.sessionId);
-    if (!talk) return NextResponse.json({ error: "Questa data non è più disponibile: scegline un'altra." }, { status: 400 });
+    if (!talk) return NextResponse.json({ error: "Questa serata nel frattempo è cambiata: scegline un'altra, oppure scrivici a info@englishtalks.it." }, { status: 400 });
     if (ctx.booked.has(talk.id)) return NextResponse.json({ ok: true, already: true, when: talk.when });
     const { lead: test } = ctx;
     const lead: Lead = {

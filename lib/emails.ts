@@ -4,9 +4,11 @@ import type { Lead, Member } from "@/lib/types";
 import { icsInvite, type Mail } from "@/lib/mailer";
 import type { PlacementResult, Skill } from "@/data/placement";
 
-// The texts of the automatic emails. Plain, warm, short; signed by the team. Replies go to info@englishtalks.it.
+// The texts of the automatic emails. Written like a message from a person, not a booking system (9 Dec 2026,
+// Francesco: the tone was too stiff): warm opening, what the evening feels like, logistics short and at the end.
+// Signed by the two founders. Replies go to info@englishtalks.it and are read by them.
 
-const SIGN = "A presto,\nIl team di English Talks\n(Rispondi a questa email per qualsiasi domanda.)";
+const SIGN = "A presto!\nFrancesco e Antonio\nEnglish Talks\n\nP.S. Per qualsiasi dubbio rispondi pure a questa email: la leggiamo noi.";
 
 /** Right after a booking or request on the site. */
 export function bookingEmail(lead: Lead, session: Bookable, talk: OpenTalk | undefined, site: string, waitlist: boolean): Mail {
@@ -68,14 +70,14 @@ ${SIGN}`,
   if (session.id.startsWith("week-"))
     return {
       to: lead.email,
-      subject: `Il tuo posto è riservato: ${session.title}`,
+      subject: `Ci sei! "${session.title}"`,
       text: `Ciao ${name},
-abbiamo ricevuto la tua prenotazione per "${session.title}".
+che bello, ci sei anche tu per "${session.title}".
 
-Ti scriviamo entro 48 ore con giorno, orario e link della sessione (online, 60 minuti, in un piccolo gruppo del tuo livello con un tutor).
-Prima della sessione ti mandiamo il materiale della settimana: l'audio, le frasi da usare, le domande e una piccola missione da raccontare al gruppo.
+Entro 48 ore ti scriviamo giorno, ora e link: un'ora online, in un piccolo gruppo di persone del tuo livello, con un tutor che tiene viva la conversazione.
+Qualche giorno prima ti arriva anche il materiale (un audio, qualche frase utile, le domande della serata e una piccola missione da raccontare agli altri), così arrivi tranquillo.
 
-Se è la tua prima sessione, è gratis. Dalla seconda paghi solo dopo la conferma della data.
+Se è la tua prima sessione, è gratis. Dalla seconda paghi solo quando la data è confermata.
 
 ${SIGN}`,
     };
@@ -93,24 +95,25 @@ ${SIGN}`,
 export function sessionBookingEmail(lead: Lead, talk: OpenTalk, site: string, first: boolean, mission?: string): Mail {
   const when = talk.when.charAt(0).toLowerCase() + talk.when.slice(1);
   const material = talk.materialUrl
-    ? `Il materiale da guardare prima (20–30 minuti: un audio con il testo, le frasi da usare e le domande):\n${talk.materialUrl}`
-    : "Qualche giorno prima ti mandiamo il materiale: un audio con il testo, le frasi da usare e le domande.";
+    ? `Se ti va di arrivare già "scaldato", qui c'è il materiale (20–30 minuti: un audio con il testo, qualche frase utile e le domande della serata):\n${talk.materialUrl}`
+    : "Qualche giorno prima ti mandiamo il materiale (un audio con il testo, qualche frase utile e le domande della serata), così arrivi tranquillo.";
   return {
     to: lead.email,
-    subject: `Prenotato: ${talk.title} · ${talk.when}`,
+    subject: `Ci vediamo ${when}! · ${talk.title}`,
     text: `Ciao ${lead.name || "ciao"},
-il tuo posto è riservato.
+fatto, ti aspettiamo! 🙂
 
-"${talk.title}"${talk.it ? `\n${talk.it}` : ""}
-${when}, online su Zoom, 60 minuti, in un piccolo gruppo del tuo livello con un tutor.
-${first ? "È la tua prima sessione: è gratis." : "Dalla seconda sessione il prezzo di lancio è 10 €: ti mandiamo noi come pagare."}
+"${talk.title}"${talk.it ? ` (${talk.it.charAt(0).toLowerCase()}${talk.it.slice(1)})` : ""}
+${when.charAt(0).toUpperCase()}${when.slice(1)}, un'ora online su Zoom, con poche persone del tuo livello e un tutor.
+${first ? "È la tua prima sessione, quindi è gratis." : "Da questa sessione vale il prezzo di lancio, 10 €: ti scriviamo noi come pagare, niente di complicato."}
+
+Non serve essere bravi né preparati: si parla di un tema, ognuno dice la sua con le parole che ha, e il tutor dà una mano quando serve. Nessuno ti giudica, siamo lì per chiacchierare.
 
 ${material}
-${mission ? `\nLa missione della settimana, da raccontare al gruppo: ${mission}\n` : ""}
-Il link Zoom arriva per email prima della sessione, insieme a un promemoria.
-Nell'allegato trovi l'invito da aggiungere al calendario.
+${mission ? `\nE se ti va, una piccola missione da raccontare agli altri: ${mission}\n` : ""}
+Prima della sessione ti mandiamo il link Zoom con un promemoria. In allegato c'è l'invito per il calendario.
 
-Se non puoi più venire, rispondi a questa email: il posto va a qualcun altro.
+Se poi non riesci a venire, nessun problema: rispondi a questa email così liberiamo il posto.
 
 ${SIGN}`,
     attachments: [{
@@ -143,17 +146,17 @@ Tutte le richieste: ${site}/studio/richieste
 /** Before a session: the reminder with the Zoom link (and the material), sent from the Studio to everyone booked. */
 export function openTalkReminder(lead: Lead, talk: OpenTalk, site: string): Mail {
   const when = talk.when.charAt(0).toLowerCase() + talk.when.slice(1);
-  const prep = talk.materialUrl ? `Il materiale del tema, se non l'hai ancora guardato: ${talk.materialUrl}` : talk.level ? "" : `Per prepararti (10 minuti): ${site}/open-talk/${talk.id}`;
+  const prep = talk.materialUrl ? `Se hai cinque minuti, dai un'occhiata al materiale: ${talk.materialUrl}` : talk.level ? "" : `Se hai cinque minuti, qui trovi qualche frase utile: ${site}/open-talk/${talk.id}`;
   return {
     to: lead.email,
-    subject: `Promemoria: ${talk.title} · ${talk.when} · il link Zoom`,
+    subject: `Ci vediamo ${when}: ecco il link`,
     text: `Ciao ${lead.name},
-ci vediamo ${when}.
+ci siamo quasi: ci vediamo ${when}!
 
-Link Zoom: ${talk.callUrl}
-Entra 2 minuti prima, con il microfono. La videocamera è facoltativa ma aiuta.
-${prep ? `\n${prep}\n` : ""}${talk.warmUp ? `\nSi comincia con questa domanda, ognuno risponde in 30 secondi:\n"${talk.warmUp}"\n` : ""}
-Se all'ultimo non puoi venire, rispondi a questa email.
+Ecco il link per entrare: ${talk.callUrl}
+Se riesci, collegati un paio di minuti prima. Basta il microfono; la videocamera è facoltativa, ma vedersi in faccia rende tutto più piacevole.
+${prep ? `\n${prep}\n` : ""}${talk.warmUp ? `\nPer rompere il ghiaccio si parte da qui, mezzo minuto a testa:\n"${talk.warmUp}"\n` : ""}
+Se all'ultimo hai un imprevisto, rispondi a questa email: capita a tutti.
 
 ${SIGN}`,
   };
@@ -163,9 +166,9 @@ ${SIGN}`,
 export function memberAccessEmail(m: Member, link: string): Mail {
   return {
     to: m.email,
-    subject: "Il tuo accesso a English Talks",
+    subject: "Ecco il tuo link per entrare",
     text: `Ciao ${m.name},
-ecco il tuo link per entrare nella tua area di English Talks:
+ecco il link per entrare nella tua area di English Talks:
 ${link}
 
 Lì trovi le tue settimane (audio, frasi, esercizi, domande), i tuoi appunti, le parole salvate e i riepiloghi del tutor. Il link vale 30 giorni: quando scade, ne chiedi uno nuovo con la tua email su ${link.split("/area")[0]}/area.
@@ -175,10 +178,10 @@ ${SIGN}`,
 }
 
 const SKILL_LINES: Record<Skill, { good: string; work: string }> = {
-  Struttura: { good: "Le frasi le costruisci bene: tempi e strutture sono al loro posto.", work: "Struttura delle frasi: tempi e forme che in italiano funzionano diversamente. Le alleniamo parlando, non con la grammatica." },
-  Parole: { good: "Hai un buon vocabolario e scegli la parola giusta.", work: "Parole: i falsi amici e le espressioni che un madrelingua usa davvero." },
-  Situazioni: { good: "Sai cosa dire nelle situazioni reali, con il tono giusto.", work: "Situazioni: dire le cose con garbo e con il registro giusto, senza tradurre dall'italiano." },
-  Ascolto: { good: "Capisci bene chi parla, anche quando non dice tutto esplicitamente.", work: "Ascolto: seguire chi parla in modo naturale e cogliere quello che intende." },
+  Struttura: { good: "Le frasi le costruisci bene: tempi e strutture sono al loro posto.", work: "Qualche tempo verbale che in italiano funziona diverso: normalissimo, e parlando si sistema da solo, senza libri di grammatica." },
+  Parole: { good: "Hai un buon vocabolario e trovi la parola giusta.", work: "Qualche falso amico e qualche espressione di quelle che si usano davvero: le raccogli strada facendo, ascoltando gli altri." },
+  Situazioni: { good: "Nelle situazioni reali sai cosa dire, e con il tono giusto.", work: "Il tono giusto nelle situazioni reali, senza tradurre dall'italiano: è proprio quello che si allena chiacchierando." },
+  Ascolto: { good: "Capisci bene chi parla, anche quando non dice tutto apertamente.", work: "Seguire chi parla veloce e in modo naturale: con un po' di orecchio diventa molto più facile." },
 };
 
 const LEVEL_PHRASES: Record<"A2" | "B1" | "B2", string[]> = {
@@ -188,11 +191,11 @@ const LEVEL_PHRASES: Record<"A2" | "B1" | "B2", string[]> = {
 };
 
 const LEVEL_TITLE: Record<PlacementResult["level"], string> = {
-  A2: "Il tuo gruppo è quello intermedio (livello A2)",
-  "B1?": "Il tuo gruppo è quello intermedio (livello B1, vicino all'avanzato)",
-  B1: "Il tuo gruppo è quello intermedio (livello B1)",
-  B2: "Il tuo gruppo è quello avanzato (livello B2)",
-  "C1+": "Il tuo gruppo è quello avanzato (livello C1 o più)",
+  A2: "ti abbiamo tenuto un posto nel gruppo intermedio (livello A2)",
+  "B1?": "ti abbiamo tenuto un posto nel gruppo intermedio (livello B1, vicino all'avanzato)",
+  B1: "ti abbiamo tenuto un posto nel gruppo intermedio (livello B1)",
+  B2: "ti abbiamo tenuto un posto nel gruppo avanzato (livello B2)",
+  "C1+": "ti abbiamo tenuto un posto nel gruppo avanzato (livello C1 o più)",
 };
 
 /** After the level test: the level, a short report and the invitation to the first free session.
@@ -204,33 +207,34 @@ export function testResultEmail(lead: Lead, r: PlacementResult, site: string, se
     return `• ${s.right / s.asked >= 0.67 ? SKILL_LINES[k].good : SKILL_LINES[k].work}`;
   });
   const next = sessions.length && bookUrl
-    ? `Le prossime date per il tuo gruppo:
+    ? `Ecco le prossime serate del tuo gruppo:
 ${sessions.slice(0, 4).map((t) => `– ${t.when}: "${t.title}"`).join("\n")}
 
-Scegli la tua e prenota con un clic:
+Scegli quella che ti va e prenota con un clic, senza riscrivere nulla:
 ${bookUrl}`
-    : "Il tuo posto è riservato. Ti scriviamo presto con giorno e ora della sessione e il link per confermare.";
+    : "Stiamo fissando le date di gennaio: appena sono pronte ti scriviamo giorno e ora, e confermi con un clic. Il posto intanto è tuo.";
   return {
     to: lead.email,
-    subject: `${LEVEL_TITLE[r.level]} · il tuo invito alla prima sessione gratuita`,
+    subject: `${lead.name ? `${lead.name}, ` : ""}il tuo invito alla prima sessione (gratis)`,
     text: `Ciao ${lead.name},
 
-grazie per aver fatto il test. ${LEVEL_TITLE[r.level]}.
+grazie per aver fatto il test! Com'è andata? Speriamo non troppo da esame 🙂
+In breve: ${LEVEL_TITLE[r.level]}.
 
-Cosa abbiamo visto:
+Cosa ci è piaciuto e cosa verrà da sé parlando:
 ${lines.join("\n")}
 
-Tre frasi utili per il tuo livello:
+Tre frasi che ti torneranno utili già alla prima serata:
 ${LEVEL_PHRASES[r.level === "A2" ? "A2" : r.group].map((p) => `– ${p}`).join("\n")}
 
-Il tuo invito: la prima sessione è gratis.
-Un'ora online su Zoom, in un piccolo gruppo di persone vicine al tuo livello, con un tutor. Ogni settimana un tema nuovo.
+E ora l'invito: la prima sessione è gratis.
+È un'ora online su Zoom con poche persone del tuo livello e un tutor che tiene viva la conversazione. Ogni settimana si parla di un tema diverso: lavoro, viaggi, abitudini, quello che capita. Nessuno ti giudica: si viene per parlare, anche sbagliando.
 
 ${next}
 
-Dopo la prenotazione ti mandiamo il materiale del tema (audio, frasi e domande), poi un promemoria con il link Zoom.
+Dopo la prenotazione ti mandiamo il materiale del tema (un audio, qualche frase e le domande), poi un promemoria con il link.
 
-Il test è indicativo: alla prima sessione il tutor conferma con te il gruppo giusto.
+Il test è solo un punto di partenza: alla prima serata il tutor vede con te se il gruppo è quello giusto.
 
 ${SIGN}`,
   };
@@ -240,16 +244,18 @@ ${SIGN}`,
 export function datesInviteEmail(lead: Lead, group: "B1" | "B2", sessions: OpenTalk[], bookUrl: string): Mail {
   return {
     to: lead.email,
-    subject: "Le date della tua prima sessione gratuita",
+    subject: "Ci siamo: ecco le date della tua prima sessione",
     text: `Ciao ${lead.name || "ciao"},
-come promesso, ecco le date per il tuo gruppo (${group === "B1" ? "intermedio" : "avanzato"}):
+come promesso, ecco le serate del tuo gruppo (${group === "B1" ? "intermedio" : "avanzato"}):
 
 ${sessions.slice(0, 6).map((t) => `– ${t.when}: "${t.title}"${t.it ? ` · ${t.it}` : ""}`).join("\n")}
 
 Scegli quella che ti va e prenota con un clic, senza riscrivere nulla:
 ${bookUrl}
 
-La prima sessione è gratis: un'ora online su Zoom, in un piccolo gruppo con un tutor. Dopo la prenotazione ti mandiamo il materiale del tema e, prima della sessione, il link Zoom.
+La prima è gratis: un'ora online su Zoom, con poche persone del tuo livello e un tutor. Dopo la prenotazione ti mandiamo il materiale del tema e, prima della serata, il link per entrare.
+
+Non vediamo l'ora di conoscerti!
 
 ${SIGN}`,
   };

@@ -21,7 +21,7 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
     setBusy(null);
     if (res?.ok) {
       setMine((m) => [...m, s.id]);
-      setMsg({ text: `Fatto: ti aspettiamo ${s.when.charAt(0).toLowerCase()}${s.when.slice(1)}. Ti abbiamo mandato la conferma con l'invito per il calendario: controlla la posta (anche lo spam).` });
+      setMsg({ text: `Evviva, ti aspettiamo ${s.when.charAt(0).toLowerCase()}${s.when.slice(1)}! Ti abbiamo mandato la conferma con l'invito per il calendario (se non la vedi, guarda nello spam).` });
     } else setMsg({ text: data?.error ?? "Qualcosa non ha funzionato. Riprova tra poco.", bad: true });
   }
 
@@ -31,8 +31,8 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
         <p className="eyebrow mb-3 !text-lime">Gruppo {group === "B1" ? "intermedio" : "avanzato"}</p>
         <h1 className="display text-[36px] leading-[1.05] text-paper md:text-[48px]">{name ? `${name}, scegli` : "Scegli"} la tua <em className="text-lime">sessione.</em></h1>
         <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">
-          Un&apos;ora online su Zoom, in un piccolo gruppo di persone vicine al tuo livello, con un tutor. Ogni settimana un tema nuovo.
-          {first ? " La prima sessione è gratis." : " Dalla seconda sessione il prezzo di lancio è 10 €: ti scriviamo noi come pagare."}
+          Un&apos;ora online su Zoom, con poche persone del tuo livello e un tutor che tiene viva la conversazione. Ogni settimana un tema nuovo, e nessuno ti giudica.
+          {first ? " La prima sessione è gratis." : " Da questa sessione vale il prezzo di lancio, 10 €: ti scriviamo noi come pagare."}
         </p>
       </div>
 
@@ -40,8 +40,8 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
 
       {sessions.length === 0 ? (
         <div className="rounded-[26px] border border-line bg-card p-6 text-[15.5px] md:p-8">
-          <p className="display text-[24px]">Le date escono a giorni.</p>
-          <p className="mt-2 text-ink-2">Stiamo fissando le sessioni di gennaio. Tieni questo link: appena sono pronte le trovi qui, e ti scriviamo noi.</p>
+          <p className="display text-[24px]">Le date arrivano a giorni.</p>
+          <p className="mt-2 text-ink-2">Stiamo fissando le serate di gennaio. Tieni questo link: appena sono pronte le trovi qui, e comunque ti scriviamo noi.</p>
         </div>
       ) : (
         <ul className="grid gap-3">
@@ -67,7 +67,7 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
           })}
         </ul>
       )}
-      <p className="text-[13px] text-muted">Dopo la prenotazione ti mandiamo il materiale del tema e, prima della sessione, un promemoria con il link Zoom. Se non puoi più venire, rispondi a una delle nostre email.</p>
+      <p className="text-[13px] text-muted">Dopo la prenotazione ti mandiamo il materiale del tema e, prima della serata, il link per entrare. Se poi hai un imprevisto, rispondi a una delle nostre email: nessun problema.</p>
     </div>
   );
 }
