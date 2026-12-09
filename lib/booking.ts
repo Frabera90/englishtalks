@@ -11,12 +11,12 @@ export type BookingContext = { lead: Lead; group: "B1" | "B2"; sessions: OpenTal
 
 export async function bookingContext(token: string | undefined | null): Promise<BookingContext | { error: string }> {
   const id = await readBookingToken(token);
-  if (!id) return { error: "Il link non è valido o è scaduto. Rifai il test: ti mandiamo un link nuovo." };
+  if (!id) return { error: "Questo link è scaduto (capita, durano 90 giorni). Scrivici a info@englishtalks.it e te ne mandiamo uno nuovo, oppure rifai il test: sono 3 minuti." };
   const leads = await listLeads();
   const lead = leads.find((l) => l.id === id && l.sessionId === "level-test");
-  if (!lead) return { error: "Non troviamo il tuo test. Rifallo: ci vogliono 3 minuti." };
+  if (!lead) return { error: "Non riusciamo a ritrovare il tuo test, scusaci. Scrivici a info@englishtalks.it oppure rifallo: sono 3 minuti." };
   const group = groupOf(lead.level);
-  if (!group) return { error: "Non troviamo il livello del tuo test. Rifallo: ci vogliono 3 minuti." };
+  if (!group) return { error: "Non riusciamo a ritrovare il tuo test, scusaci. Scrivici a info@englishtalks.it oppure rifallo: sono 3 minuti." };
   const { talks } = await getOpenTalks({ includeHidden: true });
   const sessions = invitableSessions(talks, group);
   const mine = leads.filter((l) => l.email === lead.email && l.kind === "session" && l.sessionId && talks.some((t) => t.id === l.sessionId && t.level));

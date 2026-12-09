@@ -24,6 +24,7 @@ Soglie e decisione: vedi `piano-30-giorni.md`, sezione 1.
 | Eventi (Meetup / Eventbrite) | | | | |
 
 ## Decisioni prese (una riga ciascuna, con data)
+- 9 dic (Francesco): il tono di email e pagine del funnel era troppo rigido. Riscritti in modo caldo e colloquiale (test, risultato, invito, prenotazione, conferma, promemoria, date); le email sono firmate da Francesco e Antonio, e le risposte le leggono loro.
 - 9 dic: l'ascolto del test di livello passa a file audio veri con le voci del club (ElevenLabs, una volta sola, circa 700 caratteri); la voce del browser resta solo come riserva. Prima l'ascolto dipendeva dalle voci del dispositivo e su alcuni non partiva.
 - 9 dic (Francesco): la pubblicazione automatica deve funzionare dentro gli strumenti che abbiamo (niente servizi esterni). GitHub prepara i file in anticipo, Vercel Cron pubblica agli orari (08–09, 15–16, 18–19 a Roma), perché le partenze pianificate di GitHub arrivavano con ore di ritardo.
 - 8 dic, notte (Francesco): Instagram collegato al pilota automatico; approvati tutti i post dal 9 dicembre al 10 gennaio (quelli del 7 e 8 dicembre restano in bozza, per non uscire fuori giorno). Antonio invitato nel portfolio Meta con controllo completo solo della Pagina English Talks e di @englishtalks.italia; rimosso dal portfolio un utente sconosciuto.

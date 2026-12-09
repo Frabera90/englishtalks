@@ -22,9 +22,9 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       <main className="mx-auto max-w-3xl px-5 pb-20 md:px-8">
         {"error" in ctx ? (
           <div className="rounded-[30px] bg-lilac p-7 md:p-10">
-            <h1 className="display text-[34px] leading-tight md:text-[44px]">Questo link non funziona più</h1>
+            <h1 className="display text-[34px] leading-tight md:text-[44px]">Ops, questo link non funziona</h1>
             <p className="mt-4 text-[16px] text-ink-2">{ctx.error}</p>
-            <Link href="/livello" className="btn btn-primary mt-6">Fai il test <span aria-hidden>→</span></Link>
+            <Link href="/livello" className="btn btn-primary mt-6">Rifai il test <span aria-hidden>→</span></Link>
           </div>
         ) : (
           <BookSessions

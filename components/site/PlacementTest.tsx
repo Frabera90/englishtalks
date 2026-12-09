@@ -9,11 +9,11 @@ import { SELF_CHECK, TOTAL_STEPS, itemsFor, scorePlacement, type Clip, type Plac
 // intermediate group, C1+ the advanced one (8 Dec 2026). No AI, no cost.
 
 const RESULT_COPY: Record<PlacementLevel, { big: string; title: string; body: string }> = {
-  A2: { big: "A2", title: "Il tuo gruppo è quello intermedio.", body: "Ti fai capire nelle situazioni di tutti i giorni: ti presenti, chiedi e racconti cose familiari. Nel gruppo intermedio si parla con calma, con persone vicine al tuo livello, e prima della sessione ricevi il materiale del tema: audio, frasi pronte e domande. Arrivi sapendo cosa dire." },
-  B1: { big: "B1", title: "Il tuo gruppo è quello intermedio.", body: "Te la cavi nelle situazioni di tutti i giorni, racconti esperienze e progetti e dici cosa ne pensi in modo semplice. Nel gruppo intermedio parli dal primo minuto, con persone del tuo livello." },
-  "B1?": { big: "B1", title: "Il tuo gruppo è quello intermedio.", body: "Te la cavi nelle situazioni di tutti i giorni e dici cosa ne pensi in modo semplice. Sei al confine con il gruppo avanzato: alla prima sessione il tutor sceglie con te quello in cui ti trovi meglio." },
-  B2: { big: "B2", title: "Il tuo gruppo è quello avanzato.", body: "Reggi una conversazione con scioltezza, spieghi il tuo punto di vista e metti a confronto pro e contro. Nel gruppo avanzato i temi si aprono e la discussione va più a fondo." },
-  "C1+": { big: "C1+", title: "Il tuo gruppo è quello avanzato.", body: "Ti esprimi in modo fluido, cogli anche quello che non viene detto e scegli il registro giusto. Nel gruppo avanzato trovi le persone più vicine al tuo livello e discussioni che vanno a fondo." },
+  A2: { big: "A2", title: "Ti aspettiamo nel gruppo intermedio.", body: "Ti fai già capire nelle situazioni di tutti i giorni: ti presenti, chiedi, racconti. È un ottimo punto di partenza. Nel gruppo intermedio si parla con calma, tra persone vicine al tuo livello, e prima della serata ti mandiamo il materiale del tema, così arrivi sapendo già cosa dire." },
+  B1: { big: "B1", title: "Ti aspettiamo nel gruppo intermedio.", body: "Te la cavi nelle situazioni di tutti i giorni, racconti esperienze e progetti e dici la tua. Ti manca solo un posto dove usarlo: nel gruppo intermedio parli dal primo minuto, con persone come te." },
+  "B1?": { big: "B1", title: "Ti aspettiamo nel gruppo intermedio.", body: "Te la cavi bene nelle situazioni di tutti i giorni e dici la tua senza problemi. Sei a un passo dal gruppo avanzato: alla prima serata il tutor vede con te dove ti trovi meglio." },
+  B2: { big: "B2", title: "Ti aspettiamo nel gruppo avanzato.", body: "Reggi una conversazione con scioltezza, spieghi il tuo punto di vista e sai discutere i pro e i contro. Nel gruppo avanzato le chiacchierate vanno più a fondo: è lì che ti divertirai di più." },
+  "C1+": { big: "C1+", title: "Ti aspettiamo nel gruppo avanzato.", body: "Ti esprimi con naturalezza, cogli anche quello che non viene detto e trovi sempre il tono giusto. Nel gruppo avanzato trovi persone al tuo livello e conversazioni che vanno a fondo." },
 };
 
 /** Fisher–Yates; done once when the test starts, so server and browser render the same page first. */
@@ -109,7 +109,7 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
           <a href="#invito" className="btn btn-lime">Ricevi l&apos;invito alla prima sessione gratis <span aria-hidden>↓</span></a>
         </div>
         <p className="mt-6 text-[13px] text-paper/70">
-          Il test è indicativo: alla prima sessione il tutor conferma il gruppo giusto per te.
+          Il test è solo un punto di partenza: alla prima serata il tutor vede con te se il gruppo è quello giusto.
           <button className="ml-2 underline underline-offset-4" onClick={() => setStep(0)}>Rifai il test</button>
           <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
         </p>
@@ -138,21 +138,21 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
   if (state === "sent")
     return (
       <div className="rounded-[26px] bg-[#eefadd] p-6 text-[15px] md:p-8">
-        <p className="display text-[26px] leading-tight">Ti abbiamo mandato l&apos;invito.</p>
+        <p className="display text-[26px] leading-tight">Fatto, l&apos;invito è nella tua email!</p>
         {bookUrl ? (
           <>
-            <p className="mt-2 text-ink-2">Nell&apos;email trovi il risultato dettagliato e il link personale per prenotare (controlla anche lo spam). Vuoi scegliere subito la data?</p>
-            <a href={bookUrl} className="btn btn-primary mt-5">Scegli la data della tua sessione <span aria-hidden>→</span></a>
+            <p className="mt-2 text-ink-2">Dentro trovi il risultato completo e il tuo link per prenotare (se non lo vedi, dai un&apos;occhiata nello spam). Vuoi già scegliere la serata?</p>
+            <a href={bookUrl} className="btn btn-primary mt-5">Scegli la tua serata <span aria-hidden>→</span></a>
           </>
         ) : (
-          <p className="mt-2 text-ink-2">Il tuo posto alla prima sessione gratuita è riservato. Ti scriviamo presto con giorno e ora e il link per confermare. Intanto nell&apos;email trovi il risultato dettagliato (controlla anche lo spam).</p>
+          <p className="mt-2 text-ink-2">Il posto alla tua prima sessione gratuita è tenuto da parte. Stiamo fissando le date di gennaio: appena sono pronte ti scriviamo noi, e confermi con un clic. Intanto nell&apos;email trovi il risultato completo (se non la vedi, guarda nello spam).</p>
         )}
       </div>
     );
   return (
     <form id="invito" onSubmit={submit} className="scroll-mt-6 rounded-[26px] border border-line bg-card p-6 md:p-8">
       <h3 className="display text-[26px] leading-tight">Ricevi il tuo invito</h3>
-      <p className="mt-1 text-[14.5px] text-ink-2">Ti riserviamo un posto alla prima sessione, che è gratis, e ti mandiamo il risultato dettagliato. Giorno e ora te li scriviamo noi.</p>
+      <p className="mt-1 text-[14.5px] text-ink-2">Ti teniamo un posto alla prima sessione (è gratis) e ti mandiamo il risultato completo. Al resto, giorno e ora compresi, pensiamo noi.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
         <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
