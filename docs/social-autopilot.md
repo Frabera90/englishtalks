@@ -4,13 +4,12 @@ La macchina che, da sola, **scrive** i post della settimana dopo, **prepara i fi
 
 ## Come funziona
 
-- **Tre volte al giorno** (circa 08:40, 15:40 e 18:40, ora di Roma) parte un lavoro su GitHub Actions (`.github/workflows/social-autopilot.yml`, script `scripts/autopilot/run.mjs`).
-- Chiede al sito cosa fare (`/api/automation/social`). Il sito decide tutto: modo, approvazioni, orari.
-- **Scrive** i post mancanti della settimana in corso (solo quelli ancora da uscire) e della settimana dopo, fino a 8 per passaggio; per i reel registra anche la voce. Servono i crediti Anthropic (circa 3 $ al mese) ed ElevenLabs.
-- **Prepara i file** dei post arrivati all'ora di uscita, aprendo la pagina `/render/social/<id>` in un browser vero: le slide in JPEG (Instagram), un PDF (LinkedIn), il reel registrato e convertito in MP4 con ffmpeg. I file vanno nel bucket `media` di Supabase.
-- **Pubblica** con le API ufficiali: Instagram (carosello o reel) e la pagina aziendale LinkedIn (documento PDF). Nello Studio, sotto ogni post: quando esce, oppure "Pubblicato" con il link.
+- **Due pezzi separati (dal 9 dicembre 2026).** Le partenze pianificate di GitHub Actions arrivano con ore di ritardo o saltano (visto dal 6 al 9 dicembre: partenze tra 2 e 9 ore dopo l'orario), quindi GitHub non decide più l'ora di uscita.
+- **GitHub Actions prepara** (`.github/workflows/social-autopilot.yml`, script `scripts/autopilot/run.mjs`): parte ogni 3 ore circa e a ogni modifica su `main`, chiede al sito cosa fare (`/api/automation/social`), **scrive** i post mancanti della settimana in corso e della successiva (fino a 8 per passaggio, con la voce per i reel; servono crediti Anthropic ed ElevenLabs) e **prepara i file** dei post approvati in uscita nelle prossime 40 ore, aprendo `/render/social/<id>` in un browser vero: slide JPEG (Instagram), PDF (LinkedIn), reel registrato e convertito in MP4 con ffmpeg. I file vanno nel bucket `media` di Supabase.
+- **Il sito pubblica** (`vercel.json` → `/api/cron/social`): Vercel Cron lo chiama tre volte al giorno (07:00, 14:00, 17:00 UTC: sul piano Hobby la chiamata arriva in un momento qualsiasi di quell'ora, cioè 08–09, 15–16, 18–19 a Roma d'inverno, un'ora dopo d'estate). Pubblica con le API ufficiali i post approvati con i file pronti e arrivati all'ora di uscita, o che ci arrivano entro 30 minuti: Instagram (carosello o reel, con attesa dell'elaborazione) e LinkedIn (documento PDF). Nello Studio, sotto ogni post: quando esce, oppure "Pubblicato" con il link.
+- Accesso alla chiamata del cron: `CRON_SECRET` su Vercel se c'è (Vercel lo manda da solo), altrimenti solo lo user agent di Vercel Cron; la chiamata pubblica soltanto post approvati arrivati (o a meno di 30 minuti) dall'ora di uscita.
 
-Orari di uscita: Instagram 08:30 (primo post) e 18:30 (secondo), LinkedIn 15:30 (dal 7 dicembre: gli studi 2026 danno il pomeriggio come fascia migliore su LinkedIn). Un post più vecchio di 30 ore viene saltato, non pubblicato fuori giornata.
+Orari di uscita: Instagram 08:30 (primo post) e 18:30 (secondo), LinkedIn 15:30, ciascuno tra mezz'ora prima e mezz'ora dopo (dal 7 dicembre: gli studi 2026 danno il pomeriggio come fascia migliore su LinkedIn). Un post più vecchio di 30 ore viene saltato, non pubblicato fuori giornata.
 
 ## I tre modi (`SOCIAL_AUTOPILOT` su Vercel)
 

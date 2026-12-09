@@ -18,9 +18,24 @@ function automationOk(req: NextRequest) {
   return diff === 0;
 }
 
+/**
+ * Vercel Cron calls /api/cron/* with "Authorization: Bearer <CRON_SECRET>" when CRON_SECRET is set.
+ * Without CRON_SECRET only Vercel's cron user agent is accepted: the route only publishes approved
+ * posts whose time has come (or comes within 30 minutes), so an extra call can at most publish them a little early.
+ */
+function cronOk(req: NextRequest) {
+  const secret = process.env.CRON_SECRET?.trim();
+  const given = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  if (secret) return given === secret;
+  const token = process.env.AUTOMATION_TOKEN?.trim() ?? "";
+  if (token.length >= 24 && given === token) return true;
+  return (req.headers.get("user-agent") ?? "").startsWith("vercel-cron/");
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (AUTOMATION_PREFIX.some((p) => pathname.startsWith(p)) && automationOk(req)) return NextResponse.next();
+  if (pathname.startsWith("/api/cron/") && cronOk(req)) return NextResponse.next();
   if (PUBLIC_API.some((p) => pathname === p) || PUBLIC_PREFIX.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
   if (!authEnabled()) {

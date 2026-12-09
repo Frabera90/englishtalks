@@ -1,5 +1,5 @@
 import "server-only";
-import { listSocialPosts, saveSocialPost } from "@/lib/store";
+import { getSocialPost, listSocialPosts, saveSocialPost } from "@/lib/store";
 import { formatById, isReel } from "./formats";
 import { isoWeek, planWeek, shiftWeek } from "./plan";
 import { blockedReason, MAX_LATE_HOURS, publishAt, type AutopilotMode } from "./autopilot";
@@ -32,27 +32,75 @@ export async function slotsToWrite(now = new Date(), limit = 8) {
   return out.slice(0, limit);
 }
 
-export type Due = { id: string; platform: SocialPost["platform"]; kind: "images" | "video"; render: boolean; publish: boolean; reason?: string };
+export type Due = { id: string; platform: SocialPost["platform"]; kind: "images" | "video"; render: boolean; publish: boolean; ahead?: boolean; reason?: string };
 
-/** Posts whose time has come. Without the platform's keys the files are still prepared once (a dry run). */
-export async function duePosts(now = new Date()) {
+/** GitHub's scheduled runs can start hours late, so the runner prepares the files this far ahead. */
+export const RENDER_AHEAD_HOURS = 40;
+
+/**
+ * Posts whose time has come, plus (with aheadHours) approved posts coming soon that still need their files.
+ * Without the platform's keys the files are still prepared once (a dry run).
+ */
+export async function duePosts(now = new Date(), aheadHours = 0) {
   const mode = autopilotMode();
-  const weeks = [shiftWeek(isoWeek(now), -1), isoWeek(now)];
+  const weeks = [shiftWeek(isoWeek(now), -1), isoWeek(now), shiftWeek(isoWeek(now), 1)];
   const posts = (await Promise.all(weeks.map((w) => listSocialPosts(w)))).flat();
   const due: Due[] = [];
   const skipped: { id: string; reason: string }[] = [];
-  for (const p of posts) {
+  const horizon = now.getTime() + aheadHours * 3_600_000;
+  for (const p of posts.sort((a, b) => publishAt(a).getTime() - publishAt(b).getTime())) {
     const at = publishAt(p).getTime();
-    if (at > now.getTime() || p.published) continue;
+    if (at > horizon || p.published) continue;
+    const kind = isReel(p.format) ? "video" : "images";
+    if (at > now.getTime()) {
+      // Coming soon: only prepare the files of posts that may go out by themselves.
+      if (!p.media && !blockedReason(p, mode) && platformReady(p.platform)) due.push({ id: p.id, platform: p.platform, kind, render: true, publish: false, ahead: true });
+      continue;
+    }
     const late = (now.getTime() - at) / 3_600_000;
     const reason = blockedReason(p, mode) ?? (late > MAX_LATE_HOURS ? "troppo in ritardo" : null);
     if (reason) { skipped.push({ id: p.id, reason }); continue; }
     const ready = platformReady(p.platform);
-    const kind = isReel(p.format) ? "video" : "images";
     if (!ready && p.media) continue; // dry run already done
     due.push({ id: p.id, platform: p.platform, kind, render: !p.media, publish: ready });
   }
   return { mode, due, skipped };
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** How early a cron run may publish a post (see publishDue). */
+export const EARLY_MINUTES = 30;
+
+/**
+ * The publishing side of the autopilot, run by Vercel Cron at the slot times: publishes the posts that are due
+ * and whose files are ready (the GitHub runner prepares them ahead). Reels are polled until Instagram has processed them.
+ */
+export async function publishDue(now = new Date(), budgetMs = 240_000) {
+  const start = Date.now();
+  // Vercel Cron on Hobby fires anywhere in the scheduled hour (vercel.json: 07:00, 14:00, 17:00 UTC = 08–09, 15–16, 18–19
+  // in Rome in winter), so a post may go out up to EARLY_MINUTES before its time rather than waiting for the next run.
+  const { mode, due, skipped } = await duePosts(new Date(now.getTime() + EARLY_MINUTES * 60_000));
+  const log: string[] = [];
+  for (const d of due) {
+    if (!d.publish) continue; // platform not connected
+    if (d.render) { log.push(`${d.id}: file non ancora pronti`); continue; }
+    try {
+      let post = await getSocialPost(d.id);
+      if (!post || post.published || blockedReason(post, mode)) continue;
+      let r = await publishPost(post);
+      while (r.state === "pending" && Date.now() - start < budgetMs) {
+        await sleep(15_000);
+        post = (await getSocialPost(d.id)) ?? post;
+        r = await publishPost(post);
+      }
+      log.push(`${d.id}: ${r.state === "published" ? `pubblicato ${r.post.published?.url ?? ""}`.trim() : r.state === "pending" ? "in elaborazione (riprovo al prossimo giro)" : r.state}`);
+    } catch (e) {
+      log.push(`${d.id}: errore ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (Date.now() - start > budgetMs) break;
+  }
+  return { mode, log, skipped: skipped.length };
 }
 
 /** Publishes a post whose files are ready. Reels may need a second call once Instagram has processed them. */

@@ -1,13 +1,14 @@
 name: Social autopilot
 
-# Writes, renders and publishes the English Talks social posts. Every rule (mode, approval,
-# times) lives on the site: this job only asks it what to do. Rome times ≈ 08:40, 15:40, 18:40
-# in winter (one hour later in summer, which is fine: posts go out when their time has passed).
+# Writes the missing posts and renders the files of the posts due now or in the next ~40 hours.
+# Publishing is NOT done here: Vercel Cron publishes at the slot times (vercel.json, app/api/cron/social),
+# because GitHub's scheduled runs can start hours late or be skipped. Frequent runs and a run after every
+# change on main give the files many chances to be ready in time.
 on:
   schedule:
-    - cron: "40 7 * * *"
-    - cron: "40 14 * * *"
-    - cron: "40 17 * * *"
+    - cron: "17 */3 * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       only:
