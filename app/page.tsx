@@ -188,9 +188,27 @@ const FACTS = [
 
 const PILLARS: { n: string; title: string; body: string; tint: Tint }[] = [
   { n: "01", title: "Lo tieni allenato", body: "Un appuntamento ogni settimana, su un tema nuovo. Esserci diventa un'abitudine, e l'inglese non si arrugginisce.", tint: "lime" },
-  { n: "02", title: "Lo migliori", body: "Arrivi preparato, parli, il tutor ti corregge e riprovi subito. Partendo dagli errori tipici di noi italiani.", tint: "lilac" },
+  { n: "02", title: "Lo migliori", body: "Arrivi preparato e parli. A fine giro il tutor ti dà le frasi giuste per dirlo meglio, partendo dagli errori tipici di noi italiani.", tint: "lilac" },
   { n: "03", title: "Lo condividi", body: "Le tue idee, le loro idee, in inglese. Con persone del tuo livello, di città e lavori diversi.", tint: "coral" },
 ];
+
+/** House rules (10 Dec 2026): the no-judgement promise made concrete, also read by the tutor at the start of every evening. */
+const RULES = [
+  { t: "Nessuno ti interrompe per correggerti.", b: "Finisci la tua frase. Le espressioni giuste arrivano dopo, per tutti." },
+  { t: "\u201cHow do you say\u2026?\u201d \u00e8 sempre benvenuto.", b: "Chiedere una parola fa parte della serata, non \u00e8 una figuraccia." },
+  { t: "Si parla di quello che pensi.", b: "Idee, storie, opinioni. La grammatica resta fuori dalla porta." },
+  { t: "Siete tutti dello stesso livello.", b: "Nessuno pi\u00f9 bravo che fa sentire indietro gli altri." },
+  { t: "La prima volta la telecamera \u00e8 facoltativa.", b: "Entri, ascolti, e parli quando te la senti." },
+];
+
+/** Small speech bubble over the illustrative call screenshot. */
+function CallBubble({ children, className }: { children: React.ReactNode; className: string }) {
+  return (
+    <p className={`absolute z-10 max-w-[44%] rounded-[14px] bg-white px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug text-ink shadow-[0_12px_28px_-12px_rgba(24,60,54,0.6)] md:max-w-[30%] md:rounded-[18px] md:px-3.5 md:py-2.5 md:text-[14px] ${className}`}>
+      {children}
+    </p>
+  );
+}
 
 /** An illustrative Thursday: one question, the group's different points of view. Invented, and labelled as an example. */
 const EVENING = [
@@ -353,6 +371,40 @@ export default function Landing() {
           </div>
         </section>
 
+        {/* House rules + an (AI-generated, labelled) call screenshot with the typical Italian slips */}
+        <section id="regole" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10 md:px-8">
+          <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-center lg:gap-10">
+            <figure className="reveal">
+              <div className="relative overflow-hidden rounded-[26px] ring-1 ring-line">
+                <Image src="/photos/serata-zoom.webp" alt="Cinque persone ridono in una videochiamata di gruppo" width={1600} height={900} className="h-auto w-full" sizes="(min-width: 1024px) 60vw, 100vw" />
+                <div aria-hidden>
+                  <CallBubble className="left-[2%] top-[29%] hidden rounded-bl-[4px] sm:block md:max-w-[22%] md:rounded-bl-[4px]">How do you say &laquo;boh&raquo;?</CallBubble>
+                  <CallBubble className="right-[2%] top-[4%] rounded-tr-[4px] md:rounded-tr-[4px]">I&apos;m agree! &hellip;ehm, <em className="text-ink-2">I agree</em>.</CallBubble>
+                  <CallBubble className="bottom-[1%] left-[1.5%] md:bottom-[11%] rounded-bl-[4px] md:rounded-bl-[4px]">Ehm&hellip; ehm&hellip; come si dice&hellip;?</CallBubble>
+                  <CallBubble className="bottom-[1%] right-[1.5%] md:bottom-[11%] rounded-br-[4px] md:rounded-br-[4px]">I have 32 years. I mean&hellip; <em className="text-ink-2">I&apos;m 32</em>!</CallBubble>
+                </div>
+              </div>
+              <figcaption className="mt-2 px-1 text-[12px] text-muted">Immagine illustrativa: non sono membri del club. Gli errori invece sono verissimi.</figcaption>
+            </figure>
+            <div className="reveal">
+              <Eyebrow>Le regole del club</Eyebrow>
+              <h2 className="display text-[40px] leading-[0.98] md:text-[54px]">Mistakes welcome. <em>Davvero.</em></h2>
+              <p className="mt-3 max-w-md text-[16px] text-ink-2">Qui non sei lo studente: sei uno del gruppo. Per questo le regole sono poche, e valgono per tutti.</p>
+              <ol className="mt-5 grid gap-2.5">
+                {RULES.map((rule, i) => (
+                  <li key={rule.t} className="flex gap-3 rounded-[18px] bg-card px-4 py-3 ring-1 ring-line">
+                    <span className="display grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime text-[16px]">{i + 1}</span>
+                    <div>
+                      <p className="text-[15px] font-extrabold leading-snug">{rule.t}</p>
+                      <p className="mt-0.5 text-[13.5px] text-ink-2">{rule.b}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
         {/* A Thursday evening: one question, many points of view (illustrative) */}
         <section id="serata" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-14 md:px-8">
           <div className="reveal rounded-[30px] bg-[#efecff] p-6 md:p-10">
@@ -500,7 +552,7 @@ export default function Landing() {
             <span className="grid h-11 w-11 place-items-center rounded-full bg-lime text-ink [&_svg]:h-6 [&_svg]:w-6">{Icon.people}</span>
             <h2 className="display whitespace-nowrap text-[26px]">Meet your tutors.</h2>
             <span aria-hidden className="hidden h-6 w-px bg-line-2 sm:block" />
-            <p className="text-[14px] text-ink-2">Madrelingua o bilingui. Non salgono in cattedra: fanno da padroni di casa, ti correggono quando serve e portano al tavolo il loro paese e il loro punto di vista. Li presentiamo prima dell&apos;avvio.</p>
+            <p className="text-[14px] text-ink-2">Madrelingua o bilingui. Non salgono in cattedra: fanno da padroni di casa, ti danno le parole giuste quando servono e portano al tavolo il loro paese e il loro punto di vista. Li presentiamo prima dell&apos;avvio.</p>
           </div>
         </section>
 
