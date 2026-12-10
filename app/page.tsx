@@ -21,12 +21,12 @@ const TINT: Record<Tint, { card: string; tag: string; comma: string }> = {
 const FRAME = "rounded-[18px_56px_18px_56px]";
 
 
-function Underlined({ children }: { children: React.ReactNode }) {
+function Underlined({ children, onLoad = false }: { children: React.ReactNode; onLoad?: boolean }) {
   return (
     <span className="relative inline-block">
       {children}
       <Image src="/brand/underline.png" alt="" width={1000} height={162} aria-hidden
-        className="pointer-events-none absolute -bottom-[0.34em] left-[2%] h-[0.28em] w-[96%] object-fill" />
+        className={`pointer-events-none absolute -bottom-[0.34em] left-[2%] h-[0.28em] w-[96%] object-fill ${onLoad ? "draw" : "draw-view"}`} />
     </span>
   );
 }
@@ -88,13 +88,13 @@ const HERO_PEOPLE = [
   { src: "/photos/avatar-culture_m.webp", pos: "left-[0%] top-[66%]", size: "h-11 w-11 md:h-[60px] md:w-[60px]", anim: "animate-float-late" },
 ];
 
-function Bubble({ children, who, className, tone = "white", tail = "bl" }: {
-  children: React.ReactNode; who: string; className: string; tone?: "white" | "lime" | "lilac"; tail?: "bl" | "br" | "tl" | "tr";
+function Bubble({ children, who, className, tone = "white", tail = "bl", delay = 0 }: {
+  children: React.ReactNode; who: string; className: string; tone?: "white" | "lime" | "lilac"; tail?: "bl" | "br" | "tl" | "tr"; delay?: number;
 }) {
   const bg = tone === "lime" ? "bg-lime" : tone === "lilac" ? "bg-lilac" : "bg-white";
   const radius = { bl: "rounded-[18px_18px_18px_4px]", br: "rounded-[18px_18px_4px_18px]", tl: "rounded-[4px_18px_18px_18px]", tr: "rounded-[18px_4px_18px_18px]" }[tail];
   return (
-    <div className={`absolute z-10 max-w-[170px] px-3.5 py-2.5 shadow-[0_16px_34px_-16px_rgba(24,60,54,0.5)] md:max-w-[230px] ${bg} ${radius} ${className}`}>
+    <div style={{ "--d": `${delay}ms` } as React.CSSProperties} className={`pop absolute z-10 max-w-[170px] px-3.5 py-2.5 shadow-[0_16px_34px_-16px_rgba(24,60,54,0.5)] md:max-w-[230px] ${bg} ${radius} ${className}`}>
       <p className="mb-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.1em] text-ink/60 md:text-[10px]">{who}</p>
       <p className="text-[12.5px] font-semibold leading-snug text-ink md:text-[14px]">{children}</p>
     </div>
@@ -103,21 +103,21 @@ function Bubble({ children, who, className, tone = "white", tail = "bl" }: {
 
 function HeroPhoto() {
   return (
-    <div className="relative mx-auto aspect-[1300/1060] w-full max-w-[640px] lg:max-w-[680px]">
+    <div style={{ "--d": "150ms" } as React.CSSProperties} className="enter relative mx-auto aspect-[1300/1060] w-full max-w-[640px] lg:max-w-[680px]">
       <div className="absolute bottom-0 left-[7%] right-[7%] top-[10%]">
         <Image src="/brand/hero-shapes.webp" alt="" fill aria-hidden className="object-contain" sizes="(min-width: 1024px) 50vw, 100vw" priority />
         <Image src="/brand/hero.webp" alt="Una ragazza con le cuffie sorride e parla davanti al portatile durante una sessione del club" fill priority className="object-contain object-bottom" sizes="(min-width: 1024px) 50vw, 100vw" />
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        {HERO_PEOPLE.map((p) => (
+        {HERO_PEOPLE.map((p, i) => (
           <div key={p.src} className={`absolute z-10 ${p.pos} ${p.anim}`}>
-            <Image src={p.src} alt="" width={400} height={400} className={`rounded-full ring-4 ring-paper shadow-[0_10px_24px_-10px_rgba(24,60,54,0.5)] ${p.size}`} />
+            <Image src={p.src} alt="" width={400} height={400} style={{ "--d": `${450 + i * 130}ms` } as React.CSSProperties} className={`pop rounded-full ring-4 ring-paper shadow-[0_10px_24px_-10px_rgba(24,60,54,0.5)] ${p.size}`} />
           </div>
         ))}
-        <div className="animate-float-late absolute inset-0"><Bubble who="Marco" tail="bl" className="left-[13%] top-[0%]">Honestly? I stopped scrolling in bed. Life-changing.</Bubble></div>
-        <div className="animate-float absolute inset-0 hidden sm:block"><Bubble who="Tutor" tone="lilac" tail="tr" className="right-[9%] top-[24%] max-w-[180px]">Nice. Now say it again, shorter.</Bubble></div>
-        <div className="animate-float absolute inset-0"><Bubble who="Sara" tone="lime" tail="tr" className="bottom-[15%] right-[3%]">Let me play devil&apos;s advocate…</Bubble></div>
-        <div className="absolute bottom-[3%] left-[12%] z-10 flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-bold text-paper md:text-[12px]">
+        <div className="animate-float-late absolute inset-0"><Bubble who="Marco" tail="bl" delay={900} className="left-[13%] top-[0%]">Honestly? I stopped scrolling in bed. Life-changing.</Bubble></div>
+        <div className="animate-float absolute inset-0 hidden sm:block"><Bubble who="Tutor" tone="lilac" tail="tr" delay={1150} className="right-[9%] top-[24%] max-w-[180px]">Nice. Now say it again, shorter.</Bubble></div>
+        <div className="animate-float absolute inset-0"><Bubble who="Sara" tone="lime" tail="tr" delay={1400} className="bottom-[15%] right-[3%]">Let me play devil&apos;s advocate…</Bubble></div>
+        <div style={{ "--d": "1600ms" } as React.CSSProperties} className="pop absolute bottom-[3%] left-[12%] z-10 flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-bold text-paper md:text-[12px]">
           <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-70 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-coral" /></span>
           Live · il tuo gruppo · 60 min
         </div>
@@ -165,7 +165,7 @@ const TOPICS = [
 function TopicBand() {
   const row = [...TOPICS, ...TOPICS];
   return (
-    <div className="relative overflow-hidden bg-ink py-4 text-paper md:py-5">
+    <div className="marquee-pause relative overflow-hidden bg-ink py-4 text-paper md:py-5">
       <p className="sr-only">Alcuni temi del club: {TOPICS.join(", ")}.</p>
       <div aria-hidden className="animate-marquee flex w-max gap-8 whitespace-nowrap">
         {row.map((p, i) => (
@@ -293,28 +293,28 @@ export default function Landing() {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_55%_at_80%_30%,#eefadd_0%,transparent_70%),radial-gradient(45%_40%_at_10%_10%,#efecff_0%,transparent_70%)]" />
           <div className="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-10 pt-5 md:px-8 md:pb-16 md:pt-10 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
             <div className="relative z-10">
-              <a href={START} className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold shadow-[0_6px_18px_-12px_rgba(24,60,54,0.5)]">
+              <a href={START} className="enter group mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold shadow-[0_6px_18px_-12px_rgba(24,60,54,0.5)]">
                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-80 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7cc21f]" /></span>
                 La prima sessione è gratis · da gennaio
-                <span aria-hidden>→</span>
+                <span aria-hidden className="nudge">→</span>
               </a>
-              <h1 className="display text-balance text-[40px] leading-[1] tracking-[-0.025em] sm:text-[56px] md:text-[62px]">
-                L&apos;inglese ce l&apos;hai. Ti manca <Underlined><em>con chi parlarlo.</em></Underlined>
+              <h1 style={{ "--d": "90ms" } as React.CSSProperties} className="enter display text-balance text-[40px] leading-[1] tracking-[-0.025em] sm:text-[56px] md:text-[62px]">
+                L&apos;inglese ce l&apos;hai. Ti manca <Underlined onLoad><em>con chi parlarlo.</em></Underlined>
               </h1>
-              <p className="mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
+              <p style={{ "--d": "200ms" } as React.CSSProperties} className="enter mt-5 max-w-lg text-[16.5px] font-semibold leading-snug md:mt-6 md:text-[21px]">
                 Un club, non un corso: qui non vieni solo a praticare l&apos;inglese, ma a parlare in inglese di argomenti interessanti. Ogni settimana un tema nuovo, in un piccolo gruppo del tuo livello.
               </p>
-              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-bold text-ink-2">
+              <p style={{ "--d": "290ms" } as React.CSSProperties} className="enter mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-bold text-ink-2">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden className="h-2 w-2 rounded-full bg-[#7cc21f]" />{SESSION_PLACE} · 60 minuti</span>
                 <span className="whitespace-nowrap"><span aria-hidden className="hidden sm:inline">· </span>{SESSION_DAYS}</span>
               </p>
-              <div className="mt-8 hidden flex-wrap items-center gap-3 lg:flex">
+              <div style={{ "--d": "380ms" } as React.CSSProperties} className="enter mt-8 hidden flex-wrap items-center gap-3 lg:flex">
                 <HeroActions />
               </div>
-              <div className="mt-6 hidden lg:block"><ComfortLine /></div>
+              <div style={{ "--d": "480ms" } as React.CSSProperties} className="enter mt-6 hidden lg:block"><ComfortLine /></div>
             </div>
             <HeroPhoto />
-            <div className="lg:hidden">
+            <div style={{ "--d": "380ms" } as React.CSSProperties} className="enter lg:hidden">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><HeroActions /></div>
               <div className="mt-5"><ComfortLine /></div>
             </div>
@@ -330,7 +330,7 @@ export default function Landing() {
           <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-2">In italiano hai idee, opinioni, battute. In inglese, nei momenti che contano, ne esce la metà.</p>
           <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {AUDIENCE.map((a) => (
-              <div key={a.title} className={`reveal relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[26px] p-6 sm:w-auto ${TINT[a.tint].card}`}>
+              <div key={a.title} className={`reveal lift relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[26px] p-6 sm:w-auto ${TINT[a.tint].card}`}>
                 <Image src={TINT[a.tint].comma} alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-4 h-auto w-14 opacity-90" />
                 <h3 className="display mb-3 max-w-[85%] text-[26px] leading-[1.02]">{a.title}</h3>
                 <p className="text-[14.5px] leading-relaxed text-ink-2">{a.body}</p>
@@ -344,7 +344,7 @@ export default function Landing() {
         <section className="mx-auto max-w-6xl px-5 pb-6 md:px-8">
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {FACTS.map((f) => (
-              <li key={f.big} className="reveal rounded-[22px] border border-line bg-card px-5 py-4">
+              <li key={f.big} className="reveal lift rounded-[22px] border border-line bg-card px-5 py-4">
                 <p className="display text-[36px] leading-none md:text-[44px]">{f.big}</p>
                 <p className="mt-1.5 text-[13px] font-semibold text-ink-2">{f.small}</p>
               </li>
@@ -356,13 +356,13 @@ export default function Landing() {
         <section id="club" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-8 md:px-8">
           <div className="grid gap-3 lg:grid-cols-3">
             <div className="reveal relative overflow-hidden rounded-[30px] bg-ink px-7 py-9 text-paper lg:col-span-3 lg:px-12 lg:py-12">
-              <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="pointer-events-none absolute -right-3 -top-6 h-auto w-20 md:w-28" />
+              <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="animate-float pointer-events-none absolute -right-3 -top-6 h-auto w-20 md:w-28" />
               <Eyebrow className="text-lime">Il club</Eyebrow>
               <h2 className="display max-w-3xl pr-14 text-[44px] leading-[0.98] text-paper md:text-[68px]">Not a class. <em className="text-lime">A club.</em></h2>
               <p className="mt-5 max-w-xl text-[18px] font-semibold leading-snug text-paper/90 md:text-[20px]">Il posto dove il tuo inglese resta vivo. E cresce, insieme a persone come te. <em className="font-normal text-lime">Mistakes welcome here.</em></p>
             </div>
             {PILLARS.map((p) => (
-              <div key={p.n} className={`reveal flex flex-col rounded-[30px] p-7 ${TINT[p.tint].card}`}>
+              <div key={p.n} className={`reveal lift flex flex-col rounded-[30px] p-7 ${TINT[p.tint].card}`}>
                 <p className="display text-[56px] leading-none text-ink/15">{p.n}</p>
                 <h3 className="display mt-4 text-[30px] leading-[1.02]">{p.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{p.body}</p>
@@ -375,13 +375,13 @@ export default function Landing() {
         <section id="regole" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10 md:px-8">
           <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-center lg:gap-10">
             <figure className="reveal">
-              <div className="relative overflow-hidden rounded-[26px] ring-1 ring-line">
+              <div className="relative overflow-clip rounded-[26px] ring-1 ring-line">
                 <Image src="/photos/serata-zoom.webp" alt="Cinque persone ridono in una videochiamata di gruppo" width={1600} height={900} className="h-auto w-full" sizes="(min-width: 1024px) 60vw, 100vw" />
                 <div aria-hidden>
-                  <CallBubble className="left-[2%] top-[29%] hidden rounded-bl-[4px] sm:block md:max-w-[22%] md:rounded-bl-[4px]">How do you say &laquo;boh&raquo;?</CallBubble>
-                  <CallBubble className="right-[2%] top-[4%] rounded-tr-[4px] md:rounded-tr-[4px]">I&apos;m agree! &hellip;ehm, <em className="text-ink-2">I agree</em>.</CallBubble>
-                  <CallBubble className="bottom-[1%] left-[1.5%] md:bottom-[11%] rounded-bl-[4px] md:rounded-bl-[4px]">Ehm&hellip; ehm&hellip; come si dice&hellip;?</CallBubble>
-                  <CallBubble className="bottom-[1%] right-[1.5%] md:bottom-[11%] rounded-br-[4px] md:rounded-br-[4px]">I have 32 years. I mean&hellip; <em className="text-ink-2">I&apos;m 32</em>!</CallBubble>
+                  <CallBubble className="pop-view pop-view-2 left-[2%] top-[29%] hidden rounded-bl-[4px] sm:block md:max-w-[22%] md:rounded-bl-[4px]">How do you say &laquo;boh&raquo;?</CallBubble>
+                  <CallBubble className="pop-view right-[2%] top-[4%] rounded-tr-[4px] md:rounded-tr-[4px]">I&apos;m agree! &hellip;ehm, <em className="text-ink-2">I agree</em>.</CallBubble>
+                  <CallBubble className="pop-view pop-view-3 bottom-[1%] left-[1.5%] md:bottom-[11%] rounded-bl-[4px] md:rounded-bl-[4px]">Ehm&hellip; ehm&hellip; come si dice&hellip;?</CallBubble>
+                  <CallBubble className="pop-view pop-view-4 bottom-[1%] right-[1.5%] md:bottom-[11%] rounded-br-[4px] md:rounded-br-[4px]">I have 32 years. I mean&hellip; <em className="text-ink-2">I&apos;m 32</em>!</CallBubble>
                 </div>
               </div>
               <figcaption className="mt-2 px-1 text-[12px] text-muted">Immagine illustrativa: non sono membri del club. Gli errori invece sono verissimi.</figcaption>
@@ -392,8 +392,8 @@ export default function Landing() {
               <p className="mt-3 max-w-md text-[16px] text-ink-2">Qui non sei lo studente: sei uno del gruppo. Per questo le regole sono poche, e valgono per tutti.</p>
               <ol className="mt-5 grid gap-2.5">
                 {RULES.map((rule, i) => (
-                  <li key={rule.t} className="flex gap-3 rounded-[18px] bg-card px-4 py-3 ring-1 ring-line">
-                    <span className="display grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime text-[16px]">{i + 1}</span>
+                  <li key={rule.t} className="reveal lift group flex gap-3 rounded-[18px] bg-card px-4 py-3 ring-1 ring-line">
+                    <span className="group-hover-wiggle display grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime text-[16px]">{i + 1}</span>
                     <div>
                       <p className="text-[15px] font-extrabold leading-snug">{rule.t}</p>
                       <p className="mt-0.5 text-[13.5px] text-ink-2">{rule.b}</p>
@@ -455,7 +455,7 @@ export default function Landing() {
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {WEEKLY_TOPICS.map((t, i) => (
-              <li key={t.id} className={`reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-3 sm:w-auto ${TINT[t.tint].card}`}>
+              <li key={t.id} className={`reveal lift flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] p-3 sm:w-auto ${TINT[t.tint].card}`}>
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px]">
                   <Image src={`/photos/topics/${t.id}.webp`} alt={TOPIC_ALT[t.id] ?? ""} fill className="object-cover" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" />
                 </div>
@@ -482,7 +482,7 @@ export default function Landing() {
           </div>
           <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {WEEK.map((w, i) => (
-              <li key={w.title} className="reveal flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] border border-line bg-card p-3 sm:w-auto">
+              <li key={w.title} className="reveal lift flex w-[80%] shrink-0 snap-start flex-col rounded-[28px] border border-line bg-card p-3 sm:w-auto">
                 {w.photo === "videocall" ? (
                   <div className={`relative aspect-[5/4] w-full overflow-hidden ${FRAME}`}>
                     <Image src="/brand/videocall.webp" alt={w.alt} fill className="object-cover" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" />
@@ -589,10 +589,10 @@ export default function Landing() {
                     <p className="mt-1 text-[13px] text-paper/75">Quando vuoi venire solo per un tema.</p>
                   </li>
                 </ul>
-                <div className="relative mt-5"><a href={START} className="btn btn-lime">Prenota la prima sessione gratis <span aria-hidden>→</span></a></div>
+                <div className="relative mt-5"><a href={START} className="btn btn-lime">Prenota la prima sessione gratis <span aria-hidden className="nudge">→</span></a></div>
               </div>
-              <div className="reveal flex items-start gap-3 rounded-[26px] bg-[#efecff] p-5">
-                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-[18px]">+1</span>
+              <div className="reveal group flex items-start gap-3 rounded-[26px] bg-[#efecff] p-5">
+                <span aria-hidden className="group-hover-wiggle grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-[18px]">+1</span>
                 <p className="text-[14px]"><strong>{REFERRAL.split(":")[0]}:</strong>{REFERRAL.slice(REFERRAL.indexOf(":") + 1)}</p>
               </div>
               <p className="px-1 text-[12.5px] text-muted">L&apos;offerta fondatori vale per chi entra nei primi mesi. Paghi solo dopo che ti abbiamo confermato serata e gruppo.</p>
@@ -603,9 +603,9 @@ export default function Landing() {
                 <details key={f.q} className="group border-b border-line px-4 py-3.5 last:border-0">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-bold">
                     {f.q}
-                    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper-2 text-[16px] transition-transform group-open:rotate-45">+</span>
+                    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper-2 text-[16px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-open:rotate-45 group-open:bg-lime group-hover:scale-110">+</span>
                   </summary>
-                  <p className="mt-2 pr-8 text-[14.5px] leading-relaxed text-ink-2">{f.a}</p>
+                  <p className="animate-rise mt-2 pr-8 text-[14.5px] leading-relaxed text-ink-2">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -643,7 +643,7 @@ export default function Landing() {
       </footer>
 
       {/* Mobile: the free first session always one tap away */}
-      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-paper shadow-[0_20px_40px_-16px_rgba(24,60,54,0.7)] md:hidden">
+      <div style={{ "--d": "1100ms" } as React.CSSProperties} className="enter fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-paper shadow-[0_20px_40px_-16px_rgba(24,60,54,0.7)] md:hidden">
         <span className="min-w-0 truncate text-[13px] font-bold">La prima sessione è gratis</span>
         <a href={START} className="btn btn-lime shrink-0 !px-5 !py-2.5">Prenota</a>
       </div>
@@ -680,7 +680,7 @@ function ComfortLine() {
   const faces = ["/photos/avatar-networking.webp", "/photos/avatar-riunioni.webp", "/photos/avatar-present.webp", "/photos/avatar-culture_m.webp"];
   return (
     <div className="flex items-center gap-3">
-      <div className="flex shrink-0 -space-x-2.5" aria-hidden>
+      <div className="faces flex shrink-0 -space-x-2.5" aria-hidden>
         {faces.map((f) => <Image key={f} src={f} alt="" width={400} height={400} className="h-9 w-9 rounded-full object-cover ring-2 ring-paper" />)}
       </div>
       <p className="text-[13.5px] leading-snug text-ink-2"><strong className="text-ink">Persone come te</strong>, tra i 25 e i 45 anni, tutte del tuo livello. Nessuno ti giudica.</p>

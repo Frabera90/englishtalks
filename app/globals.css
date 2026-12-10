@@ -109,7 +109,7 @@
     padding: 0.55rem 1.1rem;
     font-size: 13px;
     font-weight: 700;
-    transition: background-color 150ms, color 150ms, border-color 150ms, opacity 150ms;
+    transition: background-color 150ms, color 150ms, border-color 150ms, opacity 150ms, translate 220ms cubic-bezier(0.34, 1.56, 0.64, 1), scale 120ms, box-shadow 220ms;
     white-space: nowrap;
   }
   .btn:disabled {
@@ -215,8 +215,57 @@
   .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
 }
 
+/* Micro-animations (10 Dec 2026): friendly, quick, never in the way.
+   Hover effects use the individual `translate` / `rotate` properties, so they still work on elements
+   whose `transform` is held by a scroll-driven reveal. */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.enter { animation: enter 700ms cubic-bezier(0.22, 1.25, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.6) translateY(10px); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: none; }
+}
+.pop { animation: pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.draw { animation: draw 750ms cubic-bezier(0.65, 0, 0.35, 1) both; animation-delay: var(--d, 700ms); }
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -12deg; }
+  50% { rotate: 9deg; }
+  75% { rotate: -4deg; }
+}
+.animate-wiggle { animation: wiggle 600ms ease-in-out; }
+.group:hover .group-hover-wiggle { animation: wiggle 600ms ease-in-out; }
+@supports (animation-timeline: view()) {
+  .pop-view { animation: pop linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+  .pop-view-2 { animation-range: entry 30% cover 26%; }
+  .pop-view-3 { animation-range: entry 60% cover 30%; }
+  .pop-view-4 { animation-range: entry 90% cover 34%; }
+  .draw-view { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
+}
+.btn:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 12px 24px -14px rgba(24, 60, 54, 0.55); }
+.btn:active:not(:disabled) { translate: 0 0; scale: 0.97; }
+.nudge { display: inline-block; transition: translate 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.btn:hover .nudge, a:hover > .nudge { translate: 4px 0; }
+.lift { transition: translate 320ms cubic-bezier(0.34, 1.56, 0.64, 1), rotate 320ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 320ms; }
+.lift:hover { translate: 0 -5px; rotate: -0.5deg; box-shadow: 0 24px 44px -26px rgba(24, 60, 54, 0.45); }
+.lift:nth-child(even):hover { rotate: 0.5deg; }
+.faces > * { transition: translate 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.faces:hover > :nth-child(2) { translate: 4px 0; }
+.faces:hover > :nth-child(3) { translate: 8px 0; }
+.faces:hover > :nth-child(4) { translate: 12px 0; }
+.marquee-pause:hover .animate-marquee { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .enter, .pop, .draw, .pop-view, .draw-view, .animate-wiggle, .group:hover .group-hover-wiggle { animation: none; }
+  .btn:hover:not(:disabled), .lift:hover, .btn:hover .nudge, a:hover > .nudge, .faces:hover > * { translate: none; rotate: none; }
   .animate-marquee, .animate-float, .animate-float-late, .reveal { animation: none; }
   .animate-rise, .animate-bob, .animate-bob-late, .animate-breathe, .animate-ping-soft, .animate-eq, .animate-bubble { animation: none; }
 }
