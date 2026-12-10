@@ -19,7 +19,8 @@ concurrency: social-autopilot
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.49 cannot install its font packages (10 Dec 2026).
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -30,8 +31,9 @@ jobs:
         working-directory: scripts/autopilot
         run: |
           npm install --no-audit --no-fund
+          sudo apt-get update -qq
           npx playwright install --with-deps chromium
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Run
         working-directory: scripts/autopilot
         env:
