@@ -1,4 +1,5 @@
 "use client";
+import { readSource } from "@/components/site/SourceTracker";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SELF_CHECK, TOTAL_STEPS, itemsFor, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
@@ -130,7 +131,7 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
     setState("sending");
     const res = await fetch("/api/leads", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, answers, self, website: f.get("website") || undefined }),
+      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, source: readSource(), answers, self, website: f.get("website") || undefined }),
     }).catch(() => null);
     if (res?.ok) { setBookUrl((await res.json().catch(() => null))?.bookUrl ?? null); setState("sent"); }
     else { setError((await res?.json().catch(() => null))?.error ?? "Qualcosa non ha funzionato. Riprova tra poco."); setState("error"); }
