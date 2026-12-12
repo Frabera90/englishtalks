@@ -1,0 +1,145 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url(node_modules/@fontsource/caveat/files/caveat-latin-400-normal.woff2)}
+@font-face{font-family:Hand;font-weight:700;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+body{background:#f4f1e8;font-family:Hand;color:#183c36;position:relative}
+#dots{position:absolute;inset:0;background-image:radial-gradient(#183c3618 1.4px,transparent 1.6px);background-size:28px 28px}
+#kicker{position:absolute;left:56px;top:52px;font:800 19px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c36b0}
+#title{position:absolute;left:52px;top:78px;font-size:66px;font-weight:700;white-space:nowrap}
+#phone{position:absolute;left:56px;top:196px;width:496px;height:1041px;border-radius:64px;background:#121a18;box-shadow:0 40px 80px -40px #183c3699}
+#screen{position:absolute;left:14px;top:14px;width:468px;height:1013px;border-radius:52px;overflow:hidden;background:#fff}
+#screen img{width:468px;height:1013px;display:block}
+#url{position:absolute;left:56px;top:1252px;width:496px;text-align:center;font:600 18px/1 system-ui,sans-serif;color:#183c3680}
+#notes{position:absolute;left:600px;top:200px;width:440px}
+.note{position:absolute;left:0;width:440px}
+.nt{position:relative;font-size:44px;font-weight:700;line-height:50px;white-space:nowrap}
+.hl{position:absolute;left:-6px;bottom:4px;height:20px;background:#c8f06b;border-radius:10px;z-index:-1}
+.nl{font-size:31px;line-height:34px;white-space:nowrap;position:relative}
+.w{display:inline-block;clip-path:inset(0 100% 0 0)}
+.st{position:relative}
+.st i{position:absolute;left:-2px;top:52%;height:3px;background:#ff5a36;border-radius:2px;width:0}
+#end{position:absolute;left:600px;top:1112px;width:440px;font-size:46px;font-weight:700;line-height:50px;color:#183c36}
+.card{position:absolute;inset:0;background:#f4f1e8;opacity:0}
+.card .dots{position:absolute;inset:0;background-image:radial-gradient(#183c3618 1.4px,transparent 1.6px);background-size:28px 28px}
+.card .kick{position:absolute;left:80px;top:430px;font:800 22px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c36b0}
+.card .hook{position:absolute;left:76px;top:480px;font-size:80px;font-weight:700;line-height:96px;white-space:nowrap}
+.card .cta{position:absolute;left:80px;top:740px;font-size:54px;font-weight:700;white-space:nowrap}
+.card .sub{position:absolute;left:80px;top:770px;width:900px;margin:0;font:500 34px/1.38 system-ui,-apple-system,Segoe UI,sans-serif;color:#183c36}
+#outro .sub{top:890px;font-size:30px}
+svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:none}
+</style></head><body>
+<div id="dots"></div>
+<div id="kicker">UX in pratica · episodio 3</div>
+<div id="title"><span class="w" id="titlew">Il test di English Talks</span></div>
+<div id="phone"><div id="screen"><img id="shot"></div></div>
+<div id="url">englishtalks.it/livello</div>
+<div id="notes"></div>
+<div id="end"></div>
+<svg id="ink"></svg>
+<div id="intro" class="card"><div class="dots"></div>
+  <div class="kick">UX in pratica · episodio 3</div>
+  <div class="hook"><div><span class="w">6 trucchi UX che quasi</span></div><div><span class="w">nessuno mette in un form</span></div></div>
+  <p class="sub" id="introsub">Li abbiamo messi nel test di ingresso di <strong>English Talks</strong>, un club online dove italiani parlano inglese in piccoli gruppi del loro livello.</p>
+</div>
+<div id="outro" class="card"><div class="dots"></div>
+  <div class="kick">UX in pratica · episodio 3</div>
+  <div class="hook"><div><span class="w">Quale aggiungeresti</span></div><div><span class="w">al tuo form?</span></div></div>
+  <div class="cta"><span class="w">Scrivilo nei commenti.</span></div>
+  <svg id="ink2"></svg><p class="sub" id="outrosub">Segui la serie «UX in pratica»: un caso reale, una volta a settimana.<br><span style="opacity:.6">englishtalks.it</span></p>
+</div>
+<script>
+const S = 1.2, PX = 56 + 14, PY = 196 + 14; // phone screen origin and scale (390 css px -> 468)
+const ev = window.EV || [];
+const NOTES = [
+  { t: 1.9, at: 'warm', title: '1. Prima una domanda facile', lines: [[['Non valuta niente: ti fa dire sì.']], [['Poi il risultato ti cita per nome.']]] },
+  { t: 14.1, at: 'bar', title: '2. La barra parte già avanti', lines: [[['Parte dal 10%, poi «quasi fatto».']], [['Vicino al traguardo si accelera.']]] },
+  { t: 21.2, at: 'analysis', title: '3. Un\'attesa voluta', lines: [[['1,8 secondi di «sto leggendo»:']], [['il risultato sembra guadagnato.']]] },
+  { t: 24.6, at: 'level', title: '4. Il risultato è un evento', lines: [[['Il livello esplode a schermo:']], [['è il picco che ricordi del test.']]] },
+  { t: 30.8, at: 'perte', title: '5. Ti risponde per nome', lines: [[['«Hai detto che ti blocchi…»']], [['La domanda facile torna utile.']]] },
+  { t: 40.8, at: 'email', title: '6. Intendevi gmail.com?', lines: [[['Un\'email sbagliata']], [['è un contatto perso per sempre.']]] },
+];
+const END = { t: 46.2, text: ['Un test non misura e basta.', 'Ti tiene dentro.'] };
+const LIFE = { warm: 7.9, bar: 20.6, analysis: 23.0, level: 29.3, perte: 36.5, email: 99 };
+const notes = document.getElementById('notes');
+let y = 0;
+NOTES.forEach((n, i) => {
+  const d = document.createElement('div'); d.className = 'note'; d.style.top = y + 'px';
+  d.innerHTML = `<div class="nt"><span class="hl"></span><span class="w">${n.title}</span></div>` +
+    n.lines.map(l => `<div class="nl">${l.map(([s, st]) => st ? `<span class="w st">${s}<i></i></span>` : `<span class="w">${s}</span>`).join('')}</div>`).join('');
+  notes.appendChild(d); n.el = d; n.y = 200 + y; y += 50 + n.lines.length * 34 + 22;
+});
+document.getElementById('end').innerHTML = END.text.map(s => `<div><span class="w">${s}</span></div>`).join('');
+const clamp = v => Math.max(0, Math.min(1, v)), ease = k => 1 - Math.pow(1 - k, 3);
+const CPS = 26; // handwriting speed, characters per second
+function write(el, t0, t) { // reveal spans in order, returns end time
+  let tt = t0;
+  el.querySelectorAll('.w').forEach(w => {
+    const dur = Math.max(.25, w.textContent.length / CPS);
+    const k = clamp((t - tt) / dur);
+    w.style.clipPath = k >= 1 ? 'none' : `inset(-10px ${100 - k * 110}% -10px -4px)`;
+    const s = w.querySelector('i'); if (s) s.style.width = (clamp((t - tt - dur - .15) / .35) * 104) + '%';
+    tt += dur + (w.nextElementSibling ? 0 : .12);
+  });
+  return tt;
+}
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function loop(cx, cy, rx, ry, seed) { // a smooth hand-drawn oval: slight tilt, gentle wobble, ends just past its start
+  const r = rng(seed), ph = r() * 6.28, rot = (r() - .5) * .1, pts = [];
+  for (let a = 0; a <= Math.PI * 2.1; a += .035) {
+    const w = 1 + .022 * Math.sin(2 * a + ph) + .035 * (a / (Math.PI * 2));
+    const x = Math.cos(a - .6) * rx * w, y = Math.sin(a - .6) * ry * w;
+    pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]);
+  }
+  return 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+}
+function render(t) {
+  { const k = clamp(t / 1.3); document.getElementById('titlew').style.clipPath = k >= 1 ? 'none' : `inset(-10px ${100 - k * 110}% -10px -4px)`; }
+  let svg = '';
+  NOTES.forEach((n, i) => {
+    const end = write(n.el, n.t, t);
+    const hl = n.el.querySelector('.hl'); const tw = n.el.querySelector('.nt .w').getBoundingClientRect().width;
+    hl.style.width = (clamp((t - n.t - n.title.length / CPS) / .4) * (tw + 12)) + 'px';
+    [].concat(n.at || []).forEach((name, m) => {
+    const e = ev.find(x => x.name === name);
+    if (e && t >= e.t && t < LIFE[name]) {
+      const cx = PX + (e.x + e.w / 2) * S, cy = PY + (e.y + e.h / 2) * S, rx = e.w * S / 2 + 16, ry = e.h * S / 2 + 14;
+      const k = ease(clamp((t - n.t - m * .35) / .7));
+      svg += `<path d="${loop(cx, cy, rx, ry, 7 + i * 3 + m)}" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - k}"/>`;
+      if (m > 0) return;
+      const sx = 586, sy = n.y + 26, ex = Math.min(cx + rx + 6, 548), ey = cy;
+      const ka = ease(clamp((t - n.t - .5) / .6));
+      const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 40;
+      svg += `<path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ka}"/>`;
+      if (ka > .98) { const ang = Math.atan2(ey - my, ex - mx); const a1 = ang + 2.6, a2 = ang - 2.6;
+        svg += `<path d="M${ex + Math.cos(a1) * 20} ${ey + Math.sin(a1) * 20}L${ex} ${ey}L${ex + Math.cos(a2) * 20} ${ey + Math.sin(a2) * 20}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    }
+    });
+  });
+  // taps: a quick ripple where the finger touches
+  ev.filter(e => e.tap).forEach(e => { const k = (t - e.t) / .55; if (k < 0 || k > 1) return;
+    const cx = PX + e.x * S, cy = PY + e.y * S;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${16 + k * 34}" fill="#183c36" fill-opacity="${.28 * (1 - k)}" stroke="#183c36" stroke-opacity="${.5 * (1 - k)}" stroke-width="3"/>`; });
+  document.getElementById('ink').innerHTML = svg;
+  const endEl = document.getElementById('end'); write(endEl, END.t, t);
+  const ue = END.t + END.text.join('').length / CPS + .3; const ku = ease(clamp((t - ue) / .5));
+  if (ku > 0) document.getElementById('ink').innerHTML += `<path d="M602 1220 C 760 1208, 900 1214, 1030 1204" fill="none" stroke="#c8f06b" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ku}"/>`;
+}
+const INTRO = 4.4, OUTRO_AT = 51.6, OUTRO = 6.8;
+window.TOTAL = INTRO + OUTRO_AT + OUTRO; window.INTRO = INTRO;
+function frame(T) {
+  const t = Math.max(0, T - INTRO);
+  render(t);
+  const intro = document.getElementById('intro'), outro = document.getElementById('outro');
+  intro.style.opacity = T < INTRO ? 1 : 1 - clamp((T - INTRO) / .45);
+  write(intro.querySelector('.hook'), .25, T);
+  document.getElementById('introsub').style.opacity = clamp((T - 1.9) / .5);
+  const to = t - OUTRO_AT;
+  outro.style.opacity = clamp(to / .45);
+  write(outro.querySelector('.hook'), OUTRO_AT + .4, t);
+  write(outro.querySelector('.cta'), OUTRO_AT + 2.0, t);
+  document.getElementById('outrosub').style.opacity = clamp((to - 2.9) / .5);
+  const ku = ease(clamp((to - 2.9) / .5));
+  document.getElementById('ink2').innerHTML = ku <= 0 ? '' : `<path d="M78 820 C 260 806, 460 814, 640 802" fill="none" stroke="#c8f06b" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ku}"/>`;
+}
+window.render = render; window.frame = frame;
+</script></body></html>
