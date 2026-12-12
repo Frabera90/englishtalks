@@ -1,6 +1,6 @@
 # "UX in pratica" videos (LinkedIn, 1080×1350)
 
-Episode 1 (12 Dec 2026): the level test. Phone on the left filmed from the real site, handwritten notes on the right.
+Episode 1 (12 Dec 2026): the level test (`phone.js`, `stage.html`). Episode 2: the landing (`phone-ep2-landing.js`, `stage-ep2-landing.html`, paths in /tmp/vid2; the "scene" mark was moved by hand to the first card, see phone.json). Phone on the left filmed from the real site, handwritten notes on the right.
 
 1. `npx next build && npx next start -p 3457` in the repo (production build: no dev badge).
 2. In a work folder: `npm i @fontsource/caveat@5`, copy these three files there.
