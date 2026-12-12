@@ -12,3 +12,6 @@ Episode 1 (12 Dec 2026): the level test (`phone.js`, `stage.html`). Episode 2: t
 Paths in the scripts point to /tmp/vid; change them for another folder. Run with `NODE_PATH=$(npm root -g)` if Playwright is installed globally.
 
 Episode 2 v2 (12 Dec): smooth circles, intro hook card and outro (comments + follow), several marks per note (`at: [...]`), `render-ep2.js` (intro/outro timing from the stage), soft music made from scratch with `music.py` (no samples, no licences), muxed with `-map 0:v -map 1:a -c:a aac -b:a 160k -shortest`. Use stage-ep2 as the template for the next episodes.
+
+## Ep3 v2: one trick per screen
+`phone-ep3-points.js` films the test (holds ~10.5 s per trick), `stage-ep3-points.html` shows one point at a time (what it does, why it works + study, where you see it, goal, and "la regola" at the bottom), `render-ep3-points.js` composes the frames. Paths point to /tmp/vid4; music from `music.py` with DUR 91.

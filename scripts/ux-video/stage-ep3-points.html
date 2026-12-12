@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url(node_modules/@fontsource/caveat/files/caveat-latin-400-normal.woff2)}
+@font-face{font-family:Hand;font-weight:700;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+body{background:#f4f1e8;font-family:Hand;color:#183c36;position:relative}
+.dots{position:absolute;inset:0;background-image:radial-gradient(#183c3618 1.4px,transparent 1.6px);background-size:28px 28px}
+#kicker{position:absolute;left:44px;top:46px;font:800 19px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c36b0}
+#title{position:absolute;left:40px;top:72px;font-size:62px;font-weight:700;white-space:nowrap}
+#phone{position:absolute;left:40px;top:200px;width:438px;height:914px;border-radius:58px;background:#121a18;box-shadow:0 40px 80px -40px #183c3699}
+#screen{position:absolute;left:14px;top:14px;width:410px;height:886px;border-radius:46px;overflow:hidden;background:#fff}
+#screen img{width:410px;height:886px;display:block}
+#url{position:absolute;left:40px;top:1130px;width:438px;text-align:center;font:600 18px/1 system-ui,sans-serif;color:#183c3680}
+#panel{position:absolute;left:520px;top:206px;width:520px}
+.pt{position:absolute;left:0;top:0;width:520px}
+.num{display:flex;align-items:baseline;gap:6px;font:800 22px/1 system-ui,sans-serif;color:#183c36}
+.num b{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#c8f06b;font:700 40px/1 Hand}
+.num span{color:#183c3699}
+.tt{margin-top:14px;font-size:62px;font-weight:700;line-height:64px;position:relative}
+.tt div{white-space:nowrap}
+.blk{margin-top:24px}
+.lab{font:800 16px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff5a36;margin-bottom:8px}
+.ln{font-size:35px;line-height:40px;white-space:nowrap}
+.src{font:italic 500 19px/1.3 system-ui,sans-serif;color:#183c3699;margin-top:4px}
+.w{display:inline-block;clip-path:inset(0 100% 0 0)}
+.tk{position:absolute;left:44px;top:1196px;font-size:56px;font-weight:700;white-space:nowrap}
+.tk .hl2{position:absolute;left:-8px;bottom:6px;height:24px;background:#c8f06b;border-radius:12px;z-index:-1;width:0}
+.tk .pre{display:block;font:800 16px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c3699;margin-bottom:10px}
+#dots6{position:absolute;left:520px;top:1124px;display:flex;gap:10px}
+#dots6 i{width:14px;height:14px;border-radius:50%;background:#183c3626}
+.card{position:absolute;inset:0;background:#f4f1e8;opacity:0}
+.card .kick{position:absolute;left:80px;top:430px;font:800 22px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c36b0}
+.card .hook{position:absolute;left:76px;top:480px;font-size:80px;font-weight:700;line-height:96px;white-space:nowrap}
+.card .cta{position:absolute;left:80px;top:740px;font-size:54px;font-weight:700;white-space:nowrap}
+.card .sub{position:absolute;left:80px;top:770px;width:900px;margin:0;font:500 34px/1.38 system-ui,sans-serif;color:#183c36}
+#outro .sub{top:890px;font-size:30px}
+svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:none}
+</style></head><body>
+<div class="dots"></div>
+<div id="kicker">UX in pratica · episodio 3</div>
+<div id="title"><span class="w" id="titlew">6 trucchi nel test di English Talks</span></div>
+<div id="phone"><div id="screen"><img id="shot"></div></div>
+<div id="url">englishtalks.it/livello</div>
+<div id="panel"></div>
+<div id="dots6"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="tks"></div>
+<svg id="ink"></svg>
+<div id="intro" class="card"><div class="dots"></div>
+  <div class="kick">UX in pratica · episodio 3</div>
+  <div class="hook"><div><span class="w">6 trucchi UX che quasi</span></div><div><span class="w">nessuno mette in un form</span></div></div>
+  <p class="sub" id="introsub">Li abbiamo messi nel test di ingresso di <strong>English Talks</strong>, un club online dove italiani parlano inglese in piccoli gruppi del loro livello. Uno per schermata, con lo studio che c'è dietro.</p>
+</div>
+<div id="outro" class="card"><div class="dots"></div>
+  <div class="kick">UX in pratica · episodio 3</div>
+  <div class="hook"><div><span class="w">Quale aggiungeresti</span></div><div><span class="w">al tuo form?</span></div></div>
+  <div class="cta"><span class="w">Scrivilo nei commenti.</span></div>
+  <svg id="ink2"></svg><p class="sub" id="outrosub">Segui la serie «UX in pratica»: un caso reale, una volta a settimana.<br><span style="opacity:.6">englishtalks.it</span></p>
+</div>
+<script>
+const S = 410 / 390, PX = 40 + 14, PY = 200 + 14;
+const ev = window.EV || [];
+const at = n => ev.find(e => e.name === n);
+const P = [
+  { at: 'warm', title: ['Prima una', 'domanda facile'],
+    blocks: [['Cosa fa', ['Il test parte con «dove ti blocchi?».', 'Non dà punti: nessuno può sbagliare.']],
+             ['Perché funziona', ['Piede nella porta: dopo un piccolo sì', 'è più facile dirne uno grande.'], 'Freedman e Fraser, 1966'],
+             ['Dove lo vedi', ['I quiz di Noom e degli e-commerce', 'di skincare partono da te.']],
+             ['Obiettivo', ['Più test iniziati arrivano alla fine.']]] },
+  { at: 'bar', title: ['La barra parte', 'già avanti'],
+    blocks: [['Cosa fa', ['Si apre al 10% e alla fine scrive', '«quasi fatto: ancora 2 domande».']],
+             ['Perché funziona', ['Progresso regalato: chi parte avanti', 'finisce di più e accelera alla fine.'], 'Nunes e Drèze, 2006'],
+             ['Dove lo vedi', ['Le tessere con 2 timbri già messi,', 'i profili «completo al 40%».']],
+             ['Obiettivo', ['Meno abbandoni a metà test.']]] },
+  { at: 'analysis', title: ['Un\'attesa', 'voluta'],
+    blocks: [['Cosa fa', ['1,8 secondi di «leggo le tue risposte»', 'prima del livello. Qui fermo immagine.']],
+             ['Perché funziona', ['Illusione del lavoro: se vedi la fatica', 'dai più valore al risultato.'], 'Buell e Norton, 2011'],
+             ['Dove lo vedi', ['I siti di voli che «cercano tra', 'centinaia di compagnie» mentre aspetti.']],
+             ['Obiettivo', ['Più fiducia nel risultato, più email.']]] },
+  { at: 'level', title: ['Il risultato', 'è un evento'],
+    blocks: [['Cosa fa', ['Il livello entra con un\'esplosione', 'verde, non come una riga di testo.']],
+             ['Perché funziona', ['Regola picco-fine: di un\'esperienza', 'ricordi il picco e la fine.'], 'Kahneman e altri, 1993'],
+             ['Dove lo vedi', ['Le creature di Asana a task chiuso,', 'il Wrapped di Spotify.']],
+             ['Obiettivo', ['Un test che ricordi e racconti.']]] },
+  { at: 'perte', title: ['Ti risponde', 'per nome'],
+    blocks: [['Cosa fa', ['«Hai detto che ti blocchi nelle call…»:', 'riprende la tua prima risposta.']],
+             ['Perché funziona', ['Una risposta su misura sembra un', 'consiglio, non una pubblicità.']],
+             ['Dove lo vedi', ['I «perché hai guardato…» di Netflix', 'e i consigli di Amazon.']],
+             ['Obiettivo', ['Più persone lasciano l\'email.']]] },
+  { at: 'email', title: ['Intendevi', 'gmail.com?'],
+    blocks: [['Cosa fa', ['Se scrivi «gmial.com» propone', 'la correzione con un tocco.']],
+             ['Perché funziona', ['Un\'email sbagliata è un contatto perso', 'che non saprai mai di aver perso.']],
+             ['Dove lo vedi', ['Molti checkout e-commerce:', 'nasce dalla libreria Mailcheck.']],
+             ['Obiettivo', ['Zero inviti che rimbalzano.']]] },
+];
+const TK = ["Prima un piccolo sì, poi quello grande.", "Nessuno lascia un lavoro già iniziato.", "Il valore si vede anche dalla fatica.", "Progetta il momento che verrà ricordato.", "Ogni dato che chiedi, restituiscilo.", "Correggi l'errore prima che costi."];
+const LIFE = ['bar', 'analysis', 'level', 'perte', 'email', null];
+const panel = document.getElementById('panel');
+P.forEach((p, i) => {
+  p.t = (at(p.at)?.t ?? 0) + .25;
+  p.end = LIFE[i] ? (at(LIFE[i])?.t ?? 999) - .3 : 999;
+  const d = document.createElement('div'); d.className = 'pt';
+  d.innerHTML = `<div class="num"><b>${i + 1}</b><span>/ 6</span></div><div class="tt">${p.title.map(s => `<div><span class="w">${s}</span></div>`).join('')}</div>` +
+    p.blocks.map(([lab, lines, src]) => `<div class="blk"><div class="lab">${lab}</div>${lines.map(l => `<div class="ln"><span class="w">${l}</span></div>`).join('')}${src ? `<div class="src">${src}</div>` : ''}</div>`).join('');
+  panel.appendChild(d); p.el = d;
+  const k = document.createElement('div'); k.className = 'tk'; k.innerHTML = `<span class="pre">La regola</span><span style="position:relative;display:inline-block"><span class="hl2"></span><span class="w">${TK[i]}</span></span>`;
+  document.getElementById('tks').appendChild(k); p.tk = k;
+});
+const clamp = v => Math.max(0, Math.min(1, v)), ease = k => 1 - Math.pow(1 - k, 3);
+function reveal(w, k) { w.style.clipPath = k >= 1 ? 'none' : `inset(-10px ${100 - k * 110}% -10px -4px)`; }
+function writeEl(el, t0, t, cps) { let tt = t0; el.querySelectorAll('.w').forEach(w => { const dur = Math.max(.2, w.textContent.length / cps); reveal(w, clamp((t - tt) / dur)); tt += dur + .06; }); return tt; }
+function writePoint(p, t) {
+  let tt = p.t;
+  const num = p.el.querySelector('.num'); num.style.opacity = clamp((t - tt) / .25); num.style.transform = `scale(${.6 + .4 * ease(clamp((t - tt) / .35))})`;
+  tt += .2;
+  tt = writeEl(p.el.querySelector('.tt'), tt, t, 34) + .15;
+  p.el.querySelectorAll('.blk').forEach(b => {
+    b.querySelector('.lab').style.opacity = clamp((t - tt) / .25); tt += .2;
+    b.querySelectorAll('.w').forEach(w => { const dur = Math.max(.2, w.textContent.length / 48); reveal(w, clamp((t - tt) / dur)); tt += dur + .05; });
+    const src = b.querySelector('.src'); if (src) { src.style.opacity = clamp((t - tt) / .3); tt += .25; }
+    tt += .12;
+  });
+}
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function loop(cx, cy, rx, ry, seed) { const r = rng(seed), ph = r() * 6.28, rot = (r() - .5) * .1, pts = [];
+  for (let a = 0; a <= Math.PI * 2.1; a += .035) { const w = 1 + .022 * Math.sin(2 * a + ph) + .035 * (a / (Math.PI * 2)); const x = Math.cos(a - .6) * rx * w, y = Math.sin(a - .6) * ry * w; pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); }
+  return 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L'); }
+function render(t) {
+  { const k = clamp(t / 1.3); reveal(document.getElementById('titlew'), k); }
+  let svg = '';
+  P.forEach((p, i) => {
+    const on = t >= p.t - .01 && t < p.end;
+    const fade = t < p.end ? 1 : 1 - clamp((t - p.end) / .3);
+    p.el.style.opacity = t < p.t ? 0 : fade;
+    if (t >= p.t) writePoint(p, t);
+    p.tk.style.opacity = t < p.t ? 0 : fade;
+    const tk0 = p.t + 5.6, tw = p.tk.querySelector('.w');
+    p.tk.querySelector('.pre').style.opacity = clamp((t - tk0) / .3);
+    const dur = TK[i].length / 30; reveal(tw, clamp((t - tk0 - .2) / dur));
+    p.tk.querySelector('.hl2').style.width = (clamp((t - tk0 - .2 - dur) / .45) * (tw.getBoundingClientRect().width + 16)) + 'px';
+    document.querySelectorAll('#dots6 i')[i].style.background = t >= p.t ? (on ? '#ff5a36' : '#183c3666') : '#183c3626';
+    const e = at(p.at);
+    if (e && on) {
+      const cx = PX + (e.x + e.w / 2) * S, cy = PY + (e.y + e.h / 2) * S, rx = e.w * S / 2 + 16, ry = e.h * S / 2 + 14;
+      const k = ease(clamp((t - p.t) / .7));
+      svg += `<path d="${loop(cx, cy, rx, ry, 11 + i * 3)}" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - k}"/>`;
+      const sx = 508, sy = 236, ex = Math.min(cx + rx + 6, 474), ey = cy;
+      const ka = ease(clamp((t - p.t - .45) / .55)); const mx = (sx + ex) / 2 + 10, my = Math.min(sy, ey) - 30;
+      svg += `<path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ka}"/>`;
+      if (ka > .98) { const ang = Math.atan2(ey - my, ex - mx), a1 = ang + 2.6, a2 = ang - 2.6;
+        svg += `<path d="M${ex + Math.cos(a1) * 20} ${ey + Math.sin(a1) * 20}L${ex} ${ey}L${ex + Math.cos(a2) * 20} ${ey + Math.sin(a2) * 20}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    }
+  });
+  ev.filter(e => e.tap).forEach(e => { const k = (t - e.t) / .55; if (k < 0 || k > 1) return; const cx = PX + e.x * S, cy = PY + e.y * S;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${16 + k * 34}" fill="#183c36" fill-opacity="${.28 * (1 - k)}" stroke="#183c36" stroke-opacity="${.5 * (1 - k)}" stroke-width="3"/>`; });
+  document.getElementById('ink').innerHTML = svg;
+}
+const INTRO = 5.0, OUTRO = 6.8;
+window.INTRO = INTRO;
+window.setPhoneLen = len => { window.OUTRO_AT = len - 0.6; window.TOTAL = INTRO + window.OUTRO_AT + OUTRO; };
+function frame(T) {
+  const t = Math.max(0, T - INTRO), OUTRO_AT = window.OUTRO_AT;
+  render(t);
+  const intro = document.getElementById('intro'), outro = document.getElementById('outro');
+  intro.style.opacity = T < INTRO ? 1 : 1 - clamp((T - INTRO) / .45);
+  writeEl(intro.querySelector('.hook'), .25, T, 30);
+  document.getElementById('introsub').style.opacity = clamp((T - 1.9) / .5);
+  const to = t - OUTRO_AT;
+  outro.style.opacity = clamp(to / .45);
+  writeEl(outro.querySelector('.hook'), OUTRO_AT + .4, t, 30);
+  writeEl(outro.querySelector('.cta'), OUTRO_AT + 2.0, t, 30);
+  document.getElementById('outrosub').style.opacity = clamp((to - 2.9) / .5);
+  const ku = ease(clamp((to - 2.9) / .5));
+  document.getElementById('ink2').innerHTML = ku <= 0 ? '' : `<path d="M78 820 C 260 806, 460 814, 640 802" fill="none" stroke="#c8f06b" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ku}"/>`;
+}
+window.frame = frame;
+</script></body></html>
