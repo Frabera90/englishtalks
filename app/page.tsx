@@ -4,6 +4,8 @@ import { PACK_EUR, PACK_WEEKS, REFERRAL, SESSION_DAYS, SESSION_EUR, SESSION_PLAC
 import { TERRITORIES } from "@/data/curriculum";
 import { SAMPLE_WEEK } from "@/data/weekSample";
 import { Photo } from "@/components/site/Photo";
+import { ReturnBanner } from "@/components/site/ReturnBanner";
+import { StickyBar } from "@/components/site/StickyBar";
 
 export const metadata = {
   title: "English Talks — L'inglese ce l'hai. Ti manca con chi parlarlo.",
@@ -292,6 +294,7 @@ export default function Landing() {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_55%_at_80%_30%,#eefadd_0%,transparent_70%),radial-gradient(45%_40%_at_10%_10%,#efecff_0%,transparent_70%)]" />
           <div className="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-10 pt-5 md:px-8 md:pb-16 md:pt-10 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
             <div className="relative z-10">
+              <ReturnBanner />
               <a href={START} className="enter group mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3.5 py-1.5 text-[12.5px] font-bold shadow-[0_6px_18px_-12px_rgba(24,60,54,0.5)]">
                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-80 motion-reduce:hidden" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7cc21f]" /></span>
                 La prima sessione è gratis · da gennaio
@@ -578,7 +581,7 @@ export default function Landing() {
                       <p className="text-[15px] font-extrabold">{PACK_WEEKS} settimane <span className="ml-1 rounded-full bg-lime px-2 py-0.5 align-middle text-[10.5px] uppercase tracking-[0.06em] text-ink">Offerta fondatori</span></p>
                       <p><span className="display text-[34px] leading-none">€{PACK_EUR}</span> <span className="text-[13px] text-paper/50 line-through">€{PACK_WEEKS * SESSION_EUR}</span></p>
                     </div>
-                    <p className="mt-1 text-[13px] text-paper/75"><strong className="text-lime">Cioè €{(PACK_EUR / PACK_WEEKS).toFixed(2).replace(".", ",")} a serata.</strong> La stessa sera per {PACK_WEEKS} settimane di fila, con le stesse persone. Si crea il gruppo, e l&apos;abitudine.</p>
+                    <p className="mt-1 text-[13px] text-paper/75"><strong className="text-lime">€{(PACK_EUR / PACK_WEEKS).toFixed(2).replace(".", ",")} a serata: meno di uno spritz.</strong> La stessa sera per {PACK_WEEKS} settimane di fila, con le stesse persone. Si crea il gruppo, e l&apos;abitudine.</p>
                   </li>
                   <li className="rounded-[18px] bg-paper/[0.08] p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -617,7 +620,7 @@ export default function Landing() {
             <h2 className="display text-[38px] leading-[1] text-paper md:text-[48px]">Good ideas deserve<br /><em className="text-lime">good conversations.</em></h2>
             <div className="relative z-10 flex flex-col gap-3 md:mr-16">
               <a href={START} className="btn btn-lime !px-6 !py-3.5 text-[15px]">Prenota la prima sessione gratis <span aria-hidden>→</span></a>
-              <p className="max-w-[300px] text-[13px] text-paper/70">Prima un test di 3 minuti, per metterti nel gruppo del tuo livello.</p>
+              <p className="max-w-[300px] text-[13px] text-paper/70">Prima un test di 3 minuti per trovare il tuo gruppo. Gratis, e nessuna telefonata.</p>
             </div>
             <Image src="/brand/comma-lime.png" alt="" width={500} height={670} aria-hidden className="absolute -right-3 -top-8 hidden h-auto w-24 md:block" />
           </div>
@@ -642,10 +645,7 @@ export default function Landing() {
       </footer>
 
       {/* Mobile: the free first session always one tap away */}
-      <div style={{ "--d": "1100ms" } as React.CSSProperties} className="enter fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-paper shadow-[0_20px_40px_-16px_rgba(24,60,54,0.7)] md:hidden">
-        <span className="min-w-0 truncate text-[13px] font-bold">La prima sessione è gratis</span>
-        <a href={START} className="btn btn-lime shrink-0 !px-5 !py-2.5">Prenota</a>
-      </div>
+      <StickyBar href={START} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { readSource, track } from "@/components/site/SourceTracker";
 import { SESSION_DAYS_CHOICES, inviteFriendUrl, whatsappUrl } from "@/lib/share";
+import { forgetTest, loadTest, markSent, saveTest } from "@/lib/testMemory";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SELF_CHECK, TOTAL_STEPS, itemsFor, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
@@ -18,6 +19,18 @@ const RESULT_COPY: Record<PlacementLevel, { big: string; title: string; body: st
   "C1+": { big: "C1+", title: "Ti aspettiamo nel gruppo avanzato.", body: "Ti esprimi con naturalezza, cogli anche quello che non viene detto e trovi sempre il tono giusto. Nel gruppo avanzato trovi persone al tuo livello e conversazioni che vanno a fondo." },
 };
 
+/** Warm-up (12 Dec 2026): an easy, personal first question (foot in the door). Not scored; the result answers it by name. */
+const WARMUP = {
+  prompt: "Prima una domanda facile: dove ti blocchi di più quando parli inglese?",
+  options: ["Nelle call e nelle riunioni di lavoro", "In viaggio o vivendo all'estero", "Ai colloqui e nelle presentazioni", "Nelle chiacchiere di tutti i giorni"],
+  answer: [
+    "Hai detto che ti blocchi nelle call di lavoro: il lavoro è uno dei temi che tornano più spesso nelle serate, e lì lo alleni senza nessuno che ti valuta.",
+    "Hai detto che ti blocchi in viaggio o all'estero: la vita fuori dall'Italia (case, viaggi, burocrazia) è uno dei temi delle serate.",
+    "Hai detto che ti blocchi ai colloqui e nelle presentazioni: dire la tua davanti a un piccolo gruppo, ogni settimana, è l'allenamento più vicino a quei momenti.",
+    "Hai detto che ti blocchi nelle chiacchiere di tutti i giorni: è proprio quello che si fa nelle serate, un'ora di conversazione vera.",
+  ],
+};
+
 /** Fisher–Yates; done once when the test starts, so server and browser render the same page first. */
 function shuffled(n: number) {
   const a = Array.from({ length: n }, (_, i) => i);
@@ -30,6 +43,15 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [self, setSelf] = useState<number | undefined>();
   const [order, setOrder] = useState<Record<string, number[]>>({});
+  const [stuck, setStuck] = useState<number | undefined>();
+  const [warm, setWarm] = useState(false); // warm-up question on screen
+  const [resumed, setResumed] = useState(false);
+
+  // A returning visitor finds their result instead of starting over.
+  useEffect(() => {
+    const t = loadTest();
+    if (t && !t.sent) { setAnswers(t.answers); setSelf(t.self); setStuck(t.stuck); setResumed(true); setStep(TOTAL_STEPS + 1); }
+  }, []);
 
   const items = itemsFor(answers);
   const done = step > TOTAL_STEPS;
@@ -37,7 +59,7 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
   function start() {
     const o: Record<string, number[]> = {};
     for (const i of [...itemsFor({}), ...itemsFor({ "1": 1, "2": 0, "3": 0, "4": 1 })]) o[i.id] ??= shuffled(i.options.length);
-    setOrder(o); setAnswers({}); setSelf(undefined); setStep(1);
+    setOrder(o); setAnswers({}); setSelf(undefined); setStuck(undefined); setResumed(false); forgetTest(); setStep(1); setWarm(true);
     track("test_start");
   }
 
@@ -68,6 +90,21 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
       </div>
     );
 
+  if (!done && warm)
+    return (
+      <div className="rounded-[30px] border border-line bg-card p-7 md:p-10">
+        <p className="eyebrow mb-6">Per cominciare</p>
+        <div className="mb-8 h-2 overflow-hidden rounded-full bg-paper-2" aria-hidden><div className="h-full w-[6%] rounded-full bg-lime" /></div>
+        <h2 className="display mb-6 text-[26px] leading-snug md:text-[32px]">{WARMUP.prompt}</h2>
+        <div className="grid gap-2.5" role="radiogroup" aria-label="Risposte">
+          {WARMUP.options.map((o, i) => (
+            <button key={o} role="radio" aria-checked={stuck === i} onClick={() => { setStuck(i); setWarm(false); }}
+              className="rounded-2xl border-[1.5px] border-line-2 px-5 py-3.5 text-left text-[16px] transition-colors hover:border-ink">{o}</button>
+          ))}
+        </div>
+      </div>
+    );
+
   if (!done) {
     const isSelf = step === TOTAL_STEPS;
     const item = isSelf ? null : items[step - 1];
@@ -84,8 +121,9 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
           {step > 1 && <button className="text-[13px] font-semibold text-muted underline underline-offset-4" onClick={() => setStep((n) => n - 1)}>Indietro</button>}
         </div>
         <div className="mb-8 h-2 overflow-hidden rounded-full bg-paper-2" aria-hidden>
-          <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${((step - 1) / TOTAL_STEPS) * 100}%` }} />
+          <div className="h-full rounded-full bg-lime transition-all duration-500" style={{ width: `${10 + ((step - 1) / TOTAL_STEPS) * 90}%` }} />
         </div>
+        {TOTAL_STEPS - step < 3 && <p className="-mt-6 mb-6 text-[13px] font-bold text-[#5d8f16]">Quasi fatto: {TOTAL_STEPS - step === 0 ? "ultima domanda" : `ancora ${TOTAL_STEPS - step + 1} domande`}</p>}
         {item?.clip && <ClipPlayer key={item.id} clip={item.clip} src={clipUrls[item.id]} />}
         {item?.context && <p className="mb-3 text-[15px] text-ink-2">{item.context}</p>}
         <h2 className="display mb-6 text-[26px] leading-snug md:text-[32px]">
@@ -109,21 +147,59 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
     );
   }
 
-  return <Result answers={answers} self={self} onRestart={() => setStep(0)} />;
+  return <Result answers={answers} self={self} stuck={stuck} resumed={resumed} onRestart={() => { forgetTest(); setStep(0); }} />;
 }
 
-function Result({ answers, self, onRestart }: { answers: Record<string, number>; self?: number; onRestart: () => void }) {
+/** Labor illusion (12 Dec 2026): a short, honest "reading your answers" moment makes the result feel earned. */
+const ANALYSIS = ["Leggo le tue risposte", "Le confronto con i due gruppi", "Scelgo il gruppo giusto per te"];
+
+function Result({ answers, self, stuck, resumed, onRestart }: { answers: Record<string, number>; self?: number; stuck?: number; resumed: boolean; onRestart: () => void }) {
   const tracked = useRef(false);
-  useEffect(() => { if (!tracked.current) { tracked.current = true; track("test_done"); } }, []);
   const r = scorePlacement(answers, self);
   const copy = RESULT_COPY[r.level];
+  const [phase, setPhase] = useState(resumed ? ANALYSIS.length + 1 : 0);
+  useEffect(() => {
+    if (phase > ANALYSIS.length) return;
+    const fast = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = setTimeout(() => setPhase((n) => n + 1), fast ? 150 : 600);
+    return () => clearTimeout(id);
+  }, [phase]);
+  useEffect(() => {
+    if (phase <= ANALYSIS.length || tracked.current) return;
+    tracked.current = true;
+    if (!resumed) { track("test_done"); saveTest({ answers, self, stuck, big: copy.big, at: Date.now() }); }
+  }, [phase, resumed, answers, self, stuck, copy.big]);
+  // If they leave the tab before asking for the invite, the tab title calls them back.
+  useEffect(() => {
+    const title = document.title;
+    const onVis = () => { document.title = document.hidden && !loadTest()?.sent ? "Il tuo posto ti aspetta ✋" : title; };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { document.removeEventListener("visibilitychange", onVis); document.title = title; };
+  }, []);
+  if (phase <= ANALYSIS.length)
+    return (
+      <div className="grid min-h-[420px] place-items-center rounded-[30px] bg-ink p-7 text-paper md:p-10" role="status" aria-live="polite">
+        <ul className="grid gap-4 text-[18px] font-bold">
+          {ANALYSIS.map((a, i) => (
+            <li key={a} className={`flex items-center gap-3 transition-opacity duration-300 ${i < phase ? "opacity-100" : i === phase ? "opacity-70" : "opacity-20"}`}>
+              <span className={`grid h-7 w-7 place-items-center rounded-full text-[14px] ${i < phase ? "bg-lime text-ink" : "border-2 border-paper/40"}`}>{i < phase ? "✓" : ""}</span>
+              {a}{i === phase && <span className="animate-pulse">…</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
   return (
     <div className="grid gap-4">
       <div className="rounded-[30px] bg-ink p-7 text-paper md:p-10">
         <p className="eyebrow mb-3 !text-lime">Il tuo risultato</p>
-        <p className="display text-[110px] leading-none text-lime md:text-[150px]">{copy.big}</p>
+        <div className="relative w-fit">
+          {!resumed && <span aria-hidden className="burst pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 rounded-full border-[6px] border-lime" />}
+          <p className={`display text-[110px] leading-none text-lime md:text-[150px] ${resumed ? "" : "pop"}`}>{copy.big}</p>
+        </div>
         <h2 className="display mt-2 text-[34px] text-paper md:text-[44px]">{copy.title}</h2>
         <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/85">{copy.body}</p>
+        {stuck !== undefined && <p className="mt-3 max-w-2xl rounded-2xl bg-paper/[0.08] p-4 text-[15px] leading-relaxed text-paper"><span className="font-extrabold text-lime">Per te: </span>{WARMUP.answer[stuck]}</p>}
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <a href="#invito" className="btn btn-lime">Ricevi l&apos;invito alla prima sessione gratis <span aria-hidden>↓</span></a>
         </div>
@@ -133,13 +209,14 @@ function Result({ answers, self, onRestart }: { answers: Record<string, number>;
           <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
         </p>
       </div>
-      <DetailForm answers={answers} self={self} level={copy.big} />
+      <DetailForm answers={answers} self={self} level={copy.big} stuck={stuck} />
     </div>
   );
 }
 
 /** After the result: name and email to receive the detailed result; WhatsApp is optional. */
-function DetailForm({ answers, self, level }: { answers: Record<string, number>; self?: number; level: string }) {
+function DetailForm({ answers, self, level, stuck }: { answers: Record<string, number>; self?: number; level: string; stuck?: number }) {
+  const [suggest, setSuggest] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [bookUrl, setBookUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -149,9 +226,9 @@ function DetailForm({ answers, self, level }: { answers: Record<string, number>;
     setState("sending");
     const res = await fetch("/api/leads", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, evening: f.get("evening") || undefined, source: readSource(), answers, self, website: f.get("website") || undefined }),
+      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, evening: f.get("evening") || undefined, stuck: stuck === undefined ? undefined : WARMUP.options[stuck], source: readSource(), answers, self, website: f.get("website") || undefined }),
     }).catch(() => null);
-    if (res?.ok) { setBookUrl((await res.json().catch(() => null))?.bookUrl ?? null); setState("sent"); }
+    if (res?.ok) { setBookUrl((await res.json().catch(() => null))?.bookUrl ?? null); setState("sent"); markSent(); }
     else { setError((await res?.json().catch(() => null))?.error ?? "Qualcosa non ha funzionato. Riprova tra poco."); setState("error"); }
   }
   if (state === "sent")
@@ -175,7 +252,14 @@ function DetailForm({ answers, self, level }: { answers: Record<string, number>;
       <p className="mt-1 text-[14.5px] text-ink-2">Ti teniamo un posto alla prima sessione (è gratis) e ti mandiamo il risultato completo. Al resto, giorno e ora compresi, pensiamo noi.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
-        <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
+        <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" inputMode="email"
+          onBlur={(e) => setSuggest(emailSuggestion(e.currentTarget.value))} onChange={() => suggest && setSuggest(null)} />
+          {suggest && (
+            <button type="button" className="pop w-fit text-left text-[13px] font-semibold text-ink-2" onClick={(e) => { const input = e.currentTarget.closest("label")?.querySelector("input"); if (input) input.value = suggest; setSuggest(null); }}>
+              Intendevi <span className="font-extrabold text-ink underline underline-offset-2">{suggest}</span>?
+            </button>
+          )}
+        </label>
         <fieldset className="grid gap-2 sm:col-span-2">
           <legend className="mb-1 text-[13px] font-bold">Quale sera ti va meglio? <span className="font-normal text-muted">(facoltativo: ci aiuta a fissare il tuo gruppo)</span></legend>
           <div className="flex flex-wrap gap-2">
@@ -309,4 +393,21 @@ function AfterInvite({ level }: { level: string }) {
       <a href={inviteFriendUrl()} target="_blank" rel="noopener" className="btn btn-ghost w-fit">Invita un amico su WhatsApp</a>
     </div>
   );
+}
+
+/** Typo check for the most common Italian email domains (12 Dec 2026): a lost email is a lost lead. */
+const DOMAINS = ["gmail.com", "hotmail.com", "hotmail.it", "yahoo.com", "yahoo.it", "libero.it", "outlook.com", "outlook.it", "icloud.com", "live.it", "live.com", "tiscali.it", "alice.it", "virgilio.it", "fastwebnet.it", "tim.it"];
+function distance(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function emailSuggestion(v: string): string | null {
+  const m = /^([^@\s]+)@([^@\s]+)$/.exec(v.trim().toLowerCase());
+  if (!m || DOMAINS.includes(m[2])) return null;
+  let best: string | null = null, bestD = 3;
+  for (const dom of DOMAINS) { const dd = distance(m[2], dom); if (dd < bestD) { bestD = dd; best = dom; } }
+  return best ? `${m[1]}@${best}` : null;
 }

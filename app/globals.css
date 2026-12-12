@@ -234,6 +234,11 @@
   to { clip-path: inset(0 0 0 0); }
 }
 .draw { animation: draw 750ms cubic-bezier(0.65, 0, 0.35, 1) both; animation-delay: var(--d, 700ms); }
+@keyframes burst {
+  from { opacity: .9; transform: translate(-50%, -50%) scale(.3); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+}
+.burst { animation: burst 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 @keyframes wiggle {
   0%, 100% { rotate: 0deg; }
   25% { rotate: -12deg; }
@@ -264,7 +269,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .enter, .pop, .draw, .pop-view, .draw-view, .animate-wiggle, .group:hover .group-hover-wiggle { animation: none; }
+  .enter, .pop, .draw, .burst, .pop-view, .draw-view, .animate-wiggle, .group:hover .group-hover-wiggle { animation: none; }
+  .burst { display: none; }
   .btn:hover:not(:disabled), .lift:hover, .btn:hover .nudge, a:hover > .nudge, .faces:hover > * { translate: none; rotate: none; }
   .animate-marquee, .animate-float, .animate-float-late, .reveal { animation: none; }
   .animate-rise, .animate-bob, .animate-bob-late, .animate-breathe, .animate-ping-soft, .animate-eq, .animate-bubble { animation: none; }
