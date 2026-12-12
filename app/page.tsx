@@ -140,7 +140,6 @@ function Nav() {
           <a href="#prezzi" className="hover:link-lime">Prezzi</a>
         </nav>
         <div className="flex items-center gap-4">
-          <a href="/area" className="hidden text-[14px] font-semibold hover:link-lime sm:inline">Area iscritti</a>
           <a href={START} className="btn btn-primary">Prova gratis</a>
         </div>
       </div>
@@ -579,7 +578,7 @@ export default function Landing() {
                       <p className="text-[15px] font-extrabold">{PACK_WEEKS} settimane <span className="ml-1 rounded-full bg-lime px-2 py-0.5 align-middle text-[10.5px] uppercase tracking-[0.06em] text-ink">Offerta fondatori</span></p>
                       <p><span className="display text-[34px] leading-none">€{PACK_EUR}</span> <span className="text-[13px] text-paper/50 line-through">€{PACK_WEEKS * SESSION_EUR}</span></p>
                     </div>
-                    <p className="mt-1 text-[13px] text-paper/75">La stessa sera per {PACK_WEEKS} settimane di fila, con le stesse persone. Si crea il gruppo, e l&apos;abitudine.</p>
+                    <p className="mt-1 text-[13px] text-paper/75"><strong className="text-lime">Cioè €{(PACK_EUR / PACK_WEEKS).toFixed(2).replace(".", ",")} a serata.</strong> La stessa sera per {PACK_WEEKS} settimane di fila, con le stesse persone. Si crea il gruppo, e l&apos;abitudine.</p>
                   </li>
                   <li className="rounded-[18px] bg-paper/[0.08] p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">

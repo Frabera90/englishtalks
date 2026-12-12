@@ -6,6 +6,7 @@ import type { Lead } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { addLead } from "@/lib/store";
+import { recordFunnel } from "@/lib/funnel";
 import { BOOKABLES, invitableSessions, openTalkBookable } from "@/data/sessions";
 import { bookingToken, bookingUrl } from "@/lib/bookingToken";
 import { bookingCounts, getOpenTalks } from "@/lib/openTalks";
@@ -29,6 +30,7 @@ const Body = z.discriminatedUnion("kind", [
     whatsapp: z.string().trim().max(30).optional(),
     invitedBy: z.string().trim().max(80).optional(), // "porta un amico" (9 Dec 2026): both get the next session free
     source: z.string().regex(/^[a-z0-9_-]{1,40}$/).optional(), // first-touch channel from ?da= or utm_source (11 Dec 2026)
+    evening: z.enum(["Martedì", "Mercoledì", "Giovedì", "Una vale l'altra"]).optional(), // preferred evening (12 Dec 2026)
     answers: z.record(z.string(), z.number().int().min(0).max(3)),
     self: z.number().int().min(0).max(3).optional(),
     website: z.string().optional(),
@@ -70,9 +72,10 @@ export async function POST(req: Request) {
       // The entry test, scored again here from the answers: the email and the Studio get the real result.
       const r = scorePlacement(data.answers, data.self);
       const session = { id: "level-test", title: "Test di livello", eyebrow: "Risultato del test" };
-      const note = `${resultNote(r, data.answers)}${data.whatsapp ? ` · WhatsApp ${data.whatsapp}` : ""}${data.invitedBy ? ` · Invitato da ${data.invitedBy} (sessione gratis a tutti e due)` : ""}${data.source ? ` · Fonte: ${data.source}` : ""}`;
+      const note = `${resultNote(r, data.answers)}${data.whatsapp ? ` · WhatsApp ${data.whatsapp}` : ""}${data.invitedBy ? ` · Invitato da ${data.invitedBy} (sessione gratis a tutti e due)` : ""}${data.evening ? ` · Sera preferita: ${data.evening}` : ""}${data.source ? ` · Fonte: ${data.source}` : ""}`;
       const lead: Lead = { id, kind: "session", email: data.email.toLowerCase(), name: data.name, sessionId: session.id, sessionTitle: session.title, level: r.level, note, phone: data.whatsapp || undefined, createdAt: new Date().toISOString() };
       await addLead(lead);
+      await recordFunnel("lead", data.source);
       const site = siteUrl(req);
       const team = notifyAddress();
       // The invitation: a personal booking link (B1 and up) and the dates open now for this group.

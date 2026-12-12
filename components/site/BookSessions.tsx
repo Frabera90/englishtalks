@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Tint } from "@/data/sessions";
 import { PACK_EUR, PACK_WEEKS, SESSION_EUR } from "@/data/weeklyTopics";
+import { inviteFriendUrl } from "@/lib/share";
 
 // One click per date: the personal link already knows name, email and level.
 
@@ -38,6 +39,12 @@ export function BookSessions({ token, name, group, first, booked, sessions }: {
       </div>
 
       {msg && <p role="status" className={`rounded-[22px] p-5 text-[15px] ${msg.bad ? "bg-bad-soft" : "bg-[#eefadd]"}`}>{msg.text}</p>}
+      {msg && !msg.bad && (
+        <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-[#efecff] p-5 text-[14.5px]">
+          <p className="grow"><strong>Porta un amico:</strong> se viene anche lui, la vostra prossima sessione è gratis, per tutti e due.</p>
+          <a href={inviteFriendUrl()} target="_blank" rel="noopener" className="btn btn-primary">Invita un amico su WhatsApp</a>
+        </div>
+      )}
 
       {sessions.length === 0 ? (
         <div className="rounded-[26px] border border-line bg-card p-6 text-[15.5px] md:p-8">

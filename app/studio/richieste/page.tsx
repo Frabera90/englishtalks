@@ -1,6 +1,7 @@
 import { listLeads } from "@/lib/store";
 import { formatRome, PageHeader } from "@/components/ui";
 import { LeadsTable } from "@/components/studio/LeadsTable";
+import { FunnelBox } from "@/components/studio/FunnelBox";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ export default async function LeadsPage() {
   return (
     <div className="animate-rise">
       <PageHeader eyebrow="Dal sito" title={<>Richieste, <em>in arrivo.</em></>} />
+
+      <FunnelBox />
 
       <section className="mb-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
         <div className="bg-card px-6 py-5"><p className="display text-[44px]">{seats.length}</p><p className="text-[13px] text-muted">posti richiesti</p></div>

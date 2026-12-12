@@ -6,3 +6,4 @@ data/db.json
 data/media/
 next-env.d.ts
 *.tsbuildinfo
+data/funnel.json

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { bookingContext } from "@/lib/booking";
 import { addLead } from "@/lib/store";
+import { recordFunnel } from "@/lib/funnel";
 import { notifyAddress, sendMail, siteUrl } from "@/lib/mailer";
 import { sessionBookingEmail, teamAlert } from "@/lib/emails";
 import { syncLeadToNotion } from "@/lib/notion";
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
     const site = siteUrl(req);
     const team = notifyAddress();
     const first = ctx.bookedBefore === 0;
+    if (first) await recordFunnel("booked");
     await Promise.all([
       sendMail(sessionBookingEmail(lead, { ...talk, materialUrl: await resolveMaterial(talk, site) }, site, first, missionOf(talk))),
       team ? sendMail(teamAlert(lead, { id: talk.id, title: talk.title, eyebrow: "Sessione", when: talk.when, kind: "club" }, site, false, team)) : Promise.resolve(false),

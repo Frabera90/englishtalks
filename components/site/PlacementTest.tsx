@@ -1,5 +1,6 @@
 "use client";
-import { readSource } from "@/components/site/SourceTracker";
+import { readSource, track } from "@/components/site/SourceTracker";
+import { SESSION_DAYS_CHOICES, inviteFriendUrl, whatsappUrl } from "@/lib/share";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SELF_CHECK, TOTAL_STEPS, itemsFor, scorePlacement, type Clip, type PlacementLevel } from "@/data/placement";
@@ -37,11 +38,17 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
     const o: Record<string, number[]> = {};
     for (const i of [...itemsFor({}), ...itemsFor({ "1": 1, "2": 0, "3": 0, "4": 1 })]) o[i.id] ??= shuffled(i.options.length);
     setOrder(o); setAnswers({}); setSelf(undefined); setStep(1);
+    track("test_start");
   }
 
   if (step === 0)
     return (
       <div className="rounded-[30px] bg-lilac p-7 md:p-10">
+        <ol className="mb-5 flex flex-wrap items-center gap-2 text-[12.5px] font-bold" aria-label="Come si prenota">
+          <li className="rounded-full bg-ink px-3 py-1 text-paper">1 · Il tuo gruppo</li>
+          <li aria-hidden className="text-ink-2">→</li>
+          <li className="rounded-full bg-paper px-3 py-1 text-ink-2">2 · La tua serata</li>
+        </ol>
         <p className="eyebrow mb-3">3 minuti · 12 domande · con ascolto · gratis</p>
         <h1 className="display text-[40px] leading-[1.02] md:text-[56px]">Trova il tuo <em>gruppo.</em></h1>
         <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-2">
@@ -52,7 +59,12 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
           <li>• Se non sai, scegli quella che ti suona meglio. Niente trabocchetti.</li>
           <li>• Vedi subito il risultato. Poi, se vuoi, ti mandiamo l&apos;invito alla prima sessione, che è gratis.</li>
         </ul>
-        <button className="btn btn-primary mt-7" onClick={start}>Inizia il test <span aria-hidden>→</span></button>
+        <button className="btn btn-primary mt-7" onClick={start}>Inizia il test <span aria-hidden className="nudge">→</span></button>
+        <dl className="mt-7 grid gap-3 border-t border-ink/10 pt-5 text-[14px] sm:grid-cols-3">
+          <div><dt className="font-extrabold">È gratis?</dt><dd className="text-ink-2">La prima serata sì. Dopo decidi tu.</dd></div>
+          <div><dt className="font-extrabold">Devo accendere la telecamera?</dt><dd className="text-ink-2">La prima volta è facoltativa.</dd></div>
+          <div><dt className="font-extrabold">Quanto dura una serata?</dt><dd className="text-ink-2">60 minuti, online, nel tuo gruppo.</dd></div>
+        </dl>
       </div>
     );
 
@@ -97,6 +109,12 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
     );
   }
 
+  return <Result answers={answers} self={self} onRestart={() => setStep(0)} />;
+}
+
+function Result({ answers, self, onRestart }: { answers: Record<string, number>; self?: number; onRestart: () => void }) {
+  const tracked = useRef(false);
+  useEffect(() => { if (!tracked.current) { tracked.current = true; track("test_done"); } }, []);
   const r = scorePlacement(answers, self);
   const copy = RESULT_COPY[r.level];
   return (
@@ -111,17 +129,17 @@ export function PlacementTest({ clipUrls = {} }: { clipUrls?: Record<string, str
         </div>
         <p className="mt-6 text-[13px] text-paper/70">
           Il test è solo un punto di partenza: alla prima serata il tutor vede con te se il gruppo è quello giusto.
-          <button className="ml-2 underline underline-offset-4" onClick={() => setStep(0)}>Rifai il test</button>
+          <button className="ml-2 underline underline-offset-4" onClick={onRestart}>Rifai il test</button>
           <Link href="/" className="ml-3 underline underline-offset-4">Torna al sito</Link>
         </p>
       </div>
-      <DetailForm answers={answers} self={self} />
+      <DetailForm answers={answers} self={self} level={copy.big} />
     </div>
   );
 }
 
 /** After the result: name and email to receive the detailed result; WhatsApp is optional. */
-function DetailForm({ answers, self }: { answers: Record<string, number>; self?: number }) {
+function DetailForm({ answers, self, level }: { answers: Record<string, number>; self?: number; level: string }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [bookUrl, setBookUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -131,7 +149,7 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
     setState("sending");
     const res = await fetch("/api/leads", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, source: readSource(), answers, self, website: f.get("website") || undefined }),
+      body: JSON.stringify({ kind: "test", name: f.get("name"), email: f.get("email"), whatsapp: f.get("whatsapp") || undefined, invitedBy: f.get("invitedBy") || undefined, evening: f.get("evening") || undefined, source: readSource(), answers, self, website: f.get("website") || undefined }),
     }).catch(() => null);
     if (res?.ok) { setBookUrl((await res.json().catch(() => null))?.bookUrl ?? null); setState("sent"); }
     else { setError((await res?.json().catch(() => null))?.error ?? "Qualcosa non ha funzionato. Riprova tra poco."); setState("error"); }
@@ -148,6 +166,7 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
         ) : (
           <p className="mt-2 text-ink-2">Il posto alla tua prima sessione gratuita è tenuto da parte. Stiamo fissando le date di gennaio: appena sono pronte ti scriviamo noi, e confermi con un clic. Intanto nell&apos;email trovi il risultato completo (se non la vedi, guarda nello spam).</p>
         )}
+        <AfterInvite level={level} />
       </div>
     );
   return (
@@ -157,6 +176,17 @@ function DetailForm({ answers, self }: { answers: Record<string, number>; self?:
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-[13px] font-bold">Nome<input name="name" required minLength={2} maxLength={80} className="field" autoComplete="given-name" /></label>
         <label className="grid gap-1 text-[13px] font-bold">Email<input name="email" type="email" required className="field" autoComplete="email" /></label>
+        <fieldset className="grid gap-2 sm:col-span-2">
+          <legend className="mb-1 text-[13px] font-bold">Quale sera ti va meglio? <span className="font-normal text-muted">(facoltativo: ci aiuta a fissare il tuo gruppo)</span></legend>
+          <div className="flex flex-wrap gap-2">
+            {SESSION_DAYS_CHOICES.map((d) => (
+              <label key={d} className="cursor-pointer">
+                <input type="radio" name="evening" value={d} className="peer sr-only" />
+                <span className="inline-block rounded-full border border-line bg-paper px-3.5 py-1.5 text-[13.5px] font-bold transition peer-checked:border-ink peer-checked:bg-lime peer-focus-visible:ring-2 peer-focus-visible:ring-ink">{d}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="grid gap-1 text-[13px] font-bold sm:col-span-2">WhatsApp <span className="font-normal text-muted">(facoltativo: per conferme e promemoria delle sessioni)</span><input name="whatsapp" type="tel" maxLength={30} className="field" autoComplete="tel" /></label>
         <label className="grid gap-1 text-[13px] font-bold sm:col-span-2">Ti ha invitato qualcuno? <span className="font-normal text-muted">(facoltativo: scrivi il suo nome, la vostra prossima sessione è gratis)</span><input name="invitedBy" maxLength={80} className="field" autoComplete="off" /></label>
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
@@ -263,6 +293,20 @@ function ClipPlayer({ clip, src }: { clip: Clip; src?: string }) {
         <p className="text-[15px] font-bold">{plays === 0 ? "Ascolta l'audio" : playing ? "In ascolto…" : plays >= 2 ? "Hai usato i due ascolti" : "Puoi ascoltarlo ancora una volta"}</p>
         <p className="text-[13px] text-ink-2">{clip.length > 1 ? "Due persone parlano" : "Un messaggio vocale"} · massimo 2 ascolti · poi rispondi</p>
       </div>
+    </div>
+  );
+}
+
+/** After the invite: talk to us on WhatsApp (if the number is set) and invite a friend, at the moment of most enthusiasm. */
+function AfterInvite({ level }: { level: string }) {
+  const wa = whatsappUrl(`Ciao! Ho appena fatto il test di English Talks, il mio livello è ${level}. Mi tenete un posto alla prima serata?`);
+  return (
+    <div className="mt-6 grid gap-3 border-t border-ink/10 pt-5">
+      {wa && (
+        <a href={wa} target="_blank" rel="noopener" className="btn btn-primary w-fit">Scrivici su WhatsApp <span aria-hidden className="nudge">→</span></a>
+      )}
+      <p className="text-[14px] text-ink-2"><strong className="text-ink">Porta un amico:</strong> se viene anche lui, la vostra prossima sessione è gratis, per tutti e due.</p>
+      <a href={inviteFriendUrl()} target="_blank" rel="noopener" className="btn btn-ghost w-fit">Invita un amico su WhatsApp</a>
     </div>
   );
 }
