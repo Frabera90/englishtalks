@@ -1,0 +1,12 @@
+# "UX in pratica" videos (LinkedIn, 1080×1350)
+
+Episode 1 (12 Dec 2026): the level test. Phone on the left filmed from the real site, handwritten notes on the right.
+
+1. `npx next build && npx next start -p 3457` in the repo (production build: no dev badge).
+2. In a work folder: `npm i @fontsource/caveat@5`, copy these three files there.
+3. `node phone.js` films the phone (JPEGs only when the screen changes) and records where each element is (`phone.json`).
+4. Edit `NOTES`, `END` and `LIFE` in `stage.html` (times in seconds, `at` = an event name from phone.js).
+5. `node render.js 4 13 29` renders single test frames; `node render.js` renders all frames into `frames/`.
+6. `ffmpeg -framerate 30 -i frames/f%05d.jpg -vf tpad=stop_mode=clone:stop_duration=2 -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -movflags +faststart out.mp4`
+
+Paths in the scripts point to /tmp/vid; change them for another folder. Run with `NODE_PATH=$(npm root -g)` if Playwright is installed globally.

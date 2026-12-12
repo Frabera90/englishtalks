@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url(node_modules/@fontsource/caveat/files/caveat-latin-400-normal.woff2)}
+@font-face{font-family:Hand;font-weight:700;src:url(node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+body{background:#f4f1e8;font-family:Hand;color:#183c36;position:relative}
+#dots{position:absolute;inset:0;background-image:radial-gradient(#183c3618 1.4px,transparent 1.6px);background-size:28px 28px}
+#kicker{position:absolute;left:56px;top:52px;font:800 19px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c36b0}
+#title{position:absolute;left:52px;top:78px;font-size:66px;font-weight:700;white-space:nowrap}
+#phone{position:absolute;left:56px;top:196px;width:496px;height:1041px;border-radius:64px;background:#121a18;box-shadow:0 40px 80px -40px #183c3699}
+#screen{position:absolute;left:14px;top:14px;width:468px;height:1013px;border-radius:52px;overflow:hidden;background:#fff}
+#screen img{width:468px;height:1013px;display:block}
+#url{position:absolute;left:56px;top:1252px;width:496px;text-align:center;font:600 18px/1 system-ui,sans-serif;color:#183c3680}
+#notes{position:absolute;left:600px;top:200px;width:440px}
+.note{position:absolute;left:0;width:440px}
+.nt{position:relative;font-size:44px;font-weight:700;line-height:50px;white-space:nowrap}
+.hl{position:absolute;left:-6px;bottom:4px;height:20px;background:#c8f06b;border-radius:10px;z-index:-1}
+.nl{font-size:31px;line-height:34px;white-space:nowrap;position:relative}
+.w{display:inline-block;clip-path:inset(0 100% 0 0)}
+.st{position:relative}
+.st i{position:absolute;left:-2px;top:52%;height:3px;background:#ff5a36;border-radius:2px;width:0}
+#end{position:absolute;left:600px;top:1112px;width:440px;font-size:46px;font-weight:700;line-height:50px;color:#183c36}
+svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:none}
+</style></head><body>
+<div id="dots"></div>
+<div id="kicker">UX in pratica · episodio 1</div>
+<div id="title"><span class="w" id="titlew">Il test di ingresso di English Talks</span></div>
+<div id="phone"><div id="screen"><img id="shot"></div></div>
+<div id="url">englishtalks.it/livello</div>
+<div id="notes"></div>
+<div id="end"></div>
+<svg id="ink"></svg>
+<script>
+const S = 1.2, PX = 56 + 14, PY = 196 + 14; // phone screen origin and scale (390 css px -> 468)
+const ev = window.EV || [];
+const NOTES = [
+  { t: 1.6, at: 'steps', title: '1. Dire dove sei', lines: [[['Il pulsante diceva «Prenota»,']], [['qui trovi un test.']], [['→ passo 1 di 2: nessuna sorpresa.']]] },
+  { t: 9.3, at: 'faq', title: '2. Il dubbio si scioglie qui', lines: [[['Prima:\u00a0'], ['«Prezzi e domande»', 1]], [['portava fuori dal test.']], [['Ora: 3 risposte sotto il pulsante.']]] },
+  { t: 17.2, at: null, title: '3. Un test che non boccia', lines: [[['Solo 2 esiti: intermedio o avanzato.']], [['Niente «non sei pronto».']], [['Togli il no, togli la paura.']]] },
+  { t: 26.4, at: 'level', title: '4. Prima dai, poi chiedi', lines: [[['Il risultato arriva subito.']], [['L\'email serve per l\'invito,']], [['non per sbloccarlo.']]] },
+  { t: 35.6, at: 'evening', title: '5. Un micro-impegno subito', lines: [[['«Quale sera ti va meglio?»']], [['riempie i giorni di attesa']], [['tra il test e le date.']]] },
+];
+const END = { t: 39.6, text: ['Ogni dettaglio toglie', 'un motivo per andarsene.'] };
+// Lifetimes of the marks on the phone (the screen moves after these times)
+const LIFE = { steps: 7.6, faq: 15.3, level: 33.4, evening: 99 };
+const notes = document.getElementById('notes');
+let y = 0;
+NOTES.forEach((n, i) => {
+  const d = document.createElement('div'); d.className = 'note'; d.style.top = y + 'px';
+  d.innerHTML = `<div class="nt"><span class="hl"></span><span class="w">${n.title}</span></div>` +
+    n.lines.map(l => `<div class="nl">${l.map(([s, st]) => st ? `<span class="w st">${s}<i></i></span>` : `<span class="w">${s}</span>`).join('')}</div>`).join('');
+  notes.appendChild(d); n.el = d; n.y = 200 + y; y += 50 + n.lines.length * 34 + 22;
+});
+document.getElementById('end').innerHTML = END.text.map(s => `<div><span class="w">${s}</span></div>`).join('');
+const clamp = v => Math.max(0, Math.min(1, v)), ease = k => 1 - Math.pow(1 - k, 3);
+const CPS = 26; // handwriting speed, characters per second
+function write(el, t0, t) { // reveal spans in order, returns end time
+  let tt = t0;
+  el.querySelectorAll('.w').forEach(w => {
+    const dur = Math.max(.25, w.textContent.length / CPS);
+    const k = clamp((t - tt) / dur);
+    w.style.clipPath = k >= 1 ? 'none' : `inset(-10px ${100 - k * 110}% -10px -4px)`;
+    const s = w.querySelector('i'); if (s) s.style.width = (clamp((t - tt - dur - .15) / .35) * 104) + '%';
+    tt += dur + (w.nextElementSibling ? 0 : .12);
+  });
+  return tt;
+}
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function loop(cx, cy, rx, ry, seed) { // a hand-drawn oval that overshoots a little
+  const r = rng(seed), pts = [];
+  for (let a = 0; a <= Math.PI * 2.18; a += .18) { const j = 1 + (r() - .5) * .06; pts.push([cx + Math.cos(a - .5) * rx * j, cy + Math.sin(a - .5) * ry * j]); }
+  return 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+}
+function render(t) {
+  { const k = clamp(t / 1.3); document.getElementById('titlew').style.clipPath = k >= 1 ? 'none' : `inset(-10px ${100 - k * 110}% -10px -4px)`; }
+  let svg = '';
+  NOTES.forEach((n, i) => {
+    const end = write(n.el, n.t, t);
+    const hl = n.el.querySelector('.hl'); const tw = n.el.querySelector('.nt .w').getBoundingClientRect().width;
+    hl.style.width = (clamp((t - n.t - n.title.length / CPS) / .4) * (tw + 12)) + 'px';
+    const e = n.at && ev.find(x => x.name === n.at);
+    if (e && t >= e.t && t < LIFE[n.at]) {
+      const cx = PX + (e.x + e.w / 2) * S, cy = PY + (e.y + e.h / 2) * S, rx = e.w * S / 2 + 18, ry = e.h * S / 2 + 16;
+      const k = ease(clamp((t - n.t) / .7));
+      svg += `<path d="${loop(cx, cy, rx, ry, 7 + i)}" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - k}"/>`;
+      // arrow from the note to the mark
+      const sx = 586, sy = n.y + 26, ex = Math.min(cx + rx + 6, 548), ey = cy;
+      const ka = ease(clamp((t - n.t - .5) / .6));
+      const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 40;
+      svg += `<path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ka}"/>`;
+      if (ka > .98) { const ang = Math.atan2(ey - my, ex - mx); const a1 = ang + 2.6, a2 = ang - 2.6;
+        svg += `<path d="M${ex + Math.cos(a1) * 20} ${ey + Math.sin(a1) * 20}L${ex} ${ey}L${ex + Math.cos(a2) * 20} ${ey + Math.sin(a2) * 20}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    }
+  });
+  // taps: a quick ripple where the finger touches
+  ev.filter(e => e.tap).forEach(e => { const k = (t - e.t) / .55; if (k < 0 || k > 1) return;
+    const cx = PX + e.x * S, cy = PY + e.y * S;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${16 + k * 34}" fill="#183c36" fill-opacity="${.28 * (1 - k)}" stroke="#183c36" stroke-opacity="${.5 * (1 - k)}" stroke-width="3"/>`; });
+  document.getElementById('ink').innerHTML = svg;
+  const endEl = document.getElementById('end'); write(endEl, END.t, t);
+  const ue = END.t + END.text.join('').length / CPS + .3; const ku = ease(clamp((t - ue) / .5));
+  if (ku > 0) document.getElementById('ink').innerHTML += `<path d="M602 1220 C 760 1208, 900 1214, 1030 1204" fill="none" stroke="#c8f06b" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ku}"/>`;
+}
+window.render = render;
+</script></body></html>
