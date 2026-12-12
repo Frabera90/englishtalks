@@ -10,3 +10,5 @@ Episode 1 (12 Dec 2026): the level test (`phone.js`, `stage.html`). Episode 2: t
 6. `ffmpeg -framerate 30 -i frames/f%05d.jpg -vf tpad=stop_mode=clone:stop_duration=2 -c:v libx264 -crf 18 -preset veryfast -pix_fmt yuv420p -movflags +faststart out.mp4`
 
 Paths in the scripts point to /tmp/vid; change them for another folder. Run with `NODE_PATH=$(npm root -g)` if Playwright is installed globally.
+
+Episode 2 v2 (12 Dec): smooth circles, intro hook card and outro (comments + follow), several marks per note (`at: [...]`), `render-ep2.js` (intro/outro timing from the stage), soft music made from scratch with `music.py` (no samples, no licences), muxed with `-map 0:v -map 1:a -c:a aac -b:a 160k -shortest`. Use stage-ep2 as the template for the next episodes.

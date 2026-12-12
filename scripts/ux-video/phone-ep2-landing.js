@@ -19,7 +19,9 @@ const FPS = 30, OUT = '/tmp/vid2/phone';
   for (let i = 0; i < 16; i++) { await snap(); frames.push(last); frames.push(last); await p.waitForTimeout(60); }
   await p.waitForLoadState('networkidle'); await snap(); hold(0.2);
   await rect('h1', 'h1', 8); hold(5.8);
-  await rect('main a[href="/livello"]:visible >> nth=0', 'cta', 8); hold(5.4);
+  await rect('main a[href="/livello"]:visible >> nth=0', 'cta', 8);
+  await rect('header a[href="/livello"]:visible >> nth=0', 'cta2', 8);
+  await rect('div.fixed a', 'cta3', 6); hold(5.4);
   await scrollTo(await topOf('h2:has-text("Sound familiar")', 90), 1.3); await p.waitForTimeout(300); await snap(); hold(0.3);
   await rect('section:has(h2:has-text("Sound familiar")) h3 >> nth=0', 'scene', 60); hold(5.6);
   await scrollTo(await topOf('#regole ol', 140), 1.6); await p.waitForTimeout(400); await snap(); hold(0.3);

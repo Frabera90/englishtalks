@@ -19,6 +19,13 @@ body{background:#f4f1e8;font-family:Hand;color:#183c36;position:relative}
 .st{position:relative}
 .st i{position:absolute;left:-2px;top:52%;height:3px;background:#ff5a36;border-radius:2px;width:0}
 #end{position:absolute;left:600px;top:1112px;width:440px;font-size:46px;font-weight:700;line-height:50px;color:#183c36}
+.card{position:absolute;inset:0;background:#f4f1e8;opacity:0}
+.card .dots{position:absolute;inset:0;background-image:radial-gradient(#183c3618 1.4px,transparent 1.6px);background-size:28px 28px}
+.card .kick{position:absolute;left:80px;top:430px;font:800 22px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#183c36b0}
+.card .hook{position:absolute;left:76px;top:480px;font-size:80px;font-weight:700;line-height:96px;white-space:nowrap}
+.card .cta{position:absolute;left:80px;top:740px;font-size:54px;font-weight:700;white-space:nowrap}
+.card .sub{position:absolute;left:80px;top:770px;width:900px;margin:0;font:500 34px/1.38 system-ui,-apple-system,Segoe UI,sans-serif;color:#183c36}
+#outro .sub{top:890px;font-size:30px}
 svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:none}
 </style></head><body>
 <div id="dots"></div>
@@ -29,19 +36,30 @@ svg{position:absolute;left:0;top:0;width:1080px;height:1350px;pointer-events:non
 <div id="notes"></div>
 <div id="end"></div>
 <svg id="ink"></svg>
+<div id="intro" class="card"><div class="dots"></div>
+  <div class="kick">UX in pratica · episodio 2</div>
+  <div class="hook"><div><span class="w">Come si progetta una landing</span></div><div><span class="w">per chi ha paura di sbagliare?</span></div></div>
+  <p class="sub" id="introsub">English Talks è un club online dove italiani parlano inglese in piccoli gruppi del loro livello. <strong>Ecco 6 scelte UX della sua landing.</strong></p>
+</div>
+<div id="outro" class="card"><div class="dots"></div>
+  <div class="kick">UX in pratica · episodio 2</div>
+  <div class="hook"><div><span class="w">Quale di queste 6</span></div><div><span class="w">useresti nel tuo prodotto?</span></div></div>
+  <div class="cta"><span class="w">Scrivilo nei commenti.</span></div>
+  <svg id="ink2"></svg><p class="sub" id="outrosub">Segui la serie «UX in pratica»: un caso reale, una volta a settimana.<br><span style="opacity:.6">englishtalks.it</span></p>
+</div>
 <script>
 const S = 1.2, PX = 56 + 14, PY = 196 + 14; // phone screen origin and scale (390 css px -> 468)
 const ev = window.EV || [];
 const NOTES = [
   { t: 1.6, at: 'h1', title: '1. Il problema non sei tu', lines: [[['«L\'inglese ce l\'hai.»']], [['Sposto il problema sul contesto.']]] },
-  { t: 7.4, at: 'cta', title: '2. Un\'azione sola', lines: [[['Pillola, pulsanti, barra in basso:']], [['tutti portano allo stesso test.']]] },
+  { t: 7.4, at: ['cta', 'cta2', 'cta3'], title: '2. Tante porte, un solo test', lines: [[['Pillola, menu, barra in basso:']], [['aprono tutte la stessa pagina.']]] },
   { t: 14.4, at: 'scene', title: '3. Ti riconosci in una scena', lines: [[['La call del lunedì, la cena all\'estero.']], [['Situazioni, non età e titoli.']]] },
   { t: 21.9, at: 'rules', title: '4. Promesse verificabili', lines: [[['«Nessuno ti giudica» diventa']], [['5 regole scritte e numerate.']]] },
   { t: 29.4, at: 'price', title: '5. Il prezzo in prospettiva', lines: [[['€60 barrati, la singola a €15 come esca,']], [['e «€9,75 a serata».']]] },
   { t: 35.0, at: 'sticky', title: '6. Il pulsante ti segue', lines: [[['Su mobile la barra «Prenota»']], [['resta sempre a un tocco.']]] },
 ];
 const END = { t: 40.6, text: ['Una pagina,', 'una sola azione.'] };
-const LIFE = { h1: 7.2, cta: 12.6, scene: 19.8, rules: 27.3, price: 99, sticky: 99 };
+const LIFE = { h1: 7.2, cta: 12.6, cta2: 12.6, cta3: 12.6, scene: 19.8, rules: 27.3, price: 99, sticky: 99 };
 const notes = document.getElementById('notes');
 let y = 0;
 NOTES.forEach((n, i) => {
@@ -65,9 +83,13 @@ function write(el, t0, t) { // reveal spans in order, returns end time
   return tt;
 }
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
-function loop(cx, cy, rx, ry, seed) { // a hand-drawn oval that overshoots a little
-  const r = rng(seed), pts = [];
-  for (let a = 0; a <= Math.PI * 2.18; a += .18) { const j = 1 + (r() - .5) * .06; pts.push([cx + Math.cos(a - .5) * rx * j, cy + Math.sin(a - .5) * ry * j]); }
+function loop(cx, cy, rx, ry, seed) { // a smooth hand-drawn oval: slight tilt, gentle wobble, ends just past its start
+  const r = rng(seed), ph = r() * 6.28, rot = (r() - .5) * .1, pts = [];
+  for (let a = 0; a <= Math.PI * 2.1; a += .035) {
+    const w = 1 + .022 * Math.sin(2 * a + ph) + .035 * (a / (Math.PI * 2));
+    const x = Math.cos(a - .6) * rx * w, y = Math.sin(a - .6) * ry * w;
+    pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]);
+  }
   return 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 }
 function render(t) {
@@ -77,12 +99,13 @@ function render(t) {
     const end = write(n.el, n.t, t);
     const hl = n.el.querySelector('.hl'); const tw = n.el.querySelector('.nt .w').getBoundingClientRect().width;
     hl.style.width = (clamp((t - n.t - n.title.length / CPS) / .4) * (tw + 12)) + 'px';
-    const e = n.at && ev.find(x => x.name === n.at);
-    if (e && t >= e.t && t < LIFE[n.at]) {
-      const cx = PX + (e.x + e.w / 2) * S, cy = PY + (e.y + e.h / 2) * S, rx = e.w * S / 2 + 18, ry = e.h * S / 2 + 16;
-      const k = ease(clamp((t - n.t) / .7));
-      svg += `<path d="${loop(cx, cy, rx, ry, 7 + i)}" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - k}"/>`;
-      // arrow from the note to the mark
+    [].concat(n.at || []).forEach((name, m) => {
+    const e = ev.find(x => x.name === name);
+    if (e && t >= e.t && t < LIFE[name]) {
+      const cx = PX + (e.x + e.w / 2) * S, cy = PY + (e.y + e.h / 2) * S, rx = e.w * S / 2 + 16, ry = e.h * S / 2 + 14;
+      const k = ease(clamp((t - n.t - m * .35) / .7));
+      svg += `<path d="${loop(cx, cy, rx, ry, 7 + i * 3 + m)}" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - k}"/>`;
+      if (m > 0) return;
       const sx = 586, sy = n.y + 26, ex = Math.min(cx + rx + 6, 548), ey = cy;
       const ka = ease(clamp((t - n.t - .5) / .6));
       const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 40;
@@ -90,6 +113,7 @@ function render(t) {
       if (ka > .98) { const ang = Math.atan2(ey - my, ex - mx); const a1 = ang + 2.6, a2 = ang - 2.6;
         svg += `<path d="M${ex + Math.cos(a1) * 20} ${ey + Math.sin(a1) * 20}L${ex} ${ey}L${ex + Math.cos(a2) * 20} ${ey + Math.sin(a2) * 20}" fill="none" stroke="#ff5a36" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; }
     }
+    });
   });
   // taps: a quick ripple where the finger touches
   ev.filter(e => e.tap).forEach(e => { const k = (t - e.t) / .55; if (k < 0 || k > 1) return;
@@ -100,5 +124,22 @@ function render(t) {
   const ue = END.t + END.text.join('').length / CPS + .3; const ku = ease(clamp((t - ue) / .5));
   if (ku > 0) document.getElementById('ink').innerHTML += `<path d="M602 1220 C 760 1208, 900 1214, 1030 1204" fill="none" stroke="#c8f06b" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ku}"/>`;
 }
-window.render = render;
+const INTRO = 4.4, OUTRO_AT = 44.0, OUTRO = 6.8;
+window.TOTAL = INTRO + OUTRO_AT + OUTRO; window.INTRO = INTRO;
+function frame(T) {
+  const t = Math.max(0, T - INTRO);
+  render(t);
+  const intro = document.getElementById('intro'), outro = document.getElementById('outro');
+  intro.style.opacity = T < INTRO ? 1 : 1 - clamp((T - INTRO) / .45);
+  write(intro.querySelector('.hook'), .25, T);
+  document.getElementById('introsub').style.opacity = clamp((T - 1.9) / .5);
+  const to = t - OUTRO_AT;
+  outro.style.opacity = clamp(to / .45);
+  write(outro.querySelector('.hook'), OUTRO_AT + .4, t);
+  write(outro.querySelector('.cta'), OUTRO_AT + 2.0, t);
+  document.getElementById('outrosub').style.opacity = clamp((to - 2.9) / .5);
+  const ku = ease(clamp((to - 2.9) / .5));
+  document.getElementById('ink2').innerHTML = ku <= 0 ? '' : `<path d="M78 820 C 260 806, 460 814, 640 802" fill="none" stroke="#c8f06b" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - ku}"/>`;
+}
+window.render = render; window.frame = frame;
 </script></body></html>
